@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic"
+
 import { auth } from "@/auth"
 import { getMonthlyUnits } from "@/lib/db/analytics"
 import { computeOverallStatus } from "@/lib/utils/status"
