@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id        String    @id @default(uuid())
+  email     String    @unique
+  password  String
+  name      String
+  role      UserRole
+  regional  Regional?
+  createdAt DateTime  @default(now())
+
+  @@map("users")
+}
+
+model WorkshopUnit {
+  id            String     @id @default(uuid())
+  ownerName     String
+  phone         String
+  plateNumber   String
+  unitBrand     String
+  unitModel     String
+  regional      Regional
+  entryDate     DateTime
+  estimatedExit DateTime
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  tasks         UnitTask[]
+
+  @@map("workshop_units")
+}
+
+model UnitTask {
+  id          String       @id @default(uuid())
+  unitId      String
+  taskName    String
+  description String?
+  photoUrl    String?
+  taskStatus  TaskStatus   @default(PENDING)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  unit        WorkshopUnit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  @@map("unit_tasks")
+}
+
+enum Regional {
+  JKT
+  SBY
+  BALI
+}
+
+enum TaskStatus {
+  PENDING
+  COMPLETED
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  REGIONAL_ADMIN
+}

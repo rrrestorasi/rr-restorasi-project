@@ -1,0 +1,95 @@
+"use server"
+
+import { requireAuth } from "@/lib/session"
+import { canAccessUnit } from "@/lib/permissions"
+import { getUnitById } from "@/lib/db/units"
+import { createTask, updateTask, updateTaskStatus, deleteTask } from "@/lib/db/tasks"
+import { TaskSchema } from "@/lib/validators/task"
+import { revalidatePath } from "next/cache"
+import type { ActionResult } from "@/types"
+import type { TaskStatus } from "@prisma/client"
+
+async function assertUnitAccess(unitId: string) {
+  const session = await requireAuth()
+  const unit = await getUnitById(unitId)
+  if (!unit) return { error: "Unit tidak ditemukan" as const, session: null, unit: null }
+  if (!canAccessUnit(session, unit.regional)) {
+    return { error: "Tidak memiliki akses ke unit ini" as const, session: null, unit: null }
+  }
+  return { error: null, session, unit }
+}
+
+export async function createTaskAction(
+  unitId: string,
+  formData: unknown
+): Promise<ActionResult> {
+  const { error } = await assertUnitAccess(unitId)
+  if (error) return { success: false, error }
+
+  const parsed = TaskSchema.safeParse(formData)
+  if (!parsed.success) return { success: false, error: parsed.error.issues[0].message }
+
+  const { taskStatus, ...rest } = parsed.data
+  await createTask({
+    unitId,
+    taskStatus: taskStatus as TaskStatus,
+    ...rest,
+    photoUrl: rest.photoUrl || null,
+    description: rest.description || null,
+  })
+
+  revalidatePath(`/admin/units/${unitId}`)
+  return { success: true, data: undefined }
+}
+
+export async function updateTaskAction(
+  taskId: string,
+  unitId: string,
+  formData: unknown
+): Promise<ActionResult> {
+  const { error } = await assertUnitAccess(unitId)
+  if (error) return { success: false, error }
+
+  const parsed = TaskSchema.safeParse(formData)
+  if (!parsed.success) return { success: false, error: parsed.error.issues[0].message }
+
+  const { taskStatus, ...rest } = parsed.data
+  await updateTask(taskId, {
+    taskStatus: taskStatus as TaskStatus,
+    ...rest,
+    photoUrl: rest.photoUrl || null,
+    description: rest.description || null,
+  })
+
+  revalidatePath(`/admin/units/${unitId}`)
+  return { success: true, data: undefined }
+}
+
+export async function toggleTaskStatusAction(
+  taskId: string,
+  unitId: string,
+  currentStatus: TaskStatus
+): Promise<ActionResult> {
+  const { error } = await assertUnitAccess(unitId)
+  if (error) return { success: false, error }
+
+  const newStatus: TaskStatus = currentStatus === "PENDING" ? "COMPLETED" : "PENDING"
+  await updateTaskStatus(taskId, newStatus)
+
+  revalidatePath(`/admin/units/${unitId}`)
+  revalidatePath("/admin/units")
+  return { success: true, data: undefined }
+}
+
+export async function deleteTaskAction(
+  taskId: string,
+  unitId: string
+): Promise<ActionResult> {
+  const { error } = await assertUnitAccess(unitId)
+  if (error) return { success: false, error }
+
+  await deleteTask(taskId)
+  revalidatePath(`/admin/units/${unitId}`)
+  revalidatePath("/admin/units")
+  return { success: true, data: undefined }
+}

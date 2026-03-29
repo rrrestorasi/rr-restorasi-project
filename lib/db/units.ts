@@ -1,0 +1,114 @@
+import { prisma } from "@/lib/prisma"
+import { computeOverallStatus } from "@/lib/utils/status"
+import type { Regional } from "@prisma/client"
+import type { AdminUnit, PaginatedResult } from "@/types"
+
+const ADMIN_UNIT_SELECT = {
+  id: true,
+  ownerName: true,
+  phone: true,
+  plateNumber: true,
+  unitBrand: true,
+  unitModel: true,
+  regional: true,
+  entryDate: true,
+  estimatedExit: true,
+  createdAt: true,
+  updatedAt: true,
+  tasks: {
+    select: {
+      id: true,
+      unitId: true,
+      taskName: true,
+      description: true,
+      photoUrl: true,
+      taskStatus: true,
+      createdAt: true,
+      updatedAt: true,
+    },
+  },
+  _count: { select: { tasks: true } },
+} as const
+
+function toAdminUnit(raw: Awaited<ReturnType<typeof prisma.workshopUnit.findMany>>[number] & {
+  tasks: { id: string; unitId: string; taskName: string; description: string | null; photoUrl: string | null; taskStatus: import("@prisma/client").TaskStatus; createdAt: Date; updatedAt: Date }[]
+  _count: { tasks: number }
+}): AdminUnit {
+  return {
+    ...raw,
+    overallStatus: computeOverallStatus(raw.tasks),
+  }
+}
+
+export async function getUnits({
+  regional,
+  page = 1,
+  pageSize = 10,
+}: {
+  regional?: Regional
+  page?: number
+  pageSize?: number
+}): Promise<PaginatedResult<AdminUnit>> {
+  const where = regional ? { regional } : {}
+
+  const [raw, total] = await Promise.all([
+    prisma.workshopUnit.findMany({
+      where,
+      select: ADMIN_UNIT_SELECT,
+      orderBy: { createdAt: "desc" },
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+    }),
+    prisma.workshopUnit.count({ where }),
+  ])
+
+  return {
+    data: raw.map(toAdminUnit),
+    total,
+    page,
+    pageSize,
+    totalPages: Math.ceil(total / pageSize),
+  }
+}
+
+export async function getUnitById(id: string): Promise<AdminUnit | null> {
+  const raw = await prisma.workshopUnit.findUnique({
+    where: { id },
+    select: ADMIN_UNIT_SELECT,
+  })
+  if (!raw) return null
+  return toAdminUnit(raw)
+}
+
+export async function createUnit(data: {
+  ownerName: string
+  phone: string
+  plateNumber: string
+  unitBrand: string
+  unitModel: string
+  regional: Regional
+  entryDate: Date
+  estimatedExit: Date
+}) {
+  return prisma.workshopUnit.create({ data })
+}
+
+export async function updateUnit(
+  id: string,
+  data: {
+    ownerName: string
+    phone: string
+    plateNumber: string
+    unitBrand: string
+    unitModel: string
+    regional: Regional
+    entryDate: Date
+    estimatedExit: Date
+  }
+) {
+  return prisma.workshopUnit.update({ where: { id }, data })
+}
+
+export async function deleteUnit(id: string) {
+  return prisma.workshopUnit.delete({ where: { id } })
+}
