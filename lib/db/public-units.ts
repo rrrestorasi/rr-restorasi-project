@@ -16,6 +16,7 @@ const PUBLIC_SELECT = {
       taskName: true,
       description: true,
       photoUrl: true,
+      photoAfterUrl: true,
       taskStatus: true,
     },
   },

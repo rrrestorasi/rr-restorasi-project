@@ -20,6 +20,7 @@ export type PublicTask = {
   taskName: string
   description: string | null
   photoUrl: string | null
+  photoAfterUrl: string | null
   taskStatus: TaskStatus
 }
 

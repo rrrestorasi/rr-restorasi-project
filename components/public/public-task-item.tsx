@@ -41,7 +41,6 @@ function PhotoDisplay({ url, title }: { url: string; title: string }) {
 
 export function PublicTaskItem({ task }: { task: PublicTask }) {
   const [expanded, setExpanded] = useState(false)
-  const photoUrl = task.photoUrl
   const isCompleted = task.taskStatus === "COMPLETED"
 
   const badge = (
@@ -92,20 +91,33 @@ export function PublicTaskItem({ task }: { task: PublicTask }) {
             </p>
           )}
 
-          {photoUrl ? (
+          {task.photoUrl && (
             <div className="flex flex-col gap-2">
               <p className="text-xs font-medium uppercase" style={{ color: "#94979C", lineHeight: "18px" }}>
-                Foto Pengerjaan
+                Foto Before
               </p>
               <div className="overflow-hidden rounded-xl" style={{ background: "#D9D9D9" }}>
-                <PhotoDisplay url={photoUrl} title={task.taskName} />
+                <PhotoDisplay url={task.photoUrl} title={task.taskName} />
               </div>
             </div>
-          ) : !task.description ? (
+          )}
+
+          {task.photoAfterUrl && (
+            <div className="flex flex-col gap-2">
+              <p className="text-xs font-medium uppercase" style={{ color: "#75E0A7", lineHeight: "18px" }}>
+                Foto After
+              </p>
+              <div className="overflow-hidden rounded-xl" style={{ background: "#D9D9D9" }}>
+                <PhotoDisplay url={task.photoAfterUrl} title={`${task.taskName} - hasil`} />
+              </div>
+            </div>
+          )}
+
+          {!task.description && !task.photoUrl && !task.photoAfterUrl && (
             <p className="text-sm font-medium" style={{ color: "#5F5F5F" }}>
               Belum ada detail pengerjaan.
             </p>
-          ) : null}
+          )}
         </div>
       )}
     </div>
