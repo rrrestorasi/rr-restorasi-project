@@ -34,6 +34,10 @@ export async function POST(req: Request) {
 
   const result = await cloudinary.uploader.upload(dataUrl, {
     folder: "rr-restorasi",
+    transformation: [
+      { width: 1920, height: 1920, crop: "limit" },
+      { quality: "auto:good", fetch_format: "auto" },
+    ],
   })
 
   return Response.json({ url: result.secure_url })
