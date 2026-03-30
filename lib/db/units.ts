@@ -22,6 +22,7 @@ const ADMIN_UNIT_SELECT = {
       taskName: true,
       description: true,
       photoUrl: true,
+      photoAfterUrl: true,
       taskStatus: true,
       createdAt: true,
       updatedAt: true,
@@ -31,7 +32,7 @@ const ADMIN_UNIT_SELECT = {
 } as const
 
 function toAdminUnit(raw: Awaited<ReturnType<typeof prisma.workshopUnit.findMany>>[number] & {
-  tasks: { id: string; unitId: string; taskName: string; description: string | null; photoUrl: string | null; taskStatus: import("@prisma/client").TaskStatus; createdAt: Date; updatedAt: Date }[]
+  tasks: { id: string; unitId: string; taskName: string; description: string | null; photoUrl: string | null; photoAfterUrl: string | null; taskStatus: import("@prisma/client").TaskStatus; createdAt: Date; updatedAt: Date }[]
   _count: { tasks: number }
 }): AdminUnit {
   return {

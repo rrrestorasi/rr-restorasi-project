@@ -42,8 +42,9 @@ model UnitTask {
   unitId      String
   taskName    String
   description String?
-  photoUrl    String?
-  taskStatus  TaskStatus   @default(PENDING)
+  photoUrl      String?
+  photoAfterUrl String?
+  taskStatus    TaskStatus   @default(PENDING)
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
   unit        WorkshopUnit @relation(fields: [unitId], references: [id], onDelete: Cascade)

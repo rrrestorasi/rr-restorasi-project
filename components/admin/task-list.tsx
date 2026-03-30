@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
-import { deleteTaskAction } from "@/app/actions/tasks"
+import { deleteTaskAction, markTaskCompleteAction } from "@/app/actions/tasks"
 import { TaskStatusToggle } from "@/components/admin/task-status-toggle"
 import { TaskForm } from "@/components/admin/task-form"
 import { toEmbeddableUrl } from "@/lib/utils/gdrive"
@@ -25,6 +25,12 @@ export function TaskList({ tasks, unitId, isSuperAdmin, stepperMode, onStepperBa
   const [showToast, setShowToast] = useState(false)
   const [isPending, startTransition] = useTransition()
 
+  // Foto after state
+  const [completeTaskId, setCompleteTaskId] = useState<string | null>(null)
+  const [photoAfterUrl, setPhotoAfterUrl] = useState<string | null>(null)
+  const [isUploading, setIsUploading] = useState(false)
+  const [isConfirming, setIsConfirming] = useState(false)
+
   function handleDoneConfirm() {
     setShowDoneConfirm(false)
     setShowToast(true)
@@ -39,6 +45,42 @@ export function TaskList({ tasks, unitId, isSuperAdmin, stepperMode, onStepperBa
       setDeletingId(null)
       if (!result.success) alert(result.error)
     })
+  }
+
+  function handleRequestComplete(taskId: string) {
+    setCompleteTaskId(taskId)
+    setPhotoAfterUrl(null)
+  }
+
+  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setIsUploading(true)
+    try {
+      const formData = new FormData()
+      formData.append("file", file)
+      const res = await fetch("/api/upload", { method: "POST", body: formData })
+      if (!res.ok) throw new Error("Upload gagal")
+      const { url } = await res.json()
+      setPhotoAfterUrl(url)
+    } catch {
+      alert("Upload foto gagal. Coba lagi.")
+    } finally {
+      setIsUploading(false)
+    }
+  }
+
+  async function handleConfirmComplete() {
+    if (!completeTaskId) return
+    setIsConfirming(true)
+    const result = await markTaskCompleteAction(completeTaskId, unitId, photoAfterUrl)
+    setIsConfirming(false)
+    if (!result.success) {
+      alert(result.error)
+      return
+    }
+    setCompleteTaskId(null)
+    setPhotoAfterUrl(null)
   }
 
   return (
@@ -99,11 +141,12 @@ export function TaskList({ tasks, unitId, isSuperAdmin, stepperMode, onStepperBa
                   key={task.id}
                   className="flex items-start gap-3 rounded-xl border border-[#E9EAEB] p-4 shadow-sm"
                 >
-                  {/* Status toggle — acts as the status badge */}
+                  {/* Status toggle */}
                   <TaskStatusToggle
                     taskId={task.id}
                     unitId={unitId}
                     status={task.taskStatus}
+                    onRequestComplete={handleRequestComplete}
                   />
 
                   {/* Clickable task info → preview modal */}
@@ -117,14 +160,24 @@ export function TaskList({ tasks, unitId, isSuperAdmin, stepperMode, onStepperBa
                     {task.description && (
                       <p className="mt-0.5 truncate text-xs text-[#717680]">{task.description}</p>
                     )}
-                    {task.photoUrl && (
-                      <span className="mt-1 inline-flex items-center gap-1 text-xs text-[#717680]">
-                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><polyline points="21 15 16 10 5 21" />
-                        </svg>
-                        Ada Foto
-                      </span>
-                    )}
+                    <div className="mt-1 flex gap-2">
+                      {task.photoUrl && (
+                        <span className="inline-flex items-center gap-1 text-xs text-[#717680]">
+                          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><polyline points="21 15 16 10 5 21" />
+                          </svg>
+                          Foto Before
+                        </span>
+                      )}
+                      {task.photoAfterUrl && (
+                        <span className="inline-flex items-center gap-1 text-xs text-[#17B26A]">
+                          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><polyline points="21 15 16 10 5 21" />
+                          </svg>
+                          Foto After
+                        </span>
+                      )}
+                    </div>
                   </button>
 
                   {/* Action icons */}
@@ -155,7 +208,7 @@ export function TaskList({ tasks, unitId, isSuperAdmin, stepperMode, onStepperBa
           </div>
         )}
 
-        {/* Stepper footer — inside card, hidden while add/edit form is open */}
+        {/* Stepper footer */}
         {stepperMode && !showForm && (
           <div className="flex items-center justify-end gap-3 border-t border-[#E9EAEB] px-6 py-4">
             <button
@@ -174,6 +227,62 @@ export function TaskList({ tasks, unitId, isSuperAdmin, stepperMode, onStepperBa
           </div>
         )}
       </div>
+
+      {/* Foto After modal */}
+      {completeTaskId && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4"
+          onClick={() => { setCompleteTaskId(null); setPhotoAfterUrl(null) }}
+        >
+          <div
+            className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 className="text-base font-semibold text-[#181D27]">Tandai Selesai</h2>
+            <p className="mt-1 text-sm text-[#535862]">
+              Disarankan untuk upload foto hasil pengerjaan sebelum menandai selesai.
+            </p>
+
+            {/* Upload area */}
+            <div className="mt-4">
+              <label className="mb-1.5 block text-sm font-medium text-[#414651]">Foto After (opsional)</label>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleFileChange}
+                disabled={isUploading}
+                className="block w-full text-sm text-[#717680] file:mr-3 file:rounded-lg file:border file:border-[#D5D7DA] file:bg-white file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-[#414651] hover:file:bg-zinc-50 disabled:opacity-50"
+              />
+              {isUploading && (
+                <p className="mt-1.5 text-xs text-[#717680]">Mengupload...</p>
+              )}
+              {photoAfterUrl && !isUploading && (
+                <div className="mt-3 overflow-hidden rounded-lg border border-[#E9EAEB]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={photoAfterUrl} alt="Foto after" className="max-h-40 w-full object-contain" />
+                </div>
+              )}
+            </div>
+
+            <div className="mt-5 flex gap-2">
+              <button
+                onClick={handleConfirmComplete}
+                disabled={isUploading || isConfirming}
+                className="flex-1 rounded-lg bg-[#171717] py-2 text-sm font-semibold text-white hover:bg-[#2a2a2a] disabled:opacity-50"
+              >
+                {isConfirming ? "Menyimpan..." : "Konfirmasi Selesai"}
+              </button>
+              <button
+                onClick={() => { setCompleteTaskId(null); setPhotoAfterUrl(null) }}
+                disabled={isConfirming}
+                className="flex-1 rounded-lg border border-[#D5D7DA] py-2 text-sm text-[#414651] hover:bg-zinc-50 disabled:opacity-50"
+              >
+                Batal
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Done confirmation modal */}
       {showDoneConfirm && (
@@ -260,23 +369,33 @@ export function TaskList({ tasks, unitId, isSuperAdmin, stepperMode, onStepperBa
               <p className="mt-3 text-sm text-[#535862]">{previewTask.description}</p>
             )}
 
-            {/* Photo */}
+            {/* Foto Before */}
             {previewTask.photoUrl && (() => {
               const src = toEmbeddableUrl(previewTask.photoUrl)
               return src ? (
-                <div className="mt-4 overflow-hidden rounded-xl border border-[#E9EAEB]">
-                  <iframe
-                    src={src}
-                    title={previewTask.taskName}
-                    className="w-full"
-                    style={{ height: 280, border: "none" }}
-                    allowFullScreen
-                  />
+                <div className="mt-4">
+                  <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-[#A4A7AE]">Foto Before</p>
+                  <div className="overflow-hidden rounded-xl border border-[#E9EAEB]">
+                    <iframe src={src} title="Foto before" className="w-full" style={{ height: 220, border: "none" }} allowFullScreen />
+                  </div>
                 </div>
               ) : null
             })()}
 
-            {!previewTask.description && !previewTask.photoUrl && (
+            {/* Foto After */}
+            {previewTask.photoAfterUrl && (() => {
+              const src = toEmbeddableUrl(previewTask.photoAfterUrl)
+              return src ? (
+                <div className="mt-4">
+                  <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-[#17B26A]">Foto After</p>
+                  <div className="overflow-hidden rounded-xl border border-[#E9EAEB]">
+                    <iframe src={src} title="Foto after" className="w-full" style={{ height: 220, border: "none" }} allowFullScreen />
+                  </div>
+                </div>
+              ) : null
+            })()}
+
+            {!previewTask.description && !previewTask.photoUrl && !previewTask.photoAfterUrl && (
               <p className="mt-3 text-sm text-[#717680]">Tidak ada deskripsi atau foto.</p>
             )}
 

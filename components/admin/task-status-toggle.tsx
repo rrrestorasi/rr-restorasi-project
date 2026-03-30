@@ -8,14 +8,22 @@ interface TaskStatusToggleProps {
   taskId: string
   unitId: string
   status: TaskStatus
+  onRequestComplete?: (taskId: string) => void
 }
 
-export function TaskStatusToggle({ taskId, unitId, status }: TaskStatusToggleProps) {
+export function TaskStatusToggle({ taskId, unitId, status, onRequestComplete }: TaskStatusToggleProps) {
   const [optimisticStatus, setOptimisticStatus] = useOptimistic(status)
   const [isPending, startTransition] = useTransition()
 
   function handleToggle() {
-    const next: TaskStatus = optimisticStatus === "PENDING" ? "COMPLETED" : "PENDING"
+    // PENDING → COMPLETED: delegate to parent for photo upload flow
+    if (optimisticStatus === "PENDING" && onRequestComplete) {
+      onRequestComplete(taskId)
+      return
+    }
+
+    // COMPLETED → PENDING: toggle directly
+    const next: TaskStatus = "PENDING"
     startTransition(async () => {
       setOptimisticStatus(next)
       const result = await toggleTaskStatusAction(taskId, unitId, optimisticStatus)

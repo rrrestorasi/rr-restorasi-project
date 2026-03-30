@@ -48,6 +48,7 @@ export type AdminTask = {
   taskName: string
   description: string | null
   photoUrl: string | null
+  photoAfterUrl: string | null
   taskStatus: TaskStatus
   createdAt: Date
   updatedAt: Date

@@ -3,7 +3,7 @@
 import { requireAuth } from "@/lib/session"
 import { canAccessUnit } from "@/lib/permissions"
 import { getUnitById } from "@/lib/db/units"
-import { createTask, updateTask, updateTaskStatus, deleteTask } from "@/lib/db/tasks"
+import { createTask, updateTask, updateTaskStatus, markTaskComplete, deleteTask } from "@/lib/db/tasks"
 import { TaskSchema } from "@/lib/validators/task"
 import { revalidatePath } from "next/cache"
 import type { ActionResult } from "@/types"
@@ -62,6 +62,21 @@ export async function updateTaskAction(
   })
 
   revalidatePath(`/admin/units/${unitId}`)
+  return { success: true, data: undefined }
+}
+
+export async function markTaskCompleteAction(
+  taskId: string,
+  unitId: string,
+  photoAfterUrl: string | null
+): Promise<ActionResult> {
+  const { error } = await assertUnitAccess(unitId)
+  if (error) return { success: false, error }
+
+  await markTaskComplete(taskId, photoAfterUrl)
+
+  revalidatePath(`/admin/units/${unitId}`)
+  revalidatePath("/admin/units")
   return { success: true, data: undefined }
 }
 

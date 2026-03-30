@@ -34,6 +34,13 @@ export async function updateTaskStatus(id: string, taskStatus: TaskStatus) {
   return prisma.unitTask.update({ where: { id }, data: { taskStatus } })
 }
 
+export async function markTaskComplete(id: string, photoAfterUrl: string | null) {
+  return prisma.unitTask.update({
+    where: { id },
+    data: { taskStatus: "COMPLETED", photoAfterUrl },
+  })
+}
+
 export async function deleteTask(id: string) {
   return prisma.unitTask.delete({ where: { id } })
 }
