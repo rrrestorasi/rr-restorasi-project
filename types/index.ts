@@ -1,6 +1,6 @@
-import { Regional, TaskStatus, UserRole } from "@prisma/client"
+import { Regional, TaskStatus, UserRole, PaymentStatus, PaymentMethod } from "@prisma/client"
 
-export type { Regional, TaskStatus, UserRole }
+export type { Regional, TaskStatus, UserRole, PaymentStatus, PaymentMethod }
 
 /** Public-facing unit data — structurally cannot contain private fields */
 export type PublicUnit = {
@@ -35,6 +35,9 @@ export type AdminUnit = {
   regional: Regional
   entryDate: Date
   estimatedExit: Date
+  paymentStatus: PaymentStatus
+  paymentMethod: PaymentMethod | null
+  paidAmount: number
   createdAt: Date
   updatedAt: Date
   tasks: AdminTask[]
@@ -50,6 +53,7 @@ export type AdminTask = {
   description: string | null
   photoUrl: string | null
   photoAfterUrl: string | null
+  price: number | null
   taskStatus: TaskStatus
   createdAt: Date
   updatedAt: Date

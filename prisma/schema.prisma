@@ -21,33 +21,37 @@ model User {
 }
 
 model WorkshopUnit {
-  id            String     @id @default(uuid())
-  ownerName     String
-  phone         String
-  plateNumber   String
-  unitBrand     String
-  unitModel     String
-  regional      Regional
-  entryDate     DateTime
-  estimatedExit DateTime
-  createdAt     DateTime   @default(now())
-  updatedAt     DateTime   @updatedAt
-  tasks         UnitTask[]
+  id              String          @id @default(uuid())
+  ownerName       String
+  phone           String
+  plateNumber     String
+  unitBrand       String
+  unitModel       String
+  regional        Regional
+  entryDate       DateTime
+  estimatedExit   DateTime
+  paymentStatus   PaymentStatus   @default(UNPAID)
+  paymentMethod   PaymentMethod?
+  paidAmount      Int             @default(0)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  tasks           UnitTask[]
 
   @@map("workshop_units")
 }
 
 model UnitTask {
-  id          String       @id @default(uuid())
-  unitId      String
-  taskName    String
-  description String?
+  id            String       @id @default(uuid())
+  unitId        String
+  taskName      String
+  description   String?
   photoUrl      String?
   photoAfterUrl String?
+  price         Int?
   taskStatus    TaskStatus   @default(PENDING)
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-  unit        WorkshopUnit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  unit          WorkshopUnit @relation(fields: [unitId], references: [id], onDelete: Cascade)
 
   @@map("unit_tasks")
 }
@@ -66,4 +70,15 @@ enum TaskStatus {
 enum UserRole {
   SUPER_ADMIN
   REGIONAL_ADMIN
+}
+
+enum PaymentStatus {
+  UNPAID
+  PARTIAL
+  PAID
+}
+
+enum PaymentMethod {
+  CASH
+  BANK_TRANSFER
 }

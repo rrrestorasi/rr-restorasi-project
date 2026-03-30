@@ -91,7 +91,7 @@ export default async function EditUnitPage({
         unit={unit}
         tasks={tasks}
         isSuperAdmin={session.user.role === "SUPER_ADMIN"}
-        defaultTab={tab === "pengerjaan" ? "pengerjaan" : "info"}
+        defaultTab={tab === "pengerjaan" ? "pengerjaan" : tab === "pembayaran" ? "pembayaran" : "info"}
         stepperMode
       />
     </div>

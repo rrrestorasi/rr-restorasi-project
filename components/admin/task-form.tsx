@@ -35,8 +35,9 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
           description: task.description ?? "",
           photoUrl: task.photoUrl ?? "",
           taskStatus: task.taskStatus,
+          price: task.price != null ? String(task.price) : undefined,
         }
-      : { taskStatus: "PENDING", description: "", photoUrl: "" },
+      : { taskStatus: "PENDING", description: "", photoUrl: "", price: undefined },
   })
 
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -151,7 +152,25 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
           </div>
         </div>
 
-        {/* Row 2: Deskripsi */}
+        {/* Row 2: Harga */}
+        <div>
+          <label className="mb-1.5 block text-sm font-medium text-[#414651]">
+            Harga <span className="text-[#A4A7AE] font-normal">(opsional)</span>
+          </label>
+          <div className="relative">
+            <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-[#717680]">Rp</span>
+            <input
+              {...register("price")}
+              type="number"
+              min="0"
+              step="1000"
+              placeholder="0"
+              className={`${inputClass} pl-10`}
+            />
+          </div>
+        </div>
+
+        {/* Row 3: Deskripsi */}
         <div>
           <label className="mb-1.5 block text-sm font-medium text-[#414651]">Deskripsi</label>
           <textarea

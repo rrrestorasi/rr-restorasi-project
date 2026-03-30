@@ -3,8 +3,8 @@
 import { requireAuth } from "@/lib/session"
 import { canAccessUnit } from "@/lib/permissions"
 import { getUnitById } from "@/lib/db/units"
-import { createTask, updateTask, updateTaskStatus, markTaskComplete, deleteTask } from "@/lib/db/tasks"
-import { TaskSchema } from "@/lib/validators/task"
+import { createTask, updateTask, updateTaskStatus, markTaskComplete, deleteTask, updatePayment } from "@/lib/db/tasks"
+import { TaskSchema, PaymentSchema } from "@/lib/validators/task"
 import { revalidatePath } from "next/cache"
 import type { ActionResult } from "@/types"
 import type { TaskStatus } from "@prisma/client"
@@ -29,13 +29,14 @@ export async function createTaskAction(
   const parsed = TaskSchema.safeParse(formData)
   if (!parsed.success) return { success: false, error: parsed.error.issues[0].message }
 
-  const { taskStatus, ...rest } = parsed.data
+  const { taskStatus, price, ...rest } = parsed.data
   await createTask({
     unitId,
     taskStatus: taskStatus as TaskStatus,
     ...rest,
     photoUrl: rest.photoUrl || null,
     description: rest.description || null,
+    price: price ? parseInt(price, 10) : null,
   })
 
   revalidatePath(`/admin/units/${unitId}`)
@@ -53,15 +54,34 @@ export async function updateTaskAction(
   const parsed = TaskSchema.safeParse(formData)
   if (!parsed.success) return { success: false, error: parsed.error.issues[0].message }
 
-  const { taskStatus, ...rest } = parsed.data
+  const { taskStatus, price, ...rest } = parsed.data
   await updateTask(taskId, {
     taskStatus: taskStatus as TaskStatus,
     ...rest,
     photoUrl: rest.photoUrl || null,
     description: rest.description || null,
+    price: price ? parseInt(price, 10) : null,
   })
 
   revalidatePath(`/admin/units/${unitId}`)
+  return { success: true, data: undefined }
+}
+
+export async function updatePaymentAction(
+  unitId: string,
+  formData: unknown,
+  totalPrice: number
+): Promise<ActionResult> {
+  const { error } = await assertUnitAccess(unitId)
+  if (error) return { success: false, error }
+
+  const parsed = PaymentSchema.safeParse(formData)
+  if (!parsed.success) return { success: false, error: parsed.error.issues[0].message }
+
+  await updatePayment(unitId, { ...parsed.data, totalPrice })
+
+  revalidatePath(`/admin/units/${unitId}`)
+  revalidatePath("/admin/units")
   return { success: true, data: undefined }
 }
 

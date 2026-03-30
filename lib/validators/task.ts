@@ -9,10 +9,17 @@ export const TaskSchema = z.object({
     .optional()
     .or(z.literal("")),
   taskStatus: z.enum(["PENDING", "COMPLETED"] as const),
+  price: z.string().optional(),
 })
 
 export const TaskStatusSchema = z.object({
   taskStatus: z.enum(["PENDING", "COMPLETED"] as const),
 })
 
+export const PaymentSchema = z.object({
+  paymentMethod: z.enum(["CASH", "BANK_TRANSFER"] as const),
+  paidAmount: z.coerce.number().int().min(0, "Jumlah bayar tidak valid"),
+})
+
 export type TaskInput = z.infer<typeof TaskSchema>
+export type PaymentInput = z.infer<typeof PaymentSchema>

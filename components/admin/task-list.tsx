@@ -6,20 +6,21 @@ import { deleteTaskAction, markTaskCompleteAction } from "@/app/actions/tasks"
 import { TaskStatusToggle } from "@/components/admin/task-status-toggle"
 import { TaskForm } from "@/components/admin/task-form"
 import { toEmbeddableUrl } from "@/lib/utils/gdrive"
-import type { UnitTask } from "@prisma/client"
+import type { AdminTask } from "@/types"
 
 interface TaskListProps {
-  tasks: UnitTask[]
+  tasks: AdminTask[]
   unitId: string
   isSuperAdmin: boolean
   stepperMode?: boolean
   onStepperBack?: () => void
+  onStepperNext?: () => void
 }
 
-export function TaskList({ tasks, unitId, isSuperAdmin, stepperMode, onStepperBack }: TaskListProps) {
+export function TaskList({ tasks, unitId, isSuperAdmin, stepperMode, onStepperBack, onStepperNext }: TaskListProps) {
   const router = useRouter()
   const [showForm, setShowForm] = useState(false)
-  const [previewTask, setPreviewTask] = useState<UnitTask | null>(null)
+  const [previewTask, setPreviewTask] = useState<AdminTask | null>(null)
   const [deletingId, setDeletingId] = useState<string | null>(null)
   const [showDoneConfirm, setShowDoneConfirm] = useState(false)
   const [showToast, setShowToast] = useState(false)
@@ -218,11 +219,11 @@ export function TaskList({ tasks, unitId, isSuperAdmin, stepperMode, onStepperBa
               Kembali
             </button>
             <button
-              onClick={() => setShowDoneConfirm(true)}
+              onClick={onStepperNext}
               disabled={tasks.length === 0}
               className="rounded-lg bg-[#171717] px-5 py-2 text-sm font-semibold text-white shadow-[0px_1px_2px_rgba(10,13,18,0.05),inset_0px_0px_0px_1px_rgba(10,13,18,0.18),inset_0px_-2px_0px_rgba(10,13,18,0.05)] hover:bg-[#2a2a2a] disabled:cursor-not-allowed disabled:opacity-40"
             >
-              Tutup
+              Lanjut
             </button>
           </div>
         )}

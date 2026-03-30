@@ -4,6 +4,18 @@ import type { TaskStatus } from "@prisma/client"
 export async function getTasksByUnit(unitId: string) {
   return prisma.unitTask.findMany({
     where: { unitId },
+    select: {
+      id: true,
+      unitId: true,
+      taskName: true,
+      description: true,
+      photoUrl: true,
+      photoAfterUrl: true,
+      price: true,
+      taskStatus: true,
+      createdAt: true,
+      updatedAt: true,
+    },
     orderBy: { createdAt: "asc" },
   })
 }
@@ -13,6 +25,7 @@ export async function createTask(data: {
   taskName: string
   description?: string | null
   photoUrl?: string | null
+  price?: number | null
   taskStatus: TaskStatus
 }) {
   return prisma.unitTask.create({ data })
@@ -24,10 +37,36 @@ export async function updateTask(
     taskName: string
     description?: string | null
     photoUrl?: string | null
+    price?: number | null
     taskStatus: TaskStatus
   }
 ) {
   return prisma.unitTask.update({ where: { id }, data })
+}
+
+export async function updatePayment(
+  unitId: string,
+  data: {
+    paymentMethod: import("@prisma/client").PaymentMethod
+    paidAmount: number
+    totalPrice: number
+  }
+) {
+  const paymentStatus =
+    data.paidAmount === 0
+      ? "UNPAID"
+      : data.paidAmount >= data.totalPrice
+      ? "PAID"
+      : "PARTIAL"
+
+  return prisma.workshopUnit.update({
+    where: { id: unitId },
+    data: {
+      paymentMethod: data.paymentMethod,
+      paidAmount: data.paidAmount,
+      paymentStatus,
+    },
+  })
 }
 
 export async function updateTaskStatus(id: string, taskStatus: TaskStatus) {

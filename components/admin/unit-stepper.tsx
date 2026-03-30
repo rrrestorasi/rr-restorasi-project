@@ -1,19 +1,20 @@
 interface UnitStepperProps {
-  step: 1 | 2
-  onStepClick?: (step: 1 | 2) => void
+  step: 1 | 2 | 3
+  onStepClick?: (step: 1 | 2 | 3) => void
 }
 
 const STEPS = [
   { n: 1 as const, label: "Detail Unit", desc: "Data kendaraan & pemilik" },
   { n: 2 as const, label: "Daftar Pengerjaan", desc: "Tambah pekerjaan yang dilakukan" },
+  { n: 3 as const, label: "Pembayaran", desc: "Metode & status pembayaran" },
 ]
 
 export function UnitStepper({ step, onStepClick }: UnitStepperProps) {
   return (
     <div className="relative flex items-start justify-center gap-4">
-      {/* Dashed connecting line — positioned at center of circles (12px from top) */}
+      {/* Dashed connecting line */}
       <div
-        className="pointer-events-none absolute left-1/4 right-1/4 top-[11px] h-0 border-t-2 border-dashed border-[#D5D7DA]"
+        className="pointer-events-none absolute left-[16.67%] right-[16.67%] top-[11px] h-0 border-t-2 border-dashed border-[#D5D7DA]"
         aria-hidden="true"
       />
 
