@@ -1,15 +1,13 @@
 import { prisma } from "@/lib/prisma"
 import { computeOverallStatus } from "@/lib/utils/status"
-import { maskPlateNumber } from "@/lib/utils/plate"
 import type { Regional } from "@prisma/client"
 import type { PublicUnit } from "@/types"
 
-// Fetches plateNumber internally for masking — raw value never returned to caller
 const PUBLIC_SELECT = {
   id: true,
   unitBrand: true,
   unitModel: true,
-  plateNumber: true, // fetched only to produce maskedPlateNumber
+  plateNumber: true,
   regional: true,
   estimatedExit: true,
   tasks: {
@@ -34,11 +32,9 @@ type RawUnit = {
 }
 
 function toPublicUnit(raw: RawUnit): PublicUnit {
-  const { plateNumber, ...rest } = raw
   return {
-    ...rest,
-    maskedPlateNumber: maskPlateNumber(plateNumber),
-    overallStatus: computeOverallStatus(rest.tasks),
+    ...raw,
+    overallStatus: computeOverallStatus(raw.tasks),
   }
 }
 

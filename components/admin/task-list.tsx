@@ -85,6 +85,11 @@ export function TaskList({ tasks, unitId, isSuperAdmin, stepperMode, onStepperBa
               />
             )}
 
+            {/* Section title above existing tasks — only shown when form is also open */}
+            {showForm && tasks.length > 0 && (
+              <p className="text-sm font-semibold text-[#414651]">Pengerjaan yang sudah ditambahkan</p>
+            )}
+
             {/* Task items */}
             {tasks.map((task) => {
               const isCompleted = task.taskStatus === "COMPLETED"
@@ -161,9 +166,10 @@ export function TaskList({ tasks, unitId, isSuperAdmin, stepperMode, onStepperBa
             </button>
             <button
               onClick={() => setShowDoneConfirm(true)}
-              className="rounded-lg bg-[#171717] px-5 py-2 text-sm font-semibold text-white shadow-[0px_1px_2px_rgba(10,13,18,0.05),inset_0px_0px_0px_1px_rgba(10,13,18,0.18),inset_0px_-2px_0px_rgba(10,13,18,0.05)] hover:bg-[#2a2a2a]"
+              disabled={tasks.length === 0}
+              className="rounded-lg bg-[#171717] px-5 py-2 text-sm font-semibold text-white shadow-[0px_1px_2px_rgba(10,13,18,0.05),inset_0px_0px_0px_1px_rgba(10,13,18,0.18),inset_0px_-2px_0px_rgba(10,13,18,0.05)] hover:bg-[#2a2a2a] disabled:cursor-not-allowed disabled:opacity-40"
             >
-              Selesai
+              Tutup
             </button>
           </div>
         )}

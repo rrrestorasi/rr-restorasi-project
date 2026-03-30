@@ -119,7 +119,7 @@ export function TVDisplay({ units, regionalLabel }: TVDisplayProps) {
                         {unit.unitBrand} {unit.unitModel}
                       </p>
                       <p className="mt-0.5 font-semibold uppercase tracking-wider" style={{ fontSize: 17, color: "#94979C" }}>
-                        {unit.maskedPlateNumber}
+                        {unit.plateNumber}
                       </p>
                     </div>
                     <span

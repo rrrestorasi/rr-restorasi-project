@@ -35,7 +35,7 @@ export function PublicUnitCard({ unit, regional }: PublicUnitCardProps) {
             {unit.unitBrand} {unit.unitModel}
           </p>
           <p className="text-sm font-medium" data-testid="plate-number" style={{ color: "#94979C", lineHeight: "20px" }}>
-            {unit.maskedPlateNumber}
+            {unit.plateNumber}
           </p>
         </div>
         <span

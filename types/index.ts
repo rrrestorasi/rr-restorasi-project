@@ -7,8 +7,7 @@ export type PublicUnit = {
   id: string
   unitBrand: string
   unitModel: string
-  /** Partially masked plate number, e.g. "B 12•• XY". Raw plate never leaves server. */
-  maskedPlateNumber: string
+  plateNumber: string
   regional: Regional
   estimatedExit: Date
   tasks: PublicTask[]
