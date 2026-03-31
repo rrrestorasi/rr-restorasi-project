@@ -35,6 +35,7 @@ export async function createTaskAction(
     taskStatus: taskStatus as TaskStatus,
     ...rest,
     photoUrl: rest.photoUrl || null,
+    photoAfterUrl: rest.photoAfterUrl || null,
     description: rest.description || null,
     price: price ? parseInt(price, 10) : null,
   })
@@ -59,6 +60,7 @@ export async function updateTaskAction(
     taskStatus: taskStatus as TaskStatus,
     ...rest,
     photoUrl: rest.photoUrl || null,
+    photoAfterUrl: rest.photoAfterUrl || null,
     description: rest.description || null,
     price: price ? parseInt(price, 10) : null,
   })

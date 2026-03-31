@@ -20,6 +20,7 @@ interface TaskListProps {
 export function TaskList({ tasks, unitId, isSuperAdmin, stepperMode, onStepperBack, onStepperNext }: TaskListProps) {
   const router = useRouter()
   const [showForm, setShowForm] = useState(false)
+  const [editingTaskId, setEditingTaskId] = useState<string | null>(null)
   const [previewTask, setPreviewTask] = useState<AdminTask | null>(null)
   const [deletingId, setDeletingId] = useState<string | null>(null)
   const [showDoneConfirm, setShowDoneConfirm] = useState(false)
@@ -137,6 +138,17 @@ export function TaskList({ tasks, unitId, isSuperAdmin, stepperMode, onStepperBa
             {tasks.map((task) => {
               const isCompleted = task.taskStatus === "COMPLETED"
 
+              if (editingTaskId === task.id) {
+                return (
+                  <TaskForm
+                    key={task.id}
+                    unitId={unitId}
+                    task={task}
+                    onDone={() => setEditingTaskId(null)}
+                  />
+                )
+              }
+
               return (
                 <div
                   key={task.id}
@@ -183,6 +195,18 @@ export function TaskList({ tasks, unitId, isSuperAdmin, stepperMode, onStepperBa
 
                   {/* Action icons */}
                   <div className="flex shrink-0 items-center gap-1">
+                    {/* Edit button — visible to all */}
+                    <button
+                      onClick={() => { setShowForm(false); setEditingTaskId(task.id) }}
+                      className="rounded-lg p-1.5 text-[#A4A7AE] hover:bg-[#F6F6F6] hover:text-[#414651]"
+                      title="Edit"
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                      </svg>
+                    </button>
+
                     {isSuperAdmin && (
                       <button
                         onClick={() => handleDelete(task.id, task.taskName)}

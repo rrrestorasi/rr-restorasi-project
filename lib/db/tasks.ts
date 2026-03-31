@@ -25,6 +25,7 @@ export async function createTask(data: {
   taskName: string
   description?: string | null
   photoUrl?: string | null
+  photoAfterUrl?: string | null
   price?: number | null
   taskStatus: TaskStatus
 }) {
@@ -37,6 +38,7 @@ export async function updateTask(
     taskName: string
     description?: string | null
     photoUrl?: string | null
+    photoAfterUrl?: string | null
     price?: number | null
     taskStatus: TaskStatus
   }

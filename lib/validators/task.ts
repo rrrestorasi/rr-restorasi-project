@@ -8,6 +8,11 @@ export const TaskSchema = z.object({
     .url("URL foto tidak valid")
     .optional()
     .or(z.literal("")),
+  photoAfterUrl: z
+    .string()
+    .url("URL foto tidak valid")
+    .optional()
+    .or(z.literal("")),
   taskStatus: z.enum(["PENDING", "COMPLETED"] as const),
   price: z.string().optional(),
 })

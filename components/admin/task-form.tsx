@@ -17,8 +17,11 @@ interface TaskFormProps {
 export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps) {
   const [isPending, startTransition] = useTransition()
   const [isUploading, setIsUploading] = useState(false)
+  const [isUploadingAfter, setIsUploadingAfter] = useState(false)
   const [previewUrl, setPreviewUrl] = useState<string | null>(task?.photoUrl ?? null)
+  const [previewAfterUrl, setPreviewAfterUrl] = useState<string | null>(task?.photoAfterUrl ?? null)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const fileAfterInputRef = useRef<HTMLInputElement>(null)
   const isEdit = !!task
 
   const {
@@ -34,10 +37,11 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
           taskName: task.taskName,
           description: task.description ?? "",
           photoUrl: task.photoUrl ?? "",
+          photoAfterUrl: task.photoAfterUrl ?? "",
           taskStatus: task.taskStatus,
           price: task.price != null ? String(task.price) : undefined,
         }
-      : { taskStatus: "PENDING", description: "", photoUrl: "", price: undefined },
+      : { taskStatus: "PENDING", description: "", photoUrl: "", photoAfterUrl: "", price: undefined },
   })
 
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -62,6 +66,28 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
     }
   }
 
+  async function handleFileAfterChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    setIsUploadingAfter(true)
+    try {
+      const formData = new FormData()
+      formData.append("file", file)
+
+      const res = await fetch("/api/upload", { method: "POST", body: formData })
+      if (!res.ok) throw new Error("Upload gagal")
+
+      const { url } = await res.json()
+      setValue("photoAfterUrl", url, { shouldValidate: true })
+      setPreviewAfterUrl(url)
+    } catch {
+      alert("Upload foto gagal. Coba lagi.")
+    } finally {
+      setIsUploadingAfter(false)
+    }
+  }
+
   function onSubmit(data: TaskInput) {
     startTransition(async () => {
       const result = task
@@ -74,6 +100,7 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
       }
       reset()
       setPreviewUrl(null)
+      setPreviewAfterUrl(null)
       onDone()
     })
   }
@@ -236,6 +263,62 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
 
           {errors.photoUrl && (
             <p className="mt-1 text-xs text-red-500">{errors.photoUrl.message}</p>
+          )}
+        </div>
+
+        {/* Row 5: Upload Foto After */}
+        <div>
+          <label className="mb-1.5 block text-sm font-medium text-[#414651]">
+            Foto After <span className="text-[#A4A7AE] font-normal">(opsional)</span>
+          </label>
+
+          <input
+            ref={fileAfterInputRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={handleFileAfterChange}
+          />
+
+          <input type="hidden" {...register("photoAfterUrl")} />
+
+          <button
+            type="button"
+            onClick={() => fileAfterInputRef.current?.click()}
+            disabled={isUploadingAfter}
+            className="flex items-center gap-2 rounded-lg border border-[#D5D7DA] bg-white px-3.5 py-2.5 text-sm font-medium text-[#414651] shadow-[0px_1px_2px_rgba(10,13,18,0.05)] hover:bg-zinc-50 disabled:opacity-50"
+          >
+            {isUploadingAfter ? (
+              <>
+                <svg className="animate-spin h-4 w-4 text-[#717680]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                </svg>
+                Mengupload...
+              </>
+            ) : (
+              <>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M2.667 10.667v1.666A1.667 1.667 0 004.333 14h7.334a1.667 1.667 0 001.666-1.667v-1.666M8 2v7.333M5.333 4.667L8 2l2.667 2.667" stroke="#414651" strokeWidth="1.33" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                {previewAfterUrl ? "Ganti Foto After" : "Upload Foto After"}
+              </>
+            )}
+          </button>
+
+          {previewAfterUrl && (
+            <div className="mt-3 overflow-hidden rounded-lg border border-[#ABEFC6]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={previewAfterUrl}
+                alt="Preview foto after"
+                className="max-h-48 w-full object-contain"
+              />
+            </div>
+          )}
+
+          {errors.photoAfterUrl && (
+            <p className="mt-1 text-xs text-red-500">{errors.photoAfterUrl.message}</p>
           )}
         </div>
       </div>
