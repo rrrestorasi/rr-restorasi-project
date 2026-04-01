@@ -50,14 +50,26 @@ function toAdminUnit(raw: Awaited<ReturnType<typeof prisma.workshopUnit.findMany
 
 export async function getUnits({
   regional,
+  status,
   page = 1,
   pageSize = 10,
 }: {
   regional?: Regional
+  status?: "PENDING" | "COMPLETED"
   page?: number
   pageSize?: number
 }): Promise<PaginatedResult<AdminUnit>> {
-  const where = regional ? { regional } : {}
+  const statusWhere =
+    status === "COMPLETED"
+      ? { AND: [{ tasks: { some: {} } }, { NOT: { tasks: { some: { taskStatus: "PENDING" as const } } } }] }
+      : status === "PENDING"
+      ? { OR: [{ tasks: { none: {} } }, { tasks: { some: { taskStatus: "PENDING" as const } } }] }
+      : {}
+
+  const where = {
+    ...(regional ? { regional } : {}),
+    ...statusWhere,
+  }
 
   const [raw, total] = await Promise.all([
     prisma.workshopUnit.findMany({

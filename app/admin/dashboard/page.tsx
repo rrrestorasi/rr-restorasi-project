@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { requireAuth } from "@/lib/session"
 import { scopedRegional } from "@/lib/permissions"
 import { getDashboardStats } from "@/lib/db/analytics"
@@ -19,9 +20,9 @@ export default async function DashboardPage() {
 
       {/* Stat cards */}
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
-        <StatCard label="Total Unit" value={stats.total} icon="car" />
-        <StatCard label="Dalam Proses" value={stats.pending} icon="tools" />
-        <StatCard label="Selesai" value={stats.completed} icon="check" />
+        <StatCard label="Total Unit" value={stats.total} icon="car" href="/admin/units" />
+        <StatCard label="Dalam Proses" value={stats.pending} icon="tools" href="/admin/units?status=pending" />
+        <StatCard label="Selesai" value={stats.completed} icon="check" href="/admin/units?status=completed" />
       </div>
 
       {/* Per-regional breakdown (Super Admin only) */}
@@ -32,19 +33,27 @@ export default async function DashboardPage() {
 
 type IconType = "car" | "tools" | "check"
 
-function StatCard({ label, value, icon }: { label: string; value: number; icon: IconType }) {
+function StatCard({ label, value, icon, href }: { label: string; value: number; icon: IconType; href: string }) {
   return (
-    <div className="rounded-xl border border-[#E9EAEB] bg-white p-5 shadow-sm">
-      <div className="flex items-center gap-3">
-        <div className="flex h-12 w-12 items-center justify-center rounded-[10px] border border-[#D5D7DA] bg-white shadow-[0px_1px_2px_rgba(10,13,18,0.05),inset_0px_0px_0px_1px_rgba(10,13,18,0.08),inset_0px_-2px_0px_rgba(10,13,18,0.05)]">
-          <StatIcon type={icon} />
+    <Link href={href} className="group block rounded-xl border border-[#E9EAEB] bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-[10px] border border-[#D5D7DA] bg-white shadow-[0px_1px_2px_rgba(10,13,18,0.05),inset_0px_0px_0px_1px_rgba(10,13,18,0.08),inset_0px_-2px_0px_rgba(10,13,18,0.05)]">
+            <StatIcon type={icon} />
+          </div>
+          <p className="text-base font-semibold text-[#181D27]">{label}</p>
         </div>
-        <p className="text-base font-semibold text-[#181D27]">{label}</p>
+        <svg
+          width="16" height="16" viewBox="0 0 16 16" fill="none"
+          className="shrink-0 text-[#A4A7AE] transition-transform group-hover:translate-x-0.5"
+        >
+          <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
       </div>
       <p className="mt-5 text-[36px] font-semibold leading-[44px] tracking-tight text-[#181D27]">
         {value}
       </p>
-    </div>
+    </Link>
   )
 }
 
