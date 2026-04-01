@@ -6,6 +6,7 @@ import { requireAuth } from "@/lib/session"
 import { format } from "date-fns"
 import { id as idLocale } from "date-fns/locale"
 import { InvoicePrintButton } from "@/components/admin/invoice-print-button"
+import { InvoiceCloseButton } from "@/components/admin/invoice-close-button"
 
 async function getInvoiceNumber(unitId: string): Promise<string> {
   const unit = await getUnitById(unitId)
@@ -104,15 +105,7 @@ export default async function InvoicePage({
 
       {/* Toolbar — hidden when printing */}
       <div className="print-hide mb-8 flex items-center justify-between">
-        <a
-          href={`/admin/units/${id}`}
-          className="flex items-center gap-1.5 text-sm text-[#717680] hover:text-[#181D27]"
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M19 12H5M12 5l-7 7 7 7" />
-          </svg>
-          Kembali
-        </a>
+        <InvoiceCloseButton fallbackHref={`/admin/units/${id}`} />
         <InvoicePrintButton />
       </div>
 
