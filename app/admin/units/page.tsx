@@ -68,24 +68,26 @@ export default async function UnitsPage({
         </Link>
       </div>
 
-      {/* Regional filter tabs — Super Admin only */}
+      {/* Regional filter — underline tab style, Super Admin only */}
       {isSuperAdmin && (
-        <div className="space-y-1.5">
-          <p className="text-xs font-medium text-[#A4A7AE]">Cabang</p>
-          <div className="flex items-center gap-1 rounded-[10px] border border-[#E9EAEB] bg-white p-1">
+        <div className="border-b border-[#E9EAEB]">
+          <div className="flex items-end gap-6">
             {REGIONAL_FILTERS.map((f) => {
               const isActive = activeRegional === f.value
               return (
                 <Link
                   key={f.value}
                   href={buildUnitsHref({ regional: f.value || undefined, status: activeStatus || undefined })}
-                  className={`flex-1 rounded-md px-3 py-2 text-center text-sm font-semibold transition-all ${
+                  className={`relative pb-3 text-sm font-semibold transition-colors ${
                     isActive
-                      ? "bg-[#171717] text-white shadow-[0px_1px_3px_rgba(10,13,18,0.1),0px_1px_2px_-1px_rgba(10,13,18,0.1)]"
+                      ? "text-[#181D27]"
                       : "text-[#717680] hover:text-[#414651]"
                   }`}
                 >
                   {f.label}
+                  {isActive && (
+                    <span className="absolute bottom-0 left-0 right-0 h-0.5 rounded-full bg-[#181D27]" />
+                  )}
                 </Link>
               )
             })}
@@ -93,27 +95,24 @@ export default async function UnitsPage({
         </div>
       )}
 
-      {/* Status filter tabs */}
-      <div className="space-y-1.5">
-        {isSuperAdmin && <p className="text-xs font-medium text-[#A4A7AE]">Status</p>}
-        <div className="flex items-center gap-1 rounded-[10px] border border-[#E9EAEB] bg-white p-1">
-          {STATUS_FILTERS.map((f) => {
-            const isActive = activeStatus === f.value
-            return (
-              <Link
-                key={f.value}
-                href={buildUnitsHref({ regional: activeRegional || undefined, status: f.value || undefined })}
-                className={`flex-1 rounded-md px-3 py-2 text-center text-sm font-semibold transition-all ${
-                  isActive
-                    ? "bg-[#171717] text-white shadow-[0px_1px_3px_rgba(10,13,18,0.1),0px_1px_2px_-1px_rgba(10,13,18,0.1)]"
-                    : "text-[#717680] hover:text-[#414651]"
-                }`}
-              >
-                {f.label}
-              </Link>
-            )
-          })}
-        </div>
+      {/* Status filter — pill/segment style */}
+      <div className="flex items-center gap-1 rounded-[10px] border border-[#E9EAEB] bg-white p-1">
+        {STATUS_FILTERS.map((f) => {
+          const isActive = activeStatus === f.value
+          return (
+            <Link
+              key={f.value}
+              href={buildUnitsHref({ regional: activeRegional || undefined, status: f.value || undefined })}
+              className={`flex-1 rounded-md px-3 py-2 text-center text-sm font-semibold transition-all ${
+                isActive
+                  ? "bg-[#171717] text-white shadow-[0px_1px_3px_rgba(10,13,18,0.1),0px_1px_2px_-1px_rgba(10,13,18,0.1)]"
+                  : "text-[#717680] hover:text-[#414651]"
+              }`}
+            >
+              {f.label}
+            </Link>
+          )
+        })}
       </div>
 
       <UnitTable
