@@ -1,10 +1,28 @@
 import { notFound } from "next/navigation"
+import type { Metadata } from "next"
 import { getUnitById } from "@/lib/db/units"
 import { prisma } from "@/lib/prisma"
 import { requireAuth } from "@/lib/session"
 import { format } from "date-fns"
 import { id as idLocale } from "date-fns/locale"
 import { InvoicePrintButton } from "@/components/admin/invoice-print-button"
+
+async function getInvoiceNumber(unitId: string): Promise<string> {
+  const unit = await getUnitById(unitId)
+  if (!unit) return "RR-00000"
+  const seq = await prisma.workshopUnit.count({ where: { createdAt: { lte: unit.createdAt } } })
+  return `RR-${String(seq).padStart(5, "0")}`
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>
+}): Promise<Metadata> {
+  const { id } = await params
+  const invoiceNumber = await getInvoiceNumber(id)
+  return { title: `Invoice #${invoiceNumber}` }
+}
 
 const REGIONAL_LABEL: Record<string, string> = {
   JKT: "Jakarta",
@@ -64,11 +82,21 @@ export default async function InvoicePage({
   return (
     <>
       <style>{`
-        @page { size: A4; margin: 18mm 20mm; }
+        @page {
+          size: A4;
+          margin: 0;
+        }
         @media print {
           * { visibility: hidden; }
           #invoice-root, #invoice-root * { visibility: visible; }
-          #invoice-root { position: absolute; left: 0; top: 0; width: 100%; }
+          #invoice-root {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            padding: 18mm 20mm;
+            box-sizing: border-box;
+          }
           .print-hide { display: none !important; }
           .page-break { break-after: page; page-break-after: always; }
         }
