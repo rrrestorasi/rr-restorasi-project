@@ -68,35 +68,41 @@ export default async function UnitsPage({
         </Link>
       </div>
 
-      {/* Status filter tabs */}
-      <div className="flex items-center gap-1 rounded-[10px] border border-[#E9EAEB] bg-white p-1">
-        {STATUS_FILTERS.map((f) => {
-          const isActive = activeStatus === f.value
-          return (
-            <Link
-              key={f.value}
-              href={buildUnitsHref({ regional: activeRegional || undefined, status: f.value || undefined })}
-              className={`flex-1 rounded-md px-3 py-2 text-center text-sm font-semibold transition-all ${
-                isActive
-                  ? "bg-[#171717] text-white shadow-[0px_1px_3px_rgba(10,13,18,0.1),0px_1px_2px_-1px_rgba(10,13,18,0.1)]"
-                  : "text-[#717680] hover:text-[#414651]"
-              }`}
-            >
-              {f.label}
-            </Link>
-          )
-        })}
-      </div>
-
       {/* Regional filter tabs — Super Admin only */}
       {isSuperAdmin && (
+        <div className="space-y-1.5">
+          <p className="text-xs font-medium text-[#A4A7AE]">Cabang</p>
+          <div className="flex items-center gap-1 rounded-[10px] border border-[#E9EAEB] bg-white p-1">
+            {REGIONAL_FILTERS.map((f) => {
+              const isActive = activeRegional === f.value
+              return (
+                <Link
+                  key={f.value}
+                  href={buildUnitsHref({ regional: f.value || undefined, status: activeStatus || undefined })}
+                  className={`flex-1 rounded-md px-3 py-2 text-center text-sm font-semibold transition-all ${
+                    isActive
+                      ? "bg-[#171717] text-white shadow-[0px_1px_3px_rgba(10,13,18,0.1),0px_1px_2px_-1px_rgba(10,13,18,0.1)]"
+                      : "text-[#717680] hover:text-[#414651]"
+                  }`}
+                >
+                  {f.label}
+                </Link>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Status filter tabs */}
+      <div className="space-y-1.5">
+        {isSuperAdmin && <p className="text-xs font-medium text-[#A4A7AE]">Status</p>}
         <div className="flex items-center gap-1 rounded-[10px] border border-[#E9EAEB] bg-white p-1">
-          {REGIONAL_FILTERS.map((f) => {
-            const isActive = activeRegional === f.value
+          {STATUS_FILTERS.map((f) => {
+            const isActive = activeStatus === f.value
             return (
               <Link
                 key={f.value}
-                href={buildUnitsHref({ regional: f.value || undefined, status: activeStatus || undefined })}
+                href={buildUnitsHref({ regional: activeRegional || undefined, status: f.value || undefined })}
                 className={`flex-1 rounded-md px-3 py-2 text-center text-sm font-semibold transition-all ${
                   isActive
                     ? "bg-[#171717] text-white shadow-[0px_1px_3px_rgba(10,13,18,0.1),0px_1px_2px_-1px_rgba(10,13,18,0.1)]"
@@ -108,7 +114,7 @@ export default async function UnitsPage({
             )
           })}
         </div>
-      )}
+      </div>
 
       <UnitTable
         data={result.data}
