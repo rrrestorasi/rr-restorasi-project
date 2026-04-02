@@ -29,6 +29,7 @@ export default async function TVPage({
   return (
     <TVDisplay
       units={units}
+      regional={regional}
       regionalLabel={REGIONAL_LABEL[regional] ?? regional}
     />
   )

@@ -13,12 +13,27 @@ const AUTO_SCROLL_MS = 12000
 const DATA_REFRESH_MS = 60000
 const PROGRESS_TICK_MS = 100 // timer tick for auto-scroll progress bar
 
+const TIMEZONE: Record<string, string> = {
+  BALI: "Asia/Makassar",  // WITA UTC+8
+  JKT:  "Asia/Jakarta",   // WIB  UTC+7
+  SBY:  "Asia/Jakarta",   // WIB  UTC+7
+}
+
+const TIMEZONE_LABEL: Record<string, string> = {
+  BALI: "WITA",
+  JKT:  "WIB",
+  SBY:  "WIB",
+}
+
 interface TVDisplayProps {
   units: PublicUnit[]
+  regional: string
   regionalLabel: string
 }
 
-export function TVDisplay({ units, regionalLabel }: TVDisplayProps) {
+export function TVDisplay({ units, regional, regionalLabel }: TVDisplayProps) {
+  const timezone = TIMEZONE[regional] ?? "Asia/Jakarta"
+  const tzLabel  = TIMEZONE_LABEL[regional] ?? "WIB"
   const router = useRouter()
   const [page, setPage] = useState(0)
   const [scrollPct, setScrollPct] = useState(0)
@@ -56,8 +71,8 @@ export function TVDisplay({ units, regionalLabel }: TVDisplayProps) {
     return () => clearInterval(timer)
   }, [])
 
-  const timeStr = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", hour12: false })
-  const dateStr = now.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+  const timeStr = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: timezone })
+  const dateStr = now.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: timezone })
 
   return (
     <div
@@ -74,7 +89,10 @@ export function TVDisplay({ units, regionalLabel }: TVDisplayProps) {
           Status Kendaraan — {regionalLabel}
         </p>
         <div className="text-right">
-          <p className="text-3xl font-bold tabular-nums">{timeStr}</p>
+          <p className="text-3xl font-bold tabular-nums">
+            {timeStr}
+            <span className="ml-2 text-base font-semibold" style={{ color: "#94979C" }}>{tzLabel}</span>
+          </p>
           <p className="text-xs font-medium uppercase" style={{ color: "#94979C" }}>{dateStr}</p>
         </div>
       </header>
