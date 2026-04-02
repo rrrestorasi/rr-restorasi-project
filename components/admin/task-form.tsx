@@ -20,6 +20,9 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
   const [isUploadingAfter, setIsUploadingAfter] = useState(false)
   const [previewUrl, setPreviewUrl] = useState<string | null>(task?.photoUrl ?? null)
   const [previewAfterUrl, setPreviewAfterUrl] = useState<string | null>(task?.photoAfterUrl ?? null)
+  const [priceDisplay, setPriceDisplay] = useState<string>(
+    task?.price != null ? task.price.toLocaleString("id-ID") : ""
+  )
   const fileInputRef = useRef<HTMLInputElement>(null)
   const fileAfterInputRef = useRef<HTMLInputElement>(null)
   const isEdit = !!task
@@ -101,6 +104,7 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
       reset()
       setPreviewUrl(null)
       setPreviewAfterUrl(null)
+      setPriceDisplay("")
       onDone()
     })
   }
@@ -187,13 +191,21 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
           <div className="relative">
             <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-[#717680]">Rp</span>
             <input
-              {...register("price")}
-              type="number"
-              min="0"
-              step="1000"
+              type="text"
+              inputMode="numeric"
               placeholder="0"
+              value={priceDisplay}
+              onChange={(e) => {
+                // Strip everything except digits
+                const digits = e.target.value.replace(/\D/g, "")
+                const formatted = digits ? Number(digits).toLocaleString("id-ID") : ""
+                setPriceDisplay(formatted)
+                setValue("price", digits || undefined, { shouldValidate: true })
+              }}
               className={`${inputClass} pl-10`}
             />
+            {/* Hidden field for RHF registration */}
+            <input type="hidden" {...register("price")} />
           </div>
         </div>
 
