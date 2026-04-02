@@ -125,12 +125,17 @@ export default async function InvoicePage({
         {/* ===== PAGE 1: Detail & Payment ===== */}
         <div className="page-break relative rounded-2xl border border-[#E9EAEB] bg-white p-10 shadow-sm print:rounded-none print:border-0 print:shadow-none">
           {/* Header */}
-          <div className="flex items-start justify-between gap-6">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.png" alt="RR Restorasi" className="h-10 object-contain" />
-            <div className="text-right">
-              <h1 className="text-3xl font-bold tracking-tight text-[#181D27]">INVOICE</h1>
-              <p className="mt-1 text-sm font-semibold text-[#535862]">#{invoiceNumber}</p>
+          <div className="flex items-end justify-between gap-6">
+            <div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={unit.regional === "BALI" ? "/logo-bali.png" : "/logo.png"}
+                alt="RR Restorasi"
+                className="h-12 object-contain"
+                style={{ filter: "brightness(0)" }}
+              />
+              <h1 className="mt-3 text-3xl font-bold tracking-tight text-[#181D27]">INVOICE</h1>
+              <p className="mt-0.5 text-sm font-semibold text-[#535862]">#{invoiceNumber}</p>
               <p className="mt-0.5 text-xs text-[#A4A7AE]">
                 Diterbitkan: {format(new Date(), "d MMMM yyyy", { locale: idLocale })}
               </p>
@@ -188,15 +193,12 @@ export default async function InvoicePage({
                   </tr>
                 ) : (
                   unit.tasks.map((task, i) => (
-                    <tr key={task.id} className="border-b border-[#F0F0F0]">
-                      <td className="py-3 pr-4 text-[#A4A7AE]">{i + 1}</td>
-                      <td className="py-3">
+                    <tr key={task.id} className="border-b border-[#F0F0F0] align-middle">
+                      <td className="py-2.5 pr-4 text-[#A4A7AE]">{i + 1}</td>
+                      <td className="py-2.5">
                         <p className="font-medium text-[#181D27]">{task.taskName}</p>
-                        {task.description && (
-                          <p className="mt-0.5 text-xs text-[#717680]">{task.description}</p>
-                        )}
                       </td>
-                      <td className="py-3 px-4">
+                      <td className="py-2.5 px-4">
                         <span
                           className={`text-xs font-semibold ${
                             task.taskStatus === "COMPLETED" ? "text-[#067647]" : "text-[#B54708]"
@@ -205,7 +207,7 @@ export default async function InvoicePage({
                           {task.taskStatus === "COMPLETED" ? "Selesai" : "Proses"}
                         </span>
                       </td>
-                      <td className="py-3 text-right font-mono text-[#414651]">
+                      <td className="py-2.5 text-right font-mono text-[#414651]">
                         {task.price != null ? formatRupiah(task.price) : <span className="text-[#D5D7DA]">—</span>}
                       </td>
                     </tr>
