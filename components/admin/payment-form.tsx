@@ -39,9 +39,18 @@ export function PaymentForm({ unit, onBack, stepperMode }: PaymentFormProps) {
 
   const totalPrice = unit.tasks.reduce((sum, t) => sum + (t.price ?? 0), 0)
   const [method, setMethod] = useState<PaymentMethod>(unit.paymentMethod ?? "CASH")
-  const [paidAmount, setPaidAmount] = useState<string>(unit.paidAmount > 0 ? String(unit.paidAmount) : "")
+  // paidRaw = digits only (for calculation), paidDisplay = formatted with dots
+  const [paidRaw, setPaidRaw] = useState<string>(unit.paidAmount > 0 ? String(unit.paidAmount) : "")
+  const [paidDisplay, setPaidDisplay] = useState<string>(
+    unit.paidAmount > 0 ? unit.paidAmount.toLocaleString("id-ID") : ""
+  )
 
-  const paid = parseInt(paidAmount || "0", 10)
+  function setPaid(digits: string) {
+    setPaidRaw(digits)
+    setPaidDisplay(digits ? Number(digits).toLocaleString("id-ID") : "")
+  }
+
+  const paid = parseInt(paidRaw || "0", 10)
   const remaining = totalPrice - paid
   const derivedStatus: PaymentStatus =
     paid === 0 ? "UNPAID" : paid >= totalPrice ? "PAID" : "PARTIAL"
@@ -126,12 +135,14 @@ export function PaymentForm({ unit, onBack, stepperMode }: PaymentFormProps) {
             <div className="relative">
               <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-[#717680]">Rp</span>
               <input
-                type="number"
-                min="0"
-                step="1000"
+                type="text"
+                inputMode="numeric"
                 placeholder="0"
-                value={paidAmount}
-                onChange={(e) => setPaidAmount(e.target.value)}
+                value={paidDisplay}
+                onChange={(e) => {
+                  const digits = e.target.value.replace(/\D/g, "")
+                  setPaid(digits)
+                }}
                 className={`${inputClass} pl-10`}
               />
             </div>
@@ -139,14 +150,14 @@ export function PaymentForm({ unit, onBack, stepperMode }: PaymentFormProps) {
               <div className="mt-2 flex gap-2">
                 <button
                   type="button"
-                  onClick={() => setPaidAmount(String(Math.round(totalPrice / 2)))}
+                  onClick={() => setPaid(String(Math.round(totalPrice / 2)))}
                   className="rounded-md border border-[#D5D7DA] px-2.5 py-1 text-xs font-medium text-[#414651] hover:bg-zinc-50"
                 >
                   50%
                 </button>
                 <button
                   type="button"
-                  onClick={() => setPaidAmount(String(totalPrice))}
+                  onClick={() => setPaid(String(totalPrice))}
                   className="rounded-md border border-[#D5D7DA] px-2.5 py-1 text-xs font-medium text-[#414651] hover:bg-zinc-50"
                 >
                   Lunas
