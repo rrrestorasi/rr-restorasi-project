@@ -6,7 +6,7 @@ import type { Regional } from "@prisma/client"
 import type { Metadata } from "next"
 import Link from "next/link"
 import Image from "next/image"
-import { format } from "date-fns"
+import { formatInTimeZone } from "date-fns-tz"
 import { id } from "date-fns/locale"
 
 export const dynamic = "force-dynamic"
@@ -16,6 +16,16 @@ const REGIONAL_LABEL: Record<string, string> = {
   JKT: "Jakarta",
   SBY: "Surabaya",
   BALI: "Bali",
+}
+const TIMEZONE: Record<string, string> = {
+  BALI: "Asia/Makassar",
+  JKT:  "Asia/Jakarta",
+  SBY:  "Asia/Jakarta",
+}
+const TIMEZONE_LABEL: Record<string, string> = {
+  BALI: "WITA",
+  JKT:  "WIB",
+  SBY:  "WIB",
 }
 
 export async function generateMetadata({
@@ -77,7 +87,9 @@ export default async function PortalPage({
   const currentPage = Math.min(page, totalPages)
   const units = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
 
-  const dateStr = format(new Date(), "d MMM yyyy HH:mm", { locale: id }).toUpperCase()
+  const tz = TIMEZONE[regional] ?? "Asia/Jakarta"
+  const tzLabel = TIMEZONE_LABEL[regional] ?? "WIB"
+  const dateStr = (formatInTimeZone(new Date(), tz, "d MMM yyyy HH:mm", { locale: id }) + " " + tzLabel).toUpperCase()
   const regionalLow = regional.toLowerCase()
 
   return (
