@@ -6,7 +6,19 @@ import type { UserRole, Regional } from "@prisma/client"
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   trustHost: true,
-  session: { strategy: "jwt", maxAge: 8 * 60 * 60 }, // 8 jam
+  session: { strategy: "jwt", maxAge: 60 * 60 }, // 1 jam
+  cookies: {
+    sessionToken: {
+      name: "authjs.session-token",
+      options: {
+        httpOnly: true,
+        sameSite: "lax" as const,
+        path: "/",
+        secure: process.env.NODE_ENV === "production",
+        // Tidak ada maxAge = session cookie, hilang saat tab/browser ditutup
+      },
+    },
+  },
   pages: {
     signIn: "/login",
   },
