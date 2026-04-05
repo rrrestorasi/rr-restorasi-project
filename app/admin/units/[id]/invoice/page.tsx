@@ -12,7 +12,7 @@ async function getInvoiceNumber(unitId: string): Promise<string> {
   const unit = await getUnitById(unitId)
   if (!unit) return "INV/???/00100"
   const seq = await prisma.workshopUnit.count({ where: { createdAt: { lte: unit.createdAt } } })
-  return `INV/${unit.regional}/${String(seq + 100).padStart(5, "0")}`
+  return `INV/${unit.regional}/${String(seq + 101).padStart(5, "0")}`
 }
 
 export async function generateMetadata({
