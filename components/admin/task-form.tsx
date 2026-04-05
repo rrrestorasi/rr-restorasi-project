@@ -189,9 +189,7 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
 
         {/* Row 2: Harga */}
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-[#414651]">
-            Harga <span className="text-[#A4A7AE] font-normal">(opsional)</span>
-          </label>
+          <label className="mb-1.5 block text-sm font-medium text-[#414651]">Harga</label>
           <div className="relative">
             <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-[#717680]">Rp</span>
             <input
@@ -226,13 +224,8 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
 
         {/* Row 4: Upload Foto Before */}
         <div>
-          <div className="mb-1.5 flex items-center gap-2">
+          <div className="mb-1.5">
             <label className="text-sm font-medium text-[#414651]">Foto Before</label>
-            {isLegacyEdit ? (
-              <span className="text-xs text-[#A4A7AE]">(disarankan untuk task lama)</span>
-            ) : (
-              <span className="rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-600">Wajib</span>
-            )}
           </div>
 
           <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
@@ -291,9 +284,8 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
 
         {/* Row 5: Upload Foto After — wajib jika status Selesai */}
         <div>
-          <div className="mb-1.5 flex items-center gap-2">
+          <div className="mb-1.5">
             <label className="text-sm font-medium text-[#414651]">Foto After</label>
-            <span className="text-xs text-[#A4A7AE]">(opsional)</span>
           </div>
 
           <input ref={fileAfterInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileAfterChange} />

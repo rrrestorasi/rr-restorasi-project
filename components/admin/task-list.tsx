@@ -234,7 +234,7 @@ export function TaskList({ tasks, unitId, isSuperAdmin, stepperMode, onStepperBa
         )}
 
         {/* Stepper footer */}
-        {stepperMode && !showForm && (
+        {stepperMode && !showForm && !editingTaskId && (
           <div className="flex items-center justify-end gap-3 border-t border-[#E9EAEB] px-6 py-4">
             <button
               onClick={onStepperBack}
