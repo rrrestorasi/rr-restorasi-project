@@ -6,7 +6,7 @@ import type { UserRole, Regional } from "@prisma/client"
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   trustHost: true,
-  session: { strategy: "jwt" },
+  session: { strategy: "jwt", maxAge: 8 * 60 * 60 }, // 8 jam
   pages: {
     signIn: "/login",
   },
