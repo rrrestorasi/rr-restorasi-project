@@ -1,0 +1,264 @@
+import { notFound } from "next/navigation"
+import type { Metadata } from "next"
+import { getUnitById } from "@/lib/db/units"
+import { prisma } from "@/lib/prisma"
+import { requireAuth } from "@/lib/session"
+import { format } from "date-fns"
+import { id as idLocale } from "date-fns/locale"
+import { InvoicePrintButton } from "@/components/admin/invoice-print-button"
+import { InvoiceCloseButton } from "@/components/admin/invoice-close-button"
+
+const REGIONAL_LABEL: Record<string, string> = {
+  JKT: "Jakarta",
+  SBY: "Surabaya",
+  BALI: "Bali",
+}
+
+async function getWorkOrderNumber(unitId: string): Promise<string> {
+  const unit = await getUnitById(unitId)
+  if (!unit) return "WO-00000"
+  const seq = await prisma.workshopUnit.count({ where: { createdAt: { lte: unit.createdAt } } })
+  return `WO-${String(seq).padStart(5, "0")}`
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>
+}): Promise<Metadata> {
+  const { id } = await params
+  const woNumber = await getWorkOrderNumber(id)
+  return { title: `Work Order #${woNumber}` }
+}
+
+export default async function WorkOrderPage({
+  params,
+}: {
+  params: Promise<{ id: string }>
+}) {
+  await requireAuth()
+  const { id } = await params
+
+  const unit = await getUnitById(id)
+  if (!unit) notFound()
+
+  const seq = await prisma.workshopUnit.count({
+    where: { createdAt: { lte: unit.createdAt } },
+  })
+  const woNumber = `WO-${String(seq).padStart(5, "0")}`
+
+  return (
+    <>
+      <style>{`
+        @page { size: A4; margin: 0; }
+        @media print {
+          * { visibility: hidden; }
+          #wo-root, #wo-root * { visibility: visible; }
+          #wo-root {
+            position: absolute; left: 0; top: 0; width: 100%;
+            padding: 18mm 20mm; box-sizing: border-box;
+          }
+          .print-hide { display: none !important; }
+          .page-break { break-after: page; page-break-after: always; }
+        }
+      `}</style>
+
+      {/* Toolbar */}
+      <div className="print-hide mb-8 flex items-center justify-between">
+        <InvoiceCloseButton fallbackHref={`/admin/units/${id}`} />
+        <InvoicePrintButton />
+      </div>
+
+      <div id="wo-root" className="relative mx-auto max-w-3xl">
+        {/* Watermark */}
+        <div className="pointer-events-none fixed inset-0 flex items-center justify-center overflow-hidden print:fixed">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.png" alt="" aria-hidden="true"
+            className="w-[480px] rotate-[-20deg] opacity-[0.025]" />
+        </div>
+
+        {/* ===== PAGE 1: Work Order Detail ===== */}
+        <div className="page-break relative rounded-2xl border border-[#E9EAEB] bg-white p-10 shadow-sm print:rounded-none print:border-0 print:shadow-none">
+          {/* Header */}
+          <div className="flex items-end justify-between gap-6">
+            <div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={unit.regional === "BALI" ? "/logo-bali.png" : "/logo.png"}
+                alt="RR Restorasi"
+                className="h-12 object-contain"
+                style={{ filter: "brightness(0)" }}
+              />
+              <h1 className="mt-3 text-3xl font-bold tracking-tight text-[#181D27]">WORK ORDER</h1>
+              <p className="mt-0.5 text-sm font-semibold text-[#535862]">#{woNumber}</p>
+              <p className="mt-0.5 text-xs text-[#A4A7AE]">
+                Diterbitkan: {format(new Date(), "d MMMM yyyy", { locale: idLocale })}
+              </p>
+            </div>
+          </div>
+
+          <hr className="my-7 border-[#E9EAEB]" />
+
+          {/* Unit & Service Info */}
+          <div className="grid grid-cols-2 gap-10">
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-widest text-[#A4A7AE]">Informasi Kendaraan</p>
+              <div className="mt-3 space-y-2.5">
+                <InfoRow label="Pemilik" value={unit.ownerName} />
+                <InfoRow label="Telepon" value={unit.phone} />
+                <InfoRow label="Kendaraan" value={`${unit.unitBrand} ${unit.unitModel}`} />
+                <InfoRow label="Nomor Polisi" value={unit.plateNumber} mono />
+                <InfoRow label="Cabang" value={REGIONAL_LABEL[unit.regional] ?? unit.regional} />
+              </div>
+            </div>
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-widest text-[#A4A7AE]">Detail Servis</p>
+              <div className="mt-3 space-y-2.5">
+                <InfoRow
+                  label="Tgl. Masuk"
+                  value={format(new Date(unit.entryDate), "d MMMM yyyy", { locale: idLocale })}
+                />
+                <InfoRow
+                  label="Est. Keluar"
+                  value={format(new Date(unit.estimatedExit), "d MMMM yyyy", { locale: idLocale })}
+                />
+                <InfoRow label="Total Item" value={`${unit.tasks.length} pengerjaan`} />
+              </div>
+            </div>
+          </div>
+
+          {/* Task Table for Technician */}
+          <div className="mt-9">
+            <p className="mb-3 text-[10px] font-semibold uppercase tracking-widest text-[#A4A7AE]">Daftar Pengerjaan</p>
+            <table className="w-full border-collapse text-sm">
+              <thead>
+                <tr className="border-b-2 border-[#181D27]">
+                  <th className="pb-2.5 pr-4 text-left text-xs font-semibold text-[#414651]" style={{ width: 32 }}>No</th>
+                  <th className="pb-2.5 text-left text-xs font-semibold text-[#414651]">Pengerjaan</th>
+                  <th className="pb-2.5 px-4 text-left text-xs font-semibold text-[#414651]" style={{ width: 160 }}>Teknisi</th>
+                  <th className="pb-2.5 text-center text-xs font-semibold text-[#414651]" style={{ width: 48 }}>✓</th>
+                </tr>
+              </thead>
+              <tbody>
+                {unit.tasks.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="py-6 text-center text-sm text-[#A4A7AE]">
+                      Belum ada pengerjaan
+                    </td>
+                  </tr>
+                ) : (
+                  unit.tasks.map((task, i) => (
+                    <tr key={task.id} className="border-b border-[#F0F0F0] align-middle">
+                      <td className="py-3 pr-4 text-[#A4A7AE]">{i + 1}</td>
+                      <td className="py-3 font-medium text-[#181D27]">{task.taskName}</td>
+                      {/* Blank Teknisi column — filled manually */}
+                      <td className="py-3 px-4">
+                        <div className="border-b border-dashed border-[#D5D7DA]" style={{ minHeight: 20 }} />
+                      </td>
+                      {/* Blank checkbox — checked manually */}
+                      <td className="py-3 text-center">
+                        <div className="mx-auto h-5 w-5 rounded border-2 border-[#414651]" />
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Signature section */}
+          <div className="mt-10 grid grid-cols-2 gap-16">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#A4A7AE]">Diketahui oleh</p>
+              <div className="mt-10 border-t border-[#414651] pt-2">
+                <p className="text-xs text-[#717680]">Kepala Mekanik</p>
+              </div>
+            </div>
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#A4A7AE]">Tanggal selesai</p>
+              <div className="mt-10 border-t border-[#414651] pt-2">
+                <p className="text-xs text-[#717680]">Tanda Tangan & Tanggal</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Footer */}
+          <div className="mt-8 border-t border-[#E9EAEB] pt-5 text-center">
+            <p className="text-xs text-[#A4A7AE]">
+              Dokumen internal — diperuntukkan untuk teknisi pelaksana.
+            </p>
+          </div>
+        </div>
+
+        {/* ===== PAGE 2: Task Photos ===== */}
+        {unit.tasks.some((t) => t.photoUrl || t.photoAfterUrl) && (
+          <div className="relative mt-6 rounded-2xl border border-[#E9EAEB] bg-white p-10 shadow-sm print:mt-0 print:rounded-none print:border-0 print:shadow-none">
+            <div className="mb-7 flex items-end justify-between border-b border-[#E9EAEB] pb-5">
+              <div>
+                <h2 className="text-lg font-bold text-[#181D27]">Dokumentasi Foto</h2>
+                <p className="mt-0.5 text-sm text-[#717680]">
+                  {unit.unitBrand} {unit.unitModel} — {unit.plateNumber}
+                </p>
+              </div>
+              <p className="text-xs text-[#A4A7AE]">#{woNumber}</p>
+            </div>
+
+            <div className="space-y-6">
+              {unit.tasks
+                .filter((t) => t.photoUrl || t.photoAfterUrl)
+                .map((task, i) => (
+                  <div key={task.id} className="rounded-xl border border-[#E9EAEB] p-5">
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <p className="text-[10px] font-semibold uppercase tracking-widest text-[#A4A7AE]">
+                          Pengerjaan {i + 1}
+                        </p>
+                        <p className="mt-1 text-base font-semibold text-[#181D27]">{task.taskName}</p>
+                      </div>
+                    </div>
+
+                    {/* Always 2-col so single photo doesn't stretch */}
+                    <div className="mt-4 grid grid-cols-2 gap-4">
+                      {task.photoUrl && (
+                        <div>
+                          <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-widest text-[#A4A7AE]">
+                            Foto Before
+                          </p>
+                          <div className="overflow-hidden rounded-lg border border-[#E9EAEB]">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={task.photoUrl} alt="Foto before"
+                              className="w-full object-cover" style={{ maxHeight: 200 }} />
+                          </div>
+                        </div>
+                      )}
+                      {task.photoAfterUrl && (
+                        <div>
+                          <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-widest text-[#17B26A]">
+                            Foto After
+                          </p>
+                          <div className="overflow-hidden rounded-lg border border-[#ABEFC6]">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={task.photoAfterUrl} alt="Foto after"
+                              className="w-full object-cover" style={{ maxHeight: 200 }} />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </>
+  )
+}
+
+function InfoRow({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
+  return (
+    <div className="flex items-start gap-3">
+      <span className="w-28 shrink-0 text-xs text-[#A4A7AE]">{label}</span>
+      <span className={`text-sm font-medium text-[#414651] ${mono ? "font-mono" : ""}`}>{value}</span>
+    </div>
+  )
+}

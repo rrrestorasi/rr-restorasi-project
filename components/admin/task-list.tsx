@@ -265,34 +265,65 @@ export function TaskList({ tasks, unitId, isSuperAdmin, stepperMode, onStepperBa
           >
             <h2 className="text-base font-semibold text-[#181D27]">Tandai Selesai</h2>
             <p className="mt-1 text-sm text-[#535862]">
-              Disarankan untuk upload foto hasil pengerjaan sebelum menandai selesai.
+              Upload foto hasil pengerjaan sebelum menandai selesai.
             </p>
 
             {/* Upload area */}
             <div className="mt-4">
-              <label className="mb-1.5 block text-sm font-medium text-[#414651]">Foto After (opsional)</label>
+              <div className="mb-1.5 flex items-center gap-2">
+                <label className="text-sm font-medium text-[#414651]">Foto After</label>
+                <span className="rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-600">Wajib</span>
+              </div>
               <input
                 type="file"
                 accept="image/*"
                 onChange={handleFileChange}
                 disabled={isUploading}
-                className="block w-full text-sm text-[#717680] file:mr-3 file:rounded-lg file:border file:border-[#D5D7DA] file:bg-white file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-[#414651] hover:file:bg-zinc-50 disabled:opacity-50"
+                className="hidden"
+                id="foto-after-input"
               />
-              {isUploading && (
-                <p className="mt-1.5 text-xs text-[#717680]">Mengupload...</p>
-              )}
-              {photoAfterUrl && !isUploading && (
-                <div className="mt-3 overflow-hidden rounded-lg border border-[#E9EAEB]">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={photoAfterUrl} alt="Foto after" className="max-h-40 w-full object-contain" />
+              {photoAfterUrl && !isUploading ? (
+                <div className="space-y-2">
+                  <div className="overflow-hidden rounded-lg border border-[#ABEFC6]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={photoAfterUrl} alt="Foto after" className="max-h-40 w-full object-contain" />
+                  </div>
+                  <label htmlFor="foto-after-input" className="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-[#717680] hover:text-[#414651]">
+                    <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+                      <path d="M2.667 10.667v1.666A1.667 1.667 0 004.333 14h7.334a1.667 1.667 0 001.666-1.667v-1.666M8 2v7.333M5.333 4.667L8 2l2.667 2.667" stroke="currentColor" strokeWidth="1.33" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    Ganti Foto
+                  </label>
                 </div>
+              ) : (
+                <label
+                  htmlFor="foto-after-input"
+                  className="flex w-full cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-dashed border-[#ABEFC6] px-4 py-5 text-center hover:bg-green-50"
+                >
+                  {isUploading ? (
+                    <>
+                      <svg className="animate-spin h-5 w-5 text-[#717680]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                      </svg>
+                      <span className="text-sm text-[#717680]">Mengupload...</span>
+                    </>
+                  ) : (
+                    <>
+                      <svg width="20" height="20" viewBox="0 0 16 16" fill="none">
+                        <path d="M2.667 10.667v1.666A1.667 1.667 0 004.333 14h7.334a1.667 1.667 0 001.666-1.667v-1.666M8 2v7.333M5.333 4.667L8 2l2.667 2.667" stroke="#17B26A" strokeWidth="1.33" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                      <span className="text-sm text-[#717680]">Klik untuk upload foto after</span>
+                    </>
+                  )}
+                </label>
               )}
             </div>
 
             <div className="mt-5 flex gap-2">
               <button
                 onClick={handleConfirmComplete}
-                disabled={isUploading || isConfirming}
+                disabled={isUploading || isConfirming || !photoAfterUrl}
                 className="flex-1 rounded-lg bg-[#171717] py-2 text-sm font-semibold text-white hover:bg-[#2a2a2a] disabled:opacity-50"
               >
                 {isConfirming ? "Menyimpan..." : "Konfirmasi Selesai"}

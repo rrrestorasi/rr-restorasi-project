@@ -130,6 +130,14 @@ export function UnitTable({ data, page, totalPages, isSuperAdmin }: UnitTablePro
                 <td className="px-6 py-4">
                   <div className="flex items-center justify-end gap-2">
                     <Link
+                      href={`/admin/units/${unit.id}/work-order`}
+                      target="_blank"
+                      title="Work Order Teknisi"
+                      className="rounded p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
+                    >
+                      <IconWorkOrder />
+                    </Link>
+                    <Link
                       href={`/admin/units/${unit.id}/invoice`}
                       target="_blank"
                       title="Download Invoice"
@@ -356,6 +364,20 @@ function Row({ label, value, mono }: { label: string; value: string; mono?: bool
       <span className="text-[#717680]">{label}</span>
       <span className={`font-medium text-[#414651] ${mono ? "font-mono" : ""}`}>{value}</span>
     </div>
+  )
+}
+
+function IconWorkOrder() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+      <polyline points="14 2 14 8 20 8" />
+      <polyline points="9 11 8 12 7 13" />
+      <line x1="9" y1="15" x2="15" y2="15" />
+      <line x1="9" y1="11" x2="9" y2="11" />
+      <polyline points="9 11 10 10 11 11" />
+      <line x1="12" y1="12" x2="16" y2="12" />
+    </svg>
   )
 }
 

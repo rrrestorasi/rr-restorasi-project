@@ -27,10 +27,14 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
   const fileAfterInputRef = useRef<HTMLInputElement>(null)
   const isEdit = !!task
 
+  // For edit tasks that have no photo yet (legacy), skip validation so admin isn't blocked
+  const isLegacyEdit = isEdit && !task?.photoUrl
+
   const {
     register,
     handleSubmit,
     setValue,
+    watch,
     formState: { errors },
     reset,
   } = useForm<TaskInput>({
@@ -43,9 +47,12 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
           photoAfterUrl: task.photoAfterUrl ?? "",
           taskStatus: task.taskStatus,
           price: task.price != null ? String(task.price) : undefined,
+          skipPhotoValidation: isLegacyEdit,
         }
-      : { taskStatus: "PENDING", description: "", photoUrl: "", photoAfterUrl: "", price: undefined },
+      : { taskStatus: "PENDING", description: "", photoUrl: "", photoAfterUrl: "", price: undefined, skipPhotoValidation: false },
   })
+
+  const watchedStatus = watch("taskStatus")
 
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
@@ -220,57 +227,64 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
           />
         </div>
 
-        {/* Row 3: Upload Foto */}
+        {/* Row 4: Upload Foto Before */}
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-[#414651]">Foto Pengerjaan</label>
+          <div className="mb-1.5 flex items-center gap-2">
+            <label className="text-sm font-medium text-[#414651]">Foto Before</label>
+            {isLegacyEdit ? (
+              <span className="text-xs text-[#A4A7AE]">(disarankan untuk task lama)</span>
+            ) : (
+              <span className="rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-600">Wajib</span>
+            )}
+          </div>
 
-          {/* Hidden file input */}
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            className="hidden"
-            onChange={handleFileChange}
-          />
-
-          {/* Hidden photoUrl for form state */}
+          <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
           <input type="hidden" {...register("photoUrl")} />
 
-          {/* Upload button */}
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            disabled={isUploading}
-            className="flex items-center gap-2 rounded-lg border border-[#D5D7DA] bg-white px-3.5 py-2.5 text-sm font-medium text-[#414651] shadow-[0px_1px_2px_rgba(10,13,18,0.05)] hover:bg-zinc-50 disabled:opacity-50"
-          >
-            {isUploading ? (
-              <>
-                <svg className="animate-spin h-4 w-4 text-[#717680]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+          {previewUrl ? (
+            <div className="space-y-2">
+              <div className="overflow-hidden rounded-lg border border-[#E9EAEB]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={previewUrl} alt="Preview foto before" className="max-h-48 w-full object-contain" />
+              </div>
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isUploading}
+                className="flex items-center gap-2 text-xs font-medium text-[#717680] hover:text-[#414651] disabled:opacity-50"
+              >
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+                  <path d="M2.667 10.667v1.666A1.667 1.667 0 004.333 14h7.334a1.667 1.667 0 001.666-1.667v-1.666M8 2v7.333M5.333 4.667L8 2l2.667 2.667" stroke="currentColor" strokeWidth="1.33" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
-                Mengupload...
-              </>
-            ) : (
-              <>
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                  <path d="M2.667 10.667v1.666A1.667 1.667 0 004.333 14h7.334a1.667 1.667 0 001.666-1.667v-1.666M8 2v7.333M5.333 4.667L8 2l2.667 2.667" stroke="#414651" strokeWidth="1.33" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                {previewUrl ? "Ganti Foto" : "Upload Foto"}
-              </>
-            )}
-          </button>
-
-          {/* Preview */}
-          {previewUrl && (
-            <div className="mt-3 overflow-hidden rounded-lg border border-[#E9EAEB]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={previewUrl}
-                alt="Preview foto pengerjaan"
-                className="max-h-48 w-full object-contain"
-              />
+                Ganti Foto
+              </button>
             </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={isUploading}
+              className={`flex w-full flex-col items-center gap-2 rounded-lg border-2 border-dashed px-4 py-6 text-center transition-colors disabled:opacity-50 ${
+                errors.photoUrl ? "border-red-300 bg-red-50" : "border-[#D5D7DA] hover:border-[#A4A7AE] hover:bg-zinc-50"
+              }`}
+            >
+              {isUploading ? (
+                <>
+                  <svg className="animate-spin h-5 w-5 text-[#717680]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                  </svg>
+                  <span className="text-sm text-[#717680]">Mengupload...</span>
+                </>
+              ) : (
+                <>
+                  <svg width="20" height="20" viewBox="0 0 16 16" fill="none">
+                    <path d="M2.667 10.667v1.666A1.667 1.667 0 004.333 14h7.334a1.667 1.667 0 001.666-1.667v-1.666M8 2v7.333M5.333 4.667L8 2l2.667 2.667" stroke="#A4A7AE" strokeWidth="1.33" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  <span className="text-sm text-[#717680]">Klik untuk upload foto before</span>
+                </>
+              )}
+            </button>
           )}
 
           {errors.photoUrl && (
@@ -278,55 +292,66 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
           )}
         </div>
 
-        {/* Row 5: Upload Foto After */}
+        {/* Row 5: Upload Foto After — wajib jika status Selesai */}
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-[#414651]">
-            Foto After <span className="text-[#A4A7AE] font-normal">(opsional)</span>
-          </label>
+          <div className="mb-1.5 flex items-center gap-2">
+            <label className="text-sm font-medium text-[#414651]">Foto After</label>
+            {watchedStatus === "COMPLETED" ? (
+              <span className="rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-600">Wajib</span>
+            ) : (
+              <span className="text-xs text-[#A4A7AE]">(wajib jika status Selesai)</span>
+            )}
+          </div>
 
-          <input
-            ref={fileAfterInputRef}
-            type="file"
-            accept="image/*"
-            className="hidden"
-            onChange={handleFileAfterChange}
-          />
-
+          <input ref={fileAfterInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileAfterChange} />
           <input type="hidden" {...register("photoAfterUrl")} />
 
-          <button
-            type="button"
-            onClick={() => fileAfterInputRef.current?.click()}
-            disabled={isUploadingAfter}
-            className="flex items-center gap-2 rounded-lg border border-[#D5D7DA] bg-white px-3.5 py-2.5 text-sm font-medium text-[#414651] shadow-[0px_1px_2px_rgba(10,13,18,0.05)] hover:bg-zinc-50 disabled:opacity-50"
-          >
-            {isUploadingAfter ? (
-              <>
-                <svg className="animate-spin h-4 w-4 text-[#717680]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+          {previewAfterUrl ? (
+            <div className="space-y-2">
+              <div className="overflow-hidden rounded-lg border border-[#ABEFC6]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={previewAfterUrl} alt="Preview foto after" className="max-h-48 w-full object-contain" />
+              </div>
+              <button
+                type="button"
+                onClick={() => fileAfterInputRef.current?.click()}
+                disabled={isUploadingAfter}
+                className="flex items-center gap-2 text-xs font-medium text-[#717680] hover:text-[#414651] disabled:opacity-50"
+              >
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+                  <path d="M2.667 10.667v1.666A1.667 1.667 0 004.333 14h7.334a1.667 1.667 0 001.666-1.667v-1.666M8 2v7.333M5.333 4.667L8 2l2.667 2.667" stroke="currentColor" strokeWidth="1.33" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
-                Mengupload...
-              </>
-            ) : (
-              <>
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                  <path d="M2.667 10.667v1.666A1.667 1.667 0 004.333 14h7.334a1.667 1.667 0 001.666-1.667v-1.666M8 2v7.333M5.333 4.667L8 2l2.667 2.667" stroke="#414651" strokeWidth="1.33" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                {previewAfterUrl ? "Ganti Foto After" : "Upload Foto After"}
-              </>
-            )}
-          </button>
-
-          {previewAfterUrl && (
-            <div className="mt-3 overflow-hidden rounded-lg border border-[#ABEFC6]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={previewAfterUrl}
-                alt="Preview foto after"
-                className="max-h-48 w-full object-contain"
-              />
+                Ganti Foto After
+              </button>
             </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => fileAfterInputRef.current?.click()}
+              disabled={isUploadingAfter}
+              className={`flex w-full flex-col items-center gap-2 rounded-lg border-2 border-dashed px-4 py-6 text-center transition-colors disabled:opacity-50 ${
+                errors.photoAfterUrl ? "border-red-300 bg-red-50" : watchedStatus === "COMPLETED" ? "border-[#ABEFC6] hover:bg-green-50" : "border-[#D5D7DA] hover:border-[#A4A7AE] hover:bg-zinc-50"
+              }`}
+            >
+              {isUploadingAfter ? (
+                <>
+                  <svg className="animate-spin h-5 w-5 text-[#717680]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                  </svg>
+                  <span className="text-sm text-[#717680]">Mengupload...</span>
+                </>
+              ) : (
+                <>
+                  <svg width="20" height="20" viewBox="0 0 16 16" fill="none">
+                    <path d="M2.667 10.667v1.666A1.667 1.667 0 004.333 14h7.334a1.667 1.667 0 001.666-1.667v-1.666M8 2v7.333M5.333 4.667L8 2l2.667 2.667" stroke={watchedStatus === "COMPLETED" ? "#17B26A" : "#A4A7AE"} strokeWidth="1.33" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  <span className="text-sm text-[#717680]">
+                    {watchedStatus === "COMPLETED" ? "Upload foto after (wajib)" : "Klik untuk upload foto after"}
+                  </span>
+                </>
+              )}
+            </button>
           )}
 
           {errors.photoAfterUrl && (

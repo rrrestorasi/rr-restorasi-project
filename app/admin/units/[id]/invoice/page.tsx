@@ -277,9 +277,6 @@ export default async function InvoicePage({
                         Pengerjaan {i + 1}
                       </p>
                       <p className="mt-1 text-base font-semibold text-[#181D27]">{task.taskName}</p>
-                      {task.description && (
-                        <p className="mt-1 text-sm text-[#535862]">{task.description}</p>
-                      )}
                     </div>
                     <div className="shrink-0 text-right">
                       <span
@@ -299,13 +296,9 @@ export default async function InvoicePage({
                     </div>
                   </div>
 
-                  {/* Photos */}
+                  {/* Photos — always 2-col grid so single photo doesn't stretch */}
                   {(task.photoUrl || task.photoAfterUrl) && (
-                    <div
-                      className={`mt-4 grid gap-4 ${
-                        task.photoUrl && task.photoAfterUrl ? "grid-cols-2" : "grid-cols-1"
-                      }`}
-                    >
+                    <div className="mt-4 grid grid-cols-2 gap-4">
                       {task.photoUrl && (
                         <div>
                           <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-widest text-[#A4A7AE]">
