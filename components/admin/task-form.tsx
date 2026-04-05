@@ -34,7 +34,6 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
     register,
     handleSubmit,
     setValue,
-    watch,
     formState: { errors },
     reset,
   } = useForm<TaskInput>({
@@ -51,8 +50,6 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
         }
       : { taskStatus: "PENDING", description: "", photoUrl: "", photoAfterUrl: "", price: undefined, skipPhotoValidation: false },
   })
-
-  const watchedStatus = watch("taskStatus")
 
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
@@ -296,11 +293,7 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
         <div>
           <div className="mb-1.5 flex items-center gap-2">
             <label className="text-sm font-medium text-[#414651]">Foto After</label>
-            {watchedStatus === "COMPLETED" ? (
-              <span className="rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-600">Wajib</span>
-            ) : (
-              <span className="text-xs text-[#A4A7AE]">(wajib jika status Selesai)</span>
-            )}
+            <span className="text-xs text-[#A4A7AE]">(opsional)</span>
           </div>
 
           <input ref={fileAfterInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileAfterChange} />
@@ -330,7 +323,7 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
               onClick={() => fileAfterInputRef.current?.click()}
               disabled={isUploadingAfter}
               className={`flex w-full flex-col items-center gap-2 rounded-lg border-2 border-dashed px-4 py-6 text-center transition-colors disabled:opacity-50 ${
-                errors.photoAfterUrl ? "border-red-300 bg-red-50" : watchedStatus === "COMPLETED" ? "border-[#ABEFC6] hover:bg-green-50" : "border-[#D5D7DA] hover:border-[#A4A7AE] hover:bg-zinc-50"
+                errors.photoAfterUrl ? "border-red-300 bg-red-50" : "border-[#D5D7DA] hover:border-[#A4A7AE] hover:bg-zinc-50"
               }`}
             >
               {isUploadingAfter ? (
@@ -344,11 +337,9 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
               ) : (
                 <>
                   <svg width="20" height="20" viewBox="0 0 16 16" fill="none">
-                    <path d="M2.667 10.667v1.666A1.667 1.667 0 004.333 14h7.334a1.667 1.667 0 001.666-1.667v-1.666M8 2v7.333M5.333 4.667L8 2l2.667 2.667" stroke={watchedStatus === "COMPLETED" ? "#17B26A" : "#A4A7AE"} strokeWidth="1.33" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d="M2.667 10.667v1.666A1.667 1.667 0 004.333 14h7.334a1.667 1.667 0 001.666-1.667v-1.666M8 2v7.333M5.333 4.667L8 2l2.667 2.667" stroke="#A4A7AE" strokeWidth="1.33" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
-                  <span className="text-sm text-[#717680]">
-                    {watchedStatus === "COMPLETED" ? "Upload foto after (wajib)" : "Klik untuk upload foto after"}
-                  </span>
+                  <span className="text-sm text-[#717680]">Klik untuk upload foto after</span>
                 </>
               )}
             </button>

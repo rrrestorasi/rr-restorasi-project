@@ -20,13 +20,6 @@ export const TaskSchema = z
         message: "Foto before wajib diupload",
       })
     }
-    if (val.taskStatus === "COMPLETED" && !val.photoAfterUrl) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["photoAfterUrl"],
-        message: "Foto after wajib diupload saat status Selesai",
-      })
-    }
   })
 
 export const TaskStatusSchema = z.object({
