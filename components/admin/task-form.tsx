@@ -61,13 +61,16 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
       formData.append("file", file)
 
       const res = await fetch("/api/upload", { method: "POST", body: formData })
-      if (!res.ok) throw new Error("Upload gagal")
+      if (!res.ok) {
+        const text = await res.text()
+        throw new Error(`${res.status}: ${text}`)
+      }
 
       const { url } = await res.json()
       setValue("photoUrl", url, { shouldValidate: true })
       setPreviewUrl(url)
-    } catch {
-      alert("Upload foto gagal. Coba lagi.")
+    } catch (e) {
+      alert("Upload foto before gagal: " + (e instanceof Error ? e.message : String(e)))
     } finally {
       setIsUploading(false)
     }
@@ -83,13 +86,16 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
       formData.append("file", file)
 
       const res = await fetch("/api/upload", { method: "POST", body: formData })
-      if (!res.ok) throw new Error("Upload gagal")
+      if (!res.ok) {
+        const text = await res.text()
+        throw new Error(`${res.status}: ${text}`)
+      }
 
       const { url } = await res.json()
       setValue("photoAfterUrl", url, { shouldValidate: true })
       setPreviewAfterUrl(url)
-    } catch {
-      alert("Upload foto gagal. Coba lagi.")
+    } catch (e) {
+      alert("Upload foto after gagal: " + (e instanceof Error ? e.message : String(e)))
     } finally {
       setIsUploadingAfter(false)
     }

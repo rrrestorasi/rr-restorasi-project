@@ -62,11 +62,14 @@ export function TaskList({ tasks, unitId, isSuperAdmin, stepperMode, onStepperBa
       const formData = new FormData()
       formData.append("file", file)
       const res = await fetch("/api/upload", { method: "POST", body: formData })
-      if (!res.ok) throw new Error("Upload gagal")
+      if (!res.ok) {
+        const text = await res.text()
+        throw new Error(`${res.status}: ${text}`)
+      }
       const { url } = await res.json()
       setPhotoAfterUrl(url)
-    } catch {
-      alert("Upload foto gagal. Coba lagi.")
+    } catch (e) {
+      alert("Upload foto gagal: " + (e instanceof Error ? e.message : String(e)))
     } finally {
       setIsUploading(false)
     }
