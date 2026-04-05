@@ -10,7 +10,6 @@ cloudinary.config({
 })
 
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"]
-const MAX_SIZE_BYTES = 5 * 1024 * 1024 // 5MB
 
 export async function POST(req: Request) {
   const session = await auth()
@@ -22,10 +21,6 @@ export async function POST(req: Request) {
 
   if (!ALLOWED_TYPES.includes(file.type)) {
     return new Response("File type not allowed. Use JPEG, PNG, WebP, or GIF.", { status: 415 })
-  }
-
-  if (file.size > MAX_SIZE_BYTES) {
-    return new Response("File too large. Maximum size is 5MB.", { status: 413 })
   }
 
   const buffer = Buffer.from(await file.arrayBuffer())
