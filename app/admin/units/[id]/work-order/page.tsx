@@ -18,7 +18,7 @@ async function getWorkOrderNumber(unitId: string): Promise<string> {
   const unit = await getUnitById(unitId)
   if (!unit) return "WO/???/00100"
   const seq = await prisma.workshopUnit.count({ where: { createdAt: { lte: unit.createdAt } } })
-  return `WO/${unit.regional}/${String(seq + 99).padStart(5, "0")}`
+  return `WO/${unit.regional}/${String(seq + 100).padStart(5, "0")}`
 }
 
 export async function generateMetadata({
@@ -45,7 +45,7 @@ export default async function WorkOrderPage({
   const seq = await prisma.workshopUnit.count({
     where: { createdAt: { lte: unit.createdAt } },
   })
-  const woNumber = `WO/${unit.regional}/${String(seq + 99).padStart(5, "0")}`
+  const woNumber = `WO/${unit.regional}/${String(seq + 100).padStart(5, "0")}`
 
   return (
     <>
