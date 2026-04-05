@@ -28,7 +28,7 @@ function formatRp(amount: number) {
 
 interface PaymentFormProps {
   unit: AdminUnit
-  onBack: () => void
+  onBack?: () => void
   stepperMode?: boolean
 }
 

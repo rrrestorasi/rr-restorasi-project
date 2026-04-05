@@ -29,7 +29,7 @@ export async function createTaskAction(
   const parsed = TaskSchema.safeParse(formData)
   if (!parsed.success) return { success: false, error: parsed.error.issues[0].message }
 
-  const { taskStatus, price, ...rest } = parsed.data
+  const { taskStatus, price, skipPhotoValidation: _, ...rest } = parsed.data
   await createTask({
     unitId,
     taskStatus: taskStatus as TaskStatus,
@@ -55,7 +55,7 @@ export async function updateTaskAction(
   const parsed = TaskSchema.safeParse(formData)
   if (!parsed.success) return { success: false, error: parsed.error.issues[0].message }
 
-  const { taskStatus, price, ...rest } = parsed.data
+  const { taskStatus, price, skipPhotoValidation: _, ...rest } = parsed.data
   await updateTask(taskId, {
     taskStatus: taskStatus as TaskStatus,
     ...rest,

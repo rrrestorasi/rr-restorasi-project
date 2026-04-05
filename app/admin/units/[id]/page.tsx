@@ -131,7 +131,7 @@ export default async function UnitDetailPage({
       />
 
       {/* Payment form (non-stepper mode) */}
-      <PaymentForm unit={{ ...unit, tasks }} onBack={() => {}} />
+      <PaymentForm unit={{ ...unit, tasks }} />
     </div>
   )
 }
