@@ -19,14 +19,48 @@ const ChevronIcon = ({ flipped }: { flipped: boolean }) => (
   </svg>
 )
 
+function PhotoLightbox({ url, title, onClose }: { url: string; title: string; onClose: () => void }) {
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+      onClick={onClose}
+    >
+      <div className="relative max-h-full max-w-4xl w-full" onClick={(e) => e.stopPropagation()}>
+        <button
+          onClick={onClose}
+          className="absolute -top-10 right-0 text-white/70 hover:text-white"
+        >
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={url} alt={title} className="max-h-[85vh] w-full object-contain rounded-xl" />
+      </div>
+    </div>
+  )
+}
+
 function PhotoDisplay({ url, title }: { url: string; title: string }) {
+  const [lightbox, setLightbox] = useState(false)
   const isCloudinary = url.includes("res.cloudinary.com")
+
   if (isCloudinary) {
     return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img src={url} alt={title} className="w-full rounded-xl object-cover" style={{ maxHeight: 307 }} />
+      <>
+        <button
+          onClick={() => setLightbox(true)}
+          className="w-full cursor-zoom-in"
+          title="Klik untuk perbesar"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={url} alt={title} className="w-full rounded-xl object-contain" style={{ maxHeight: 307 }} />
+        </button>
+        {lightbox && <PhotoLightbox url={url} title={title} onClose={() => setLightbox(false)} />}
+      </>
     )
   }
+
   const embedUrl = toEmbeddableUrl(url)
   return (
     <iframe

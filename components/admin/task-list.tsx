@@ -32,6 +32,7 @@ export function TaskList({ tasks, unitId, isSuperAdmin, stepperMode, onStepperBa
   const [photoAfterUrl, setPhotoAfterUrl] = useState<string | null>(null)
   const [isUploading, setIsUploading] = useState(false)
   const [isConfirming, setIsConfirming] = useState(false)
+  const [lightboxUrl, setLightboxUrl] = useState<string | null>(null)
 
   function handleDoneConfirm() {
     setShowDoneConfirm(false)
@@ -429,30 +430,50 @@ export function TaskList({ tasks, unitId, isSuperAdmin, stepperMode, onStepperBa
             )}
 
             {/* Foto Before */}
-            {previewTask.photoUrl && (() => {
-              const src = toEmbeddableUrl(previewTask.photoUrl)
-              return src ? (
+            {previewTask.photoUrl && (
+              previewTask.photoUrl.includes("res.cloudinary.com") ? (
                 <div className="mt-4">
                   <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-[#A4A7AE]">Foto Before</p>
-                  <div className="overflow-hidden rounded-xl border border-[#E9EAEB]">
-                    <iframe src={src} title="Foto before" className="w-full" style={{ height: 220, border: "none" }} allowFullScreen />
-                  </div>
+                  <button onClick={() => setLightboxUrl(previewTask.photoUrl!)} className="w-full cursor-zoom-in overflow-hidden rounded-xl border border-[#E9EAEB]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={previewTask.photoUrl} alt="Foto before" className="max-h-52 w-full object-contain" />
+                  </button>
                 </div>
-              ) : null
-            })()}
+              ) : (() => {
+                const src = toEmbeddableUrl(previewTask.photoUrl)
+                return src ? (
+                  <div className="mt-4">
+                    <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-[#A4A7AE]">Foto Before</p>
+                    <div className="overflow-hidden rounded-xl border border-[#E9EAEB]">
+                      <iframe src={src} title="Foto before" className="w-full" style={{ height: 220, border: "none" }} allowFullScreen />
+                    </div>
+                  </div>
+                ) : null
+              })()
+            )}
 
             {/* Foto After */}
-            {previewTask.photoAfterUrl && (() => {
-              const src = toEmbeddableUrl(previewTask.photoAfterUrl)
-              return src ? (
+            {previewTask.photoAfterUrl && (
+              previewTask.photoAfterUrl.includes("res.cloudinary.com") ? (
                 <div className="mt-4">
                   <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-[#17B26A]">Foto After</p>
-                  <div className="overflow-hidden rounded-xl border border-[#E9EAEB]">
-                    <iframe src={src} title="Foto after" className="w-full" style={{ height: 220, border: "none" }} allowFullScreen />
-                  </div>
+                  <button onClick={() => setLightboxUrl(previewTask.photoAfterUrl!)} className="w-full cursor-zoom-in overflow-hidden rounded-xl border border-[#E9EAEB]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={previewTask.photoAfterUrl} alt="Foto after" className="max-h-52 w-full object-contain" />
+                  </button>
                 </div>
-              ) : null
-            })()}
+              ) : (() => {
+                const src = toEmbeddableUrl(previewTask.photoAfterUrl)
+                return src ? (
+                  <div className="mt-4">
+                    <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-[#17B26A]">Foto After</p>
+                    <div className="overflow-hidden rounded-xl border border-[#E9EAEB]">
+                      <iframe src={src} title="Foto after" className="w-full" style={{ height: 220, border: "none" }} allowFullScreen />
+                    </div>
+                  </div>
+                ) : null
+              })()
+            )}
 
             {!previewTask.description && !previewTask.photoUrl && !previewTask.photoAfterUrl && (
               <p className="mt-3 text-sm text-[#717680]">Tidak ada deskripsi atau foto.</p>
@@ -467,6 +488,27 @@ export function TaskList({ tasks, unitId, isSuperAdmin, stepperMode, onStepperBa
                 Tutup
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Lightbox */}
+      {lightboxUrl && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-4"
+          onClick={() => setLightboxUrl(null)}
+        >
+          <div className="relative max-h-full max-w-4xl w-full" onClick={(e) => e.stopPropagation()}>
+            <button
+              onClick={() => setLightboxUrl(null)}
+              className="absolute -top-10 right-0 text-white/70 hover:text-white"
+            >
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={lightboxUrl} alt="Preview" className="max-h-[85vh] w-full object-contain rounded-xl" />
           </div>
         </div>
       )}
