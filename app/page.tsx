@@ -117,9 +117,9 @@ export default function HomePage() {
             className="text-center text-xs leading-5 text-white/40"
             style={{ fontFamily: "var(--font-montserrat)" }}
           >
-            Data yang ditampilkan hanya informasi umum kendaraan.
+            Pantau progres pengerjaan kendaraan Anda secara real-time.
             <br />
-            Nama Pemilik dan Nomor Polisi tidak akan ditampilkan.
+            Klik setiap item untuk melihat detail dan foto pengerjaan.
           </p>
         </form>
       </section>
