@@ -20,6 +20,7 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
   const [isUploadingAfter, setIsUploadingAfter] = useState(false)
   const [previewUrl, setPreviewUrl] = useState<string | null>(task?.photoUrl ?? null)
   const [previewAfterUrl, setPreviewAfterUrl] = useState<string | null>(task?.photoAfterUrl ?? null)
+  const [lightboxUrl, setLightboxUrl] = useState<string | null>(null)
   const [priceDisplay, setPriceDisplay] = useState<string>(
     task?.price != null ? task.price.toLocaleString("id-ID") : ""
   )
@@ -239,10 +240,10 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
 
           {previewUrl ? (
             <div className="space-y-2">
-              <div className="overflow-hidden rounded-lg border border-[#E9EAEB]">
+              <button type="button" onClick={() => setLightboxUrl(previewUrl)} className="w-full cursor-zoom-in overflow-hidden rounded-lg border border-[#E9EAEB]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={previewUrl} alt="Preview foto before" className="max-h-48 w-full object-contain" />
-              </div>
+                <img src={previewUrl!} alt="Preview foto before" className="max-h-48 w-full object-contain" />
+              </button>
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
@@ -299,10 +300,10 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
 
           {previewAfterUrl ? (
             <div className="space-y-2">
-              <div className="overflow-hidden rounded-lg border border-[#ABEFC6]">
+              <button type="button" onClick={() => setLightboxUrl(previewAfterUrl)} className="w-full cursor-zoom-in overflow-hidden rounded-lg border border-[#ABEFC6]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={previewAfterUrl} alt="Preview foto after" className="max-h-48 w-full object-contain" />
-              </div>
+              </button>
               <button
                 type="button"
                 onClick={() => fileAfterInputRef.current?.click()}
@@ -348,6 +349,19 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
           )}
         </div>
       </div>
+      {lightboxUrl && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4" onClick={() => setLightboxUrl(null)}>
+          <div className="relative max-h-full max-w-4xl w-full" onClick={(e) => e.stopPropagation()}>
+            <button onClick={() => setLightboxUrl(null)} className="absolute -top-10 right-0 text-white/70 hover:text-white">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={lightboxUrl} alt="Preview" className="max-h-[85vh] w-full object-contain rounded-xl" />
+          </div>
+        </div>
+      )}
     </form>
   )
 }
