@@ -4,8 +4,8 @@ import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import Link from "next/link"
 import Image from "next/image"
-import { format } from "date-fns"
 import { id } from "date-fns/locale"
+import { formatInTimeZone } from "date-fns-tz"
 
 export const dynamic = "force-dynamic"
 
@@ -64,7 +64,7 @@ export default async function PublicUnitDetailPage({
   const isCompleted = unit.overallStatus === "COMPLETED"
   const pct = unit.tasks.length > 0 ? (completedCount / unit.tasks.length) * 100 : 0
   const regionLabel = REGIONAL_LABEL[regional.toLowerCase()] ?? regional.toUpperCase()
-  const dateStr = format(new Date(), "d MMM yyyy HH:mm", { locale: id }).toUpperCase()
+  const dateStr = (formatInTimeZone(new Date(), "Asia/Jakarta", "d MMM yyyy HH:mm", { locale: id }) + " WIB").toUpperCase()
 
   return (
     <div
