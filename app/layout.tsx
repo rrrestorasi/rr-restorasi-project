@@ -20,6 +20,13 @@ export const metadata: Metadata = {
   title: { default: "RR Restorasi", template: "%s | RR Restorasi" },
   description: "Cek status pengerjaan kendaraan Anda secara real-time di RR Restorasi.",
   metadataBase: new URL(process.env.NEXTAUTH_URL ?? "http://localhost:3000"),
+  icons: {
+    icon: [
+      { url: "/favicon.png", type: "image/png" },
+    ],
+    shortcut: "/favicon.png",
+    apple: "/favicon.png",
+  },
 }
 
 export default function RootLayout({
