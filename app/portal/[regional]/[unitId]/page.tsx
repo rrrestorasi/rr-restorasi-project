@@ -15,6 +15,18 @@ const REGIONAL_LABEL: Record<string, string> = {
   bali: "Bali",
 }
 
+const TIMEZONE: Record<string, string> = {
+  jkt: "Asia/Jakarta",
+  sby: "Asia/Jakarta",
+  bali: "Asia/Makassar",
+}
+
+const TIMEZONE_LABEL: Record<string, string> = {
+  jkt: "WIB",
+  sby: "WIB",
+  bali: "WITA",
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -64,7 +76,9 @@ export default async function PublicUnitDetailPage({
   const isCompleted = unit.overallStatus === "COMPLETED"
   const pct = unit.tasks.length > 0 ? (completedCount / unit.tasks.length) * 100 : 0
   const regionLabel = REGIONAL_LABEL[regional.toLowerCase()] ?? regional.toUpperCase()
-  const dateStr = (formatInTimeZone(new Date(), "Asia/Jakarta", "d MMM yyyy HH:mm", { locale: id }) + " WIB").toUpperCase()
+  const tz = TIMEZONE[regional.toLowerCase()] ?? "Asia/Jakarta"
+  const tzLabel = TIMEZONE_LABEL[regional.toLowerCase()] ?? "WIB"
+  const dateStr = (formatInTimeZone(new Date(), tz, "d MMM yyyy HH:mm", { locale: id }) + " " + tzLabel).toUpperCase()
 
   return (
     <div
