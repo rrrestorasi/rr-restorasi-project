@@ -16,9 +16,14 @@ const REGIONAL_LABEL: Record<string, string> = {
 
 async function getWorkOrderNumber(unitId: string): Promise<string> {
   const unit = await getUnitById(unitId)
-  if (!unit) return "WO/???/00100"
-  const seq = await prisma.workshopUnit.count({ where: { createdAt: { lte: unit.createdAt } } })
-  return `WO/${unit.regional}/${String(seq + 101).padStart(5, "0")}`
+  if (!unit) return "WO/???/001"
+  const seq = await prisma.workshopUnit.count({
+    where: { regional: unit.regional, createdAt: { lte: unit.createdAt } },
+  })
+  const isBali = unit.regional === "BALI"
+  const num = isBali ? seq : seq + 100
+  const pad = isBali ? 3 : 5
+  return `WO/${unit.regional}/${String(num).padStart(pad, "0")}`
 }
 
 export async function generateMetadata({
@@ -42,10 +47,7 @@ export default async function WorkOrderPage({
   const unit = await getUnitById(id)
   if (!unit) notFound()
 
-  const seq = await prisma.workshopUnit.count({
-    where: { createdAt: { lte: unit.createdAt } },
-  })
-  const woNumber = `WO/${unit.regional}/${String(seq + 101).padStart(5, "0")}`
+  const woNumber = await getWorkOrderNumber(id)
 
   return (
     <>
