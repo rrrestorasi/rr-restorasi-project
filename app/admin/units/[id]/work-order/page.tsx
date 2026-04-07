@@ -63,6 +63,7 @@ export default async function WorkOrderPage({
           .print-hide { display: none !important; }
           .page-break { break-after: page; page-break-after: always; }
           .task-card { break-inside: avoid; page-break-inside: avoid; }
+          .doc-thead td { padding-top: 18mm; }
           .task-list { gap: 10px !important; }
           .task-card { padding: 10px !important; border-radius: 8px !important; }
           .task-card .task-label { font-size: 8px !important; }
@@ -205,7 +206,7 @@ export default async function WorkOrderPage({
           <div className="relative mt-6 rounded-2xl border border-[#E9EAEB] bg-white p-10 shadow-sm print:mt-0 print:rounded-none print:border-0 print:shadow-none">
             {/* table so thead repeats on every printed page */}
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
-              <thead>
+              <thead className="doc-thead">
                 <tr>
                   <td>
                     <div className="mb-5 flex items-end justify-between border-b border-[#E9EAEB] pb-4">
