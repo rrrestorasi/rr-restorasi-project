@@ -210,7 +210,7 @@ export default async function WorkOrderPage({
               {unit.tasks
                 .filter((t) => t.photoUrl || t.photoAfterUrl)
                 .map((task, i) => (
-                  <div key={task.id} className="task-card rounded-xl border border-[#E9EAEB] p-5">
+                  <div key={task.id} className="task-card rounded-xl border border-[#E9EAEB] p-5" style={{ breakInside: "avoid", pageBreakInside: "avoid" }}>
                     <div className="flex items-start justify-between gap-4">
                       <div>
                         <p className="text-[10px] font-semibold uppercase tracking-widest text-[#A4A7AE]">
