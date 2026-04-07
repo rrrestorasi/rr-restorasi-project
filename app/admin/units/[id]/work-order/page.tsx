@@ -62,6 +62,7 @@ export default async function WorkOrderPage({
           }
           .print-hide { display: none !important; }
           .page-break { break-after: page; page-break-after: always; }
+          .task-card { break-inside: avoid; page-break-inside: avoid; }
         }
       `}</style>
 
@@ -209,7 +210,7 @@ export default async function WorkOrderPage({
               {unit.tasks
                 .filter((t) => t.photoUrl || t.photoAfterUrl)
                 .map((task, i) => (
-                  <div key={task.id} className="rounded-xl border border-[#E9EAEB] p-5">
+                  <div key={task.id} className="task-card rounded-xl border border-[#E9EAEB] p-5">
                     <div className="flex items-start justify-between gap-4">
                       <div>
                         <p className="text-[10px] font-semibold uppercase tracking-widest text-[#A4A7AE]">

@@ -105,6 +105,7 @@ export default async function InvoicePage({
           }
           .print-hide { display: none !important; }
           .page-break { break-after: page; page-break-after: always; }
+          .task-card { break-inside: avoid; page-break-inside: avoid; }
         }
       `}</style>
 
@@ -274,7 +275,7 @@ export default async function InvoicePage({
 
             <div className="space-y-6">
               {unit.tasks.map((task, i) => (
-                <div key={task.id} className="rounded-xl border border-[#E9EAEB] p-5">
+                <div key={task.id} className="task-card rounded-xl border border-[#E9EAEB] p-5">
                   {/* Task header */}
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1">
