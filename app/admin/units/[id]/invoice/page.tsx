@@ -108,6 +108,13 @@ export default async function InvoicePage({
           .task-card { break-inside: avoid; page-break-inside: avoid; }
           .doc-thead td { padding-top: 18mm; }
           .task-list { gap: 10px !important; }
+          .compact-row td { padding-top: 4px !important; padding-bottom: 4px !important; }
+          .payment-section { margin-top: 12px !important; }
+          .payment-summary { margin-top: 10px !important; }
+          .payment-summary .space-y-2\\.5 > * + * { margin-top: 4px !important; }
+          .payment-info { margin-top: 10px !important; padding: 10px 16px !important; }
+          .invoice-footer { margin-top: 12px !important; padding-top: 10px !important; }
+          .signature-block { break-inside: avoid; page-break-inside: avoid; }
           .task-card { padding: 10px !important; border-radius: 8px !important; }
           .task-card .task-label { font-size: 8px !important; }
           .task-card .task-name { font-size: 12px !important; margin-top: 2px !important; }
@@ -209,7 +216,7 @@ export default async function InvoicePage({
                   </tr>
                 ) : (
                   unit.tasks.map((task, i) => (
-                    <tr key={task.id} className="border-b border-[#F0F0F0] align-middle">
+                    <tr key={task.id} className={`border-b border-[#F0F0F0] align-middle ${unit.tasks.length <= 10 ? "compact-row" : ""}`}>
                       <td className="py-2.5 pr-4 text-[#A4A7AE]">{i + 1}</td>
                       <td className="py-2.5">
                         <p className="font-medium text-[#181D27]">{task.taskName}</p>
@@ -223,7 +230,7 @@ export default async function InvoicePage({
                           {task.taskStatus === "COMPLETED" ? "Selesai" : "Proses"}
                         </span>
                       </td>
-                      <td className="py-2.5 text-right font-mono text-[#414651]">
+                      <td className="py-2.5 text-right text-[#414651]">
                         {task.price != null ? formatRupiah(task.price) : <span className="text-[#D5D7DA]">—</span>}
                       </td>
                     </tr>
@@ -234,7 +241,7 @@ export default async function InvoicePage({
           </div>
 
           {/* Payment Summary */}
-          <div className="mt-6 flex justify-end">
+          <div className="payment-summary mt-6 flex justify-end">
             <div className="w-64 space-y-2.5">
               <SummaryRow label="Subtotal" value={formatRupiah(totalPrice)} />
               <SummaryRow label="Sudah Dibayar" value={formatRupiah(paidAmount)} />
@@ -244,7 +251,7 @@ export default async function InvoicePage({
           </div>
 
           {/* Payment Info Bar */}
-          <div className="mt-6 flex items-center justify-between rounded-xl bg-[#F6F6F6] px-5 py-4">
+          <div className="payment-info signature-block mt-6 flex items-center justify-between rounded-xl bg-[#F6F6F6] px-5 py-4">
             <div>
               <p className="text-xs text-[#A4A7AE]">Metode Pembayaran</p>
               <p className="mt-0.5 text-sm font-semibold text-[#181D27]">
@@ -262,7 +269,7 @@ export default async function InvoicePage({
           </div>
 
           {/* Footer */}
-          <div className="mt-10 border-t border-[#E9EAEB] pt-6 text-center">
+          <div className="invoice-footer mt-10 border-t border-[#E9EAEB] pt-6 text-center">
             <p className="text-xs text-[#A4A7AE]">
               Terima kasih atas kepercayaan Anda menggunakan layanan RR Restorasi.
             </p>
@@ -388,7 +395,7 @@ function SummaryRow({
       <span className={`text-sm ${bold ? "font-semibold text-[#181D27]" : "text-[#717680]"}`}>
         {label}
       </span>
-      <span className={`font-mono text-sm ${bold ? "font-bold text-[#181D27]" : "text-[#414651]"}`}>
+      <span className={`text-sm ${bold ? "font-bold text-[#181D27]" : "text-[#414651]"}`}>
         {value}
       </span>
     </div>
