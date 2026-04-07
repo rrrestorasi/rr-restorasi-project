@@ -9,7 +9,14 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET!,
 })
 
-const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"]
+const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/heic", "image/heif"]
+const ALLOWED_EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp", ".gif", ".heic", ".heif"]
+
+function isAllowedFile(file: File): boolean {
+  if (ALLOWED_TYPES.includes(file.type)) return true
+  const ext = file.name.toLowerCase().slice(file.name.lastIndexOf("."))
+  return ALLOWED_EXTENSIONS.includes(ext)
+}
 
 export async function POST(req: Request) {
   const session = await auth()
@@ -19,8 +26,8 @@ export async function POST(req: Request) {
   const file = formData.get("file") as File | null
   if (!file) return new Response("No file provided", { status: 400 })
 
-  if (!ALLOWED_TYPES.includes(file.type)) {
-    return new Response("File type not allowed. Use JPEG, PNG, WebP, or GIF.", { status: 415 })
+  if (!isAllowedFile(file)) {
+    return new Response("File type not allowed. Use JPEG, PNG, WebP, GIF, or HEIC.", { status: 415 })
   }
 
   const buffer = Buffer.from(await file.arrayBuffer())

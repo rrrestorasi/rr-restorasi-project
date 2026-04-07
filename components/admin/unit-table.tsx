@@ -107,7 +107,7 @@ export function UnitTable({ data, page, totalPages, isSuperAdmin }: UnitTablePro
                   {unit.unitBrand} {unit.unitModel}
                 </td>
                 <td className="px-6 py-4 text-sm text-[#414651]">{unit.ownerName}</td>
-                <td className="px-6 py-4 font-mono text-sm text-[#414651]">{unit.plateNumber}</td>
+                <td className="px-6 py-4 text-sm text-[#414651]">{unit.plateNumber}</td>
                 <td className="px-6 py-4 text-sm text-[#414651]">
                   {REGIONAL_LABEL[unit.regional] ?? unit.regional}
                 </td>

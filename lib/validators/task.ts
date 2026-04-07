@@ -29,6 +29,8 @@ export const TaskStatusSchema = z.object({
 export const PaymentSchema = z.object({
   paymentMethod: z.enum(["CASH", "BANK_TRANSFER"] as const),
   paidAmount: z.coerce.number().int().min(0, "Jumlah bayar tidak valid"),
+  discountType: z.enum(["NOMINAL", "PERCENTAGE"] as const).nullable().optional(),
+  discountValue: z.coerce.number().int().min(0).optional(),
 })
 
 export type TaskInput = z.infer<typeof TaskSchema>

@@ -16,6 +16,8 @@ const ADMIN_UNIT_SELECT = {
   paymentStatus: true,
   paymentMethod: true,
   paidAmount: true,
+  discountType: true,
+  discountValue: true,
   createdAt: true,
   updatedAt: true,
   tasks: {
@@ -41,6 +43,8 @@ function toAdminUnit(raw: Awaited<ReturnType<typeof prisma.workshopUnit.findMany
   paymentStatus: import("@prisma/client").PaymentStatus
   paymentMethod: import("@prisma/client").PaymentMethod | null
   paidAmount: number
+  discountType: "NOMINAL" | "PERCENTAGE" | null
+  discountValue: number
 }): AdminUnit {
   return {
     ...raw,

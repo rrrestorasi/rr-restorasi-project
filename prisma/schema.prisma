@@ -33,6 +33,8 @@ model WorkshopUnit {
   paymentStatus   PaymentStatus   @default(UNPAID)
   paymentMethod   PaymentMethod?
   paidAmount      Int             @default(0)
+  discountType    DiscountType?
+  discountValue   Int             @default(0)
   createdAt       DateTime        @default(now())
   updatedAt       DateTime        @updatedAt
   tasks           UnitTask[]
@@ -81,4 +83,9 @@ enum PaymentStatus {
 enum PaymentMethod {
   CASH
   BANK_TRANSFER
+}
+
+enum DiscountType {
+  NOMINAL
+  PERCENTAGE
 }

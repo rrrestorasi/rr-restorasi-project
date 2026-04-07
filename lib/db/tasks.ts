@@ -52,12 +52,20 @@ export async function updatePayment(
     paymentMethod: import("@prisma/client").PaymentMethod
     paidAmount: number
     totalPrice: number
+    discountType?: "NOMINAL" | "PERCENTAGE" | null
+    discountValue?: number
   }
 ) {
+  const discountAmount =
+    data.discountType === "PERCENTAGE"
+      ? Math.round((data.totalPrice * (data.discountValue ?? 0)) / 100)
+      : (data.discountValue ?? 0)
+  const afterDiscount = Math.max(0, data.totalPrice - discountAmount)
+
   const paymentStatus =
     data.paidAmount === 0
       ? "UNPAID"
-      : data.paidAmount >= data.totalPrice
+      : data.paidAmount >= afterDiscount
       ? "PAID"
       : "PARTIAL"
 
@@ -67,6 +75,8 @@ export async function updatePayment(
       paymentMethod: data.paymentMethod,
       paidAmount: data.paidAmount,
       paymentStatus,
+      discountType: data.discountType ?? null,
+      discountValue: data.discountValue ?? 0,
     },
   })
 }

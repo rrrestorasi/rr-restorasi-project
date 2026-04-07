@@ -18,6 +18,35 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
   const [isPending, startTransition] = useTransition()
   const [isUploading, setIsUploading] = useState(false)
   const [isUploadingAfter, setIsUploadingAfter] = useState(false)
+  const [isDraggingBefore, setIsDraggingBefore] = useState(false)
+  const [isDraggingAfter, setIsDraggingAfter] = useState(false)
+
+  async function uploadFile(file: File, type: "before" | "after") {
+    const setLoading = type === "before" ? setIsUploading : setIsUploadingAfter
+    const label = type === "before" ? "before" : "after"
+    setLoading(true)
+    try {
+      const formData = new FormData()
+      formData.append("file", file)
+      const res = await fetch("/api/upload", { method: "POST", body: formData })
+      if (!res.ok) {
+        const text = await res.text()
+        throw new Error(`${res.status}: ${text}`)
+      }
+      const { url } = await res.json()
+      if (type === "before") {
+        setValue("photoUrl", url, { shouldValidate: true })
+        setPreviewUrl(url)
+      } else {
+        setValue("photoAfterUrl", url, { shouldValidate: true })
+        setPreviewAfterUrl(url)
+      }
+    } catch (e) {
+      alert(`Upload foto ${label} gagal: ` + (e instanceof Error ? e.message : String(e)))
+    } finally {
+      setLoading(false)
+    }
+  }
   const [previewUrl, setPreviewUrl] = useState<string | null>(task?.photoUrl ?? null)
   const [previewAfterUrl, setPreviewAfterUrl] = useState<string | null>(task?.photoAfterUrl ?? null)
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null)
@@ -52,54 +81,14 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
       : { taskStatus: "PENDING", description: "", photoUrl: "", photoAfterUrl: "", price: undefined, skipPhotoValidation: false },
   })
 
-  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
-    if (!file) return
-
-    setIsUploading(true)
-    try {
-      const formData = new FormData()
-      formData.append("file", file)
-
-      const res = await fetch("/api/upload", { method: "POST", body: formData })
-      if (!res.ok) {
-        const text = await res.text()
-        throw new Error(`${res.status}: ${text}`)
-      }
-
-      const { url } = await res.json()
-      setValue("photoUrl", url, { shouldValidate: true })
-      setPreviewUrl(url)
-    } catch (e) {
-      alert("Upload foto before gagal: " + (e instanceof Error ? e.message : String(e)))
-    } finally {
-      setIsUploading(false)
-    }
+    if (file) uploadFile(file, "before")
   }
 
-  async function handleFileAfterChange(e: React.ChangeEvent<HTMLInputElement>) {
+  function handleFileAfterChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
-    if (!file) return
-
-    setIsUploadingAfter(true)
-    try {
-      const formData = new FormData()
-      formData.append("file", file)
-
-      const res = await fetch("/api/upload", { method: "POST", body: formData })
-      if (!res.ok) {
-        const text = await res.text()
-        throw new Error(`${res.status}: ${text}`)
-      }
-
-      const { url } = await res.json()
-      setValue("photoAfterUrl", url, { shouldValidate: true })
-      setPreviewAfterUrl(url)
-    } catch (e) {
-      alert("Upload foto after gagal: " + (e instanceof Error ? e.message : String(e)))
-    } finally {
-      setIsUploadingAfter(false)
-    }
+    if (file) uploadFile(file, "after")
   }
 
   function onSubmit(data: TaskInput) {
@@ -169,7 +158,7 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
             </label>
             <input
               {...register("taskName")}
-              placeholder="Ganti Oli Mesin"
+              placeholder="Masukkan Nama Pengerjaan"
               className={inputClass}
             />
             {errors.taskName && (
@@ -235,7 +224,7 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
             <label className="text-sm font-medium text-[#414651]">Foto Before</label>
           </div>
 
-          <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
+          <input ref={fileInputRef} type="file" accept="image/*,.heic,.heif" className="hidden" onChange={handleFileChange} />
           <input type="hidden" {...register("photoUrl")} />
 
           {previewUrl ? (
@@ -257,12 +246,18 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
               </button>
             </div>
           ) : (
-            <button
-              type="button"
+            <div
               onClick={() => fileInputRef.current?.click()}
-              disabled={isUploading}
-              className={`flex w-full flex-col items-center gap-2 rounded-lg border-2 border-dashed px-4 py-6 text-center transition-colors disabled:opacity-50 ${
-                errors.photoUrl ? "border-red-300 bg-red-50" : "border-[#D5D7DA] hover:border-[#A4A7AE] hover:bg-zinc-50"
+              onDragOver={(e) => { e.preventDefault(); setIsDraggingBefore(true) }}
+              onDragLeave={() => setIsDraggingBefore(false)}
+              onDrop={(e) => {
+                e.preventDefault()
+                setIsDraggingBefore(false)
+                const file = e.dataTransfer.files?.[0]
+                if (file) uploadFile(file, "before")
+              }}
+              className={`flex w-full cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-dashed px-4 py-6 text-center transition-colors ${
+                errors.photoUrl ? "border-red-300 bg-red-50" : isDraggingBefore ? "border-[#414651] bg-zinc-50" : "border-[#D5D7DA] hover:border-[#A4A7AE] hover:bg-zinc-50"
               }`}
             >
               {isUploading ? (
@@ -278,10 +273,10 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
                   <svg width="20" height="20" viewBox="0 0 16 16" fill="none">
                     <path d="M2.667 10.667v1.666A1.667 1.667 0 004.333 14h7.334a1.667 1.667 0 001.666-1.667v-1.666M8 2v7.333M5.333 4.667L8 2l2.667 2.667" stroke="#A4A7AE" strokeWidth="1.33" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
-                  <span className="text-sm text-[#717680]">Klik untuk upload foto before</span>
+                  <span className="text-sm text-[#717680]">Klik atau drag & drop foto before</span>
                 </>
               )}
-            </button>
+            </div>
           )}
 
           {errors.photoUrl && (
@@ -295,7 +290,7 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
             <label className="text-sm font-medium text-[#414651]">Foto After</label>
           </div>
 
-          <input ref={fileAfterInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileAfterChange} />
+          <input ref={fileAfterInputRef} type="file" accept="image/*,.heic,.heif" className="hidden" onChange={handleFileAfterChange} />
           <input type="hidden" {...register("photoAfterUrl")} />
 
           {previewAfterUrl ? (
@@ -317,12 +312,18 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
               </button>
             </div>
           ) : (
-            <button
-              type="button"
+            <div
               onClick={() => fileAfterInputRef.current?.click()}
-              disabled={isUploadingAfter}
-              className={`flex w-full flex-col items-center gap-2 rounded-lg border-2 border-dashed px-4 py-6 text-center transition-colors disabled:opacity-50 ${
-                errors.photoAfterUrl ? "border-red-300 bg-red-50" : "border-[#D5D7DA] hover:border-[#A4A7AE] hover:bg-zinc-50"
+              onDragOver={(e) => { e.preventDefault(); setIsDraggingAfter(true) }}
+              onDragLeave={() => setIsDraggingAfter(false)}
+              onDrop={(e) => {
+                e.preventDefault()
+                setIsDraggingAfter(false)
+                const file = e.dataTransfer.files?.[0]
+                if (file) uploadFile(file, "after")
+              }}
+              className={`flex w-full cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-dashed px-4 py-6 text-center transition-colors ${
+                errors.photoAfterUrl ? "border-red-300 bg-red-50" : isDraggingAfter ? "border-[#414651] bg-zinc-50" : "border-[#D5D7DA] hover:border-[#A4A7AE] hover:bg-zinc-50"
               }`}
             >
               {isUploadingAfter ? (
@@ -338,10 +339,10 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
                   <svg width="20" height="20" viewBox="0 0 16 16" fill="none">
                     <path d="M2.667 10.667v1.666A1.667 1.667 0 004.333 14h7.334a1.667 1.667 0 001.666-1.667v-1.666M8 2v7.333M5.333 4.667L8 2l2.667 2.667" stroke="#A4A7AE" strokeWidth="1.33" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
-                  <span className="text-sm text-[#717680]">Klik untuk upload foto after</span>
+                  <span className="text-sm text-[#717680]">Klik atau drag & drop foto after</span>
                 </>
               )}
-            </button>
+            </div>
           )}
 
           {errors.photoAfterUrl && (

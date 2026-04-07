@@ -17,11 +17,6 @@ const PAYMENT_STATUS_STYLE: Record<PaymentStatus, string> = {
   PAID: "bg-green-50 border-green-200 text-green-700",
 }
 
-const PAYMENT_METHOD_LABEL: Record<PaymentMethod, string> = {
-  CASH: "Tunai (Cash)",
-  BANK_TRANSFER: "Transfer Bank",
-}
-
 function formatRp(amount: number) {
   return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits: 0 }).format(amount)
 }
@@ -37,9 +32,13 @@ export function PaymentForm({ unit, onBack, stepperMode }: PaymentFormProps) {
   const [isPending, startTransition] = useTransition()
   const [showToast, setShowToast] = useState(false)
 
-  const totalPrice = unit.tasks.reduce((sum, t) => sum + (t.price ?? 0), 0)
+  const subtotal = unit.tasks.reduce((sum, t) => sum + (t.price ?? 0), 0)
   const [method, setMethod] = useState<PaymentMethod>(unit.paymentMethod ?? "CASH")
-  // paidRaw = digits only (for calculation), paidDisplay = formatted with dots
+  const [discountType, setDiscountType] = useState<"NOMINAL" | "PERCENTAGE" | "">(unit.discountType ?? "")
+  const [discountRaw, setDiscountRaw] = useState<string>(unit.discountValue > 0 ? String(unit.discountValue) : "")
+  const [discountDisplay, setDiscountDisplay] = useState<string>(
+    unit.discountValue > 0 ? unit.discountValue.toLocaleString("id-ID") : ""
+  )
   const [paidRaw, setPaidRaw] = useState<string>(unit.paidAmount > 0 ? String(unit.paidAmount) : "")
   const [paidDisplay, setPaidDisplay] = useState<string>(
     unit.paidAmount > 0 ? unit.paidAmount.toLocaleString("id-ID") : ""
@@ -50,6 +49,19 @@ export function PaymentForm({ unit, onBack, stepperMode }: PaymentFormProps) {
     setPaidDisplay(digits ? Number(digits).toLocaleString("id-ID") : "")
   }
 
+  function setDiscount(digits: string) {
+    setDiscountRaw(digits)
+    setDiscountDisplay(digits ? Number(digits).toLocaleString("id-ID") : "")
+  }
+
+  const discountNum = parseInt(discountRaw || "0", 10)
+  const discountAmount =
+    discountType === "PERCENTAGE"
+      ? Math.round((subtotal * Math.min(discountNum, 100)) / 100)
+      : discountType === "NOMINAL"
+      ? Math.min(discountNum, subtotal)
+      : 0
+  const totalPrice = Math.max(0, subtotal - discountAmount)
   const paid = parseInt(paidRaw || "0", 10)
   const remaining = totalPrice - paid
   const derivedStatus: PaymentStatus =
@@ -59,8 +71,13 @@ export function PaymentForm({ unit, onBack, stepperMode }: PaymentFormProps) {
     startTransition(async () => {
       const result = await updatePaymentAction(
         unit.id,
-        { paymentMethod: method, paidAmount: paid },
-        totalPrice
+        {
+          paymentMethod: method,
+          paidAmount: paid,
+          discountType: discountType || null,
+          discountValue: discountNum,
+        },
+        subtotal
       )
       if (!result.success) {
         alert(result.error)
@@ -100,13 +117,67 @@ export function PaymentForm({ unit, onBack, stepperMode }: PaymentFormProps) {
                     </span>
                   </div>
                 ))}
-                <div className="mt-3 flex items-center justify-between border-t border-[#E9EAEB] pt-3 text-sm font-semibold">
+                <div className="mt-3 flex items-center justify-between border-t border-[#E9EAEB] pt-3 text-sm">
+                  <span className="text-[#535862]">Subtotal</span>
+                  <span className="font-medium text-[#181D27]">{formatRp(subtotal)}</span>
+                </div>
+                {discountAmount > 0 && (
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-[#535862]">
+                      Diskon{discountType === "PERCENTAGE" ? ` (${discountNum}%)` : ""}
+                    </span>
+                    <span className="font-medium text-red-500">- {formatRp(discountAmount)}</span>
+                  </div>
+                )}
+                <div className="flex items-center justify-between border-t border-[#E9EAEB] pt-3 text-sm font-semibold">
                   <span className="text-[#181D27]">Total</span>
                   <span className="text-[#181D27]">{formatRp(totalPrice)}</span>
                 </div>
               </div>
             </div>
           )}
+
+          {/* Diskon */}
+          <div>
+            <label className="mb-1.5 block text-sm font-medium text-[#414651]">Diskon</label>
+            <div className="flex gap-2">
+              <div className="relative w-40 shrink-0">
+                <select
+                  value={discountType}
+                  onChange={(e) => {
+                    setDiscountType(e.target.value as "NOMINAL" | "PERCENTAGE" | "")
+                    setDiscount("")
+                  }}
+                  className={inputClass}
+                >
+                  <option value="">Tidak ada</option>
+                  <option value="NOMINAL">Nominal (Rp)</option>
+                  <option value="PERCENTAGE">Persentase (%)</option>
+                </select>
+                <svg className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#A4A7AE]" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M4 6L8 10L12 6" stroke="currentColor" strokeWidth="1.33" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </div>
+              {discountType && (
+                <div className="relative flex-1">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-[#717680]">
+                    {discountType === "PERCENTAGE" ? "%" : "Rp"}
+                  </span>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="0"
+                    value={discountDisplay}
+                    onChange={(e) => {
+                      const digits = e.target.value.replace(/\D/g, "")
+                      setDiscount(digits)
+                    }}
+                    className={`${inputClass} pl-10`}
+                  />
+                </div>
+              )}
+            </div>
+          </div>
 
           {/* Metode pembayaran */}
           <div>
@@ -146,7 +217,7 @@ export function PaymentForm({ unit, onBack, stepperMode }: PaymentFormProps) {
                 className={`${inputClass} pl-10`}
               />
             </div>
-            {totalPrice > 0 && (
+            {subtotal > 0 && (
               <div className="mt-2 flex gap-2">
                 <button
                   type="button"
