@@ -200,60 +200,73 @@ export default async function WorkOrderPage({
           </div>
         </div>
 
-        {/* ===== PAGE 2: Task Photos ===== */}
+        {/* ===== PAGE 2+: Task Photos ===== */}
         {unit.tasks.some((t) => t.photoUrl || t.photoAfterUrl) && (
           <div className="relative mt-6 rounded-2xl border border-[#E9EAEB] bg-white p-10 shadow-sm print:mt-0 print:rounded-none print:border-0 print:shadow-none">
-            <div className="mb-7 flex items-end justify-between border-b border-[#E9EAEB] pb-5">
-              <div>
-                <h2 className="text-lg font-bold text-[#181D27]">Dokumentasi Foto</h2>
-                <p className="mt-0.5 text-sm text-[#717680]">
-                  {unit.unitBrand} {unit.unitModel} — {unit.plateNumber}
-                </p>
-              </div>
-              <p className="text-xs text-[#A4A7AE]">#{woNumber}</p>
-            </div>
-
-            <div className="task-list space-y-6">
-              {unit.tasks
-                .filter((t) => t.photoUrl || t.photoAfterUrl)
-                .map((task, i) => (
-                  <div key={task.id} className="task-card rounded-xl border border-[#E9EAEB] p-5" style={{ breakInside: "avoid", pageBreakInside: "avoid" }}>
-                    <div className="flex items-start justify-between gap-4">
+            {/* table so thead repeats on every printed page */}
+            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+              <thead>
+                <tr>
+                  <td>
+                    <div className="mb-5 flex items-end justify-between border-b border-[#E9EAEB] pb-4">
                       <div>
-                        <p className="task-label text-[10px] font-semibold uppercase tracking-widest text-[#A4A7AE]">
-                          Pengerjaan {i + 1}
+                        <h2 className="text-lg font-bold text-[#181D27]">Dokumentasi Foto</h2>
+                        <p className="mt-0.5 text-sm text-[#717680]">
+                          {unit.unitBrand} {unit.unitModel} — {unit.plateNumber}
                         </p>
-                        <p className="task-name mt-1 text-base font-semibold text-[#181D27]">{task.taskName}</p>
                       </div>
+                      <p className="text-xs text-[#A4A7AE]">#{woNumber}</p>
                     </div>
-
-                    <div className="photo-grid mt-4 grid grid-cols-2 gap-4">
-                      {task.photoUrl && (
-                        <div>
-                          <p className="photo-label mb-1.5 text-[10px] font-semibold uppercase tracking-widest text-[#A4A7AE]">
-                            Foto Before
-                          </p>
-                          <div className="overflow-hidden rounded-lg border border-[#E9EAEB]">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={task.photoUrl} alt="Foto before" className="w-full object-cover" style={{ maxHeight: 200 }} />
+                  </td>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <div className="task-list space-y-6">
+                      {unit.tasks
+                        .filter((t) => t.photoUrl || t.photoAfterUrl)
+                        .map((task, i) => (
+                          <div key={task.id} className="task-card rounded-xl border border-[#E9EAEB] p-5" style={{ breakInside: "avoid", pageBreakInside: "avoid" }}>
+                            <div className="flex items-start justify-between gap-4">
+                              <div>
+                                <p className="task-label text-[10px] font-semibold uppercase tracking-widest text-[#A4A7AE]">
+                                  Pengerjaan {i + 1}
+                                </p>
+                                <p className="task-name mt-1 text-base font-semibold text-[#181D27]">{task.taskName}</p>
+                              </div>
+                            </div>
+                            <div className="photo-grid mt-4 grid grid-cols-2 gap-4">
+                              {task.photoUrl && (
+                                <div>
+                                  <p className="photo-label mb-1.5 text-[10px] font-semibold uppercase tracking-widest text-[#A4A7AE]">
+                                    Foto Before
+                                  </p>
+                                  <div className="overflow-hidden rounded-lg border border-[#E9EAEB]">
+                                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                                    <img src={task.photoUrl} alt="Foto before" className="w-full object-cover" style={{ maxHeight: 200 }} />
+                                  </div>
+                                </div>
+                              )}
+                              {task.photoAfterUrl && (
+                                <div>
+                                  <p className="photo-label mb-1.5 text-[10px] font-semibold uppercase tracking-widest text-[#17B26A]">
+                                    Foto After
+                                  </p>
+                                  <div className="overflow-hidden rounded-lg border border-[#ABEFC6]">
+                                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                                    <img src={task.photoAfterUrl} alt="Foto after" className="w-full object-cover" style={{ maxHeight: 200 }} />
+                                  </div>
+                                </div>
+                              )}
+                            </div>
                           </div>
-                        </div>
-                      )}
-                      {task.photoAfterUrl && (
-                        <div>
-                          <p className="photo-label mb-1.5 text-[10px] font-semibold uppercase tracking-widest text-[#17B26A]">
-                            Foto After
-                          </p>
-                          <div className="overflow-hidden rounded-lg border border-[#ABEFC6]">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={task.photoAfterUrl} alt="Foto after" className="w-full object-cover" style={{ maxHeight: 200 }} />
-                          </div>
-                        </div>
-                      )}
+                        ))}
                     </div>
-                  </div>
-                ))}
-            </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         )}
       </div>
