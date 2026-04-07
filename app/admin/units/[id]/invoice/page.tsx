@@ -106,6 +106,15 @@ export default async function InvoicePage({
           .print-hide { display: none !important; }
           .page-break { break-after: page; page-break-after: always; }
           .task-card { break-inside: avoid; page-break-inside: avoid; }
+          .task-list { gap: 10px !important; }
+          .task-card { padding: 10px !important; border-radius: 8px !important; }
+          .task-card .task-label { font-size: 8px !important; }
+          .task-card .task-name { font-size: 12px !important; margin-top: 2px !important; }
+          .task-card .task-badge { font-size: 9px !important; padding: 1px 6px !important; }
+          .task-card .task-price { font-size: 11px !important; margin-top: 4px !important; }
+          .task-card .photo-label { font-size: 8px !important; margin-bottom: 4px !important; }
+          .task-card img { max-height: 110px !important; }
+          .task-card .photo-grid { gap: 8px !important; margin-top: 8px !important; }
         }
       `}</style>
 
@@ -273,67 +282,52 @@ export default async function InvoicePage({
               <p className="text-xs text-[#A4A7AE]">#{invoiceNumber}</p>
             </div>
 
-            <div className="space-y-6">
+            <div className="task-list space-y-6">
               {unit.tasks.map((task, i) => (
                 <div key={task.id} className="task-card rounded-xl border border-[#E9EAEB] p-5" style={{ breakInside: "avoid", pageBreakInside: "avoid" }}>
                   {/* Task header */}
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1">
-                      <p className="text-[10px] font-semibold uppercase tracking-widest text-[#A4A7AE]">
+                      <p className="task-label text-[10px] font-semibold uppercase tracking-widest text-[#A4A7AE]">
                         Pengerjaan {i + 1}
                       </p>
-                      <p className="mt-1 text-base font-semibold text-[#181D27]">{task.taskName}</p>
+                      <p className="task-name mt-1 text-base font-semibold text-[#181D27]">{task.taskName}</p>
                     </div>
                     <div className="shrink-0 text-right">
-                      <span
-                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                          task.taskStatus === "COMPLETED"
-                            ? "bg-[#ECFDF3] text-[#067647]"
-                            : "bg-[#FFFAEB] text-[#B54708]"
-                        }`}
-                      >
+                      <span className={`task-badge inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                          task.taskStatus === "COMPLETED" ? "bg-[#ECFDF3] text-[#067647]" : "bg-[#FFFAEB] text-[#B54708]"
+                        }`}>
                         {task.taskStatus === "COMPLETED" ? "Selesai" : "Dalam Proses"}
                       </span>
                       {task.price != null && (
-                        <p className="mt-2 font-mono text-sm font-semibold text-[#181D27]">
+                        <p className="task-price mt-2 font-mono text-sm font-semibold text-[#181D27]">
                           {formatRupiah(task.price)}
                         </p>
                       )}
                     </div>
                   </div>
 
-                  {/* Photos — always 2-col grid so single photo doesn't stretch */}
                   {(task.photoUrl || task.photoAfterUrl) && (
-                    <div className="mt-4 grid grid-cols-2 gap-4">
+                    <div className="photo-grid mt-4 grid grid-cols-2 gap-4">
                       {task.photoUrl && (
                         <div>
-                          <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-widest text-[#A4A7AE]">
+                          <p className="photo-label mb-1.5 text-[10px] font-semibold uppercase tracking-widest text-[#A4A7AE]">
                             Foto Before
                           </p>
                           <div className="overflow-hidden rounded-lg border border-[#E9EAEB]">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={task.photoUrl}
-                              alt="Foto before"
-                              className="w-full object-cover"
-                              style={{ maxHeight: 200 }}
-                            />
+                            <img src={task.photoUrl} alt="Foto before" className="w-full object-cover" style={{ maxHeight: 200 }} />
                           </div>
                         </div>
                       )}
                       {task.photoAfterUrl && (
                         <div>
-                          <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-widest text-[#17B26A]">
+                          <p className="photo-label mb-1.5 text-[10px] font-semibold uppercase tracking-widest text-[#17B26A]">
                             Foto After
                           </p>
                           <div className="overflow-hidden rounded-lg border border-[#ABEFC6]">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={task.photoAfterUrl}
-                              alt="Foto after"
-                              className="w-full object-cover"
-                              style={{ maxHeight: 200 }}
-                            />
+                            <img src={task.photoAfterUrl} alt="Foto after" className="w-full object-cover" style={{ maxHeight: 200 }} />
                           </div>
                         </div>
                       )}
