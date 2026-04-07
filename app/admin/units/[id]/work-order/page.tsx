@@ -71,6 +71,8 @@ export default async function WorkOrderPage({
           .task-card .photo-label { font-size: 8px !important; margin-bottom: 4px !important; }
           .task-card img { max-height: 110px !important; }
           .task-card .photo-grid { gap: 8px !important; margin-top: 8px !important; }
+          .compact-row td { padding-top: 5px !important; padding-bottom: 5px !important; }
+          .signature-block { break-inside: avoid; page-break-inside: avoid; }
         }
       `}</style>
 
@@ -159,14 +161,12 @@ export default async function WorkOrderPage({
                   </tr>
                 ) : (
                   unit.tasks.map((task, i) => (
-                    <tr key={task.id} className="border-b border-[#F0F0F0] align-middle">
+                    <tr key={task.id} className={`border-b border-[#F0F0F0] align-middle ${unit.tasks.length <= 10 ? "compact-row" : ""}`}>
                       <td className="py-3 pr-4 text-[#A4A7AE]">{i + 1}</td>
                       <td className="py-3 font-medium text-[#181D27]">{task.taskName}</td>
-                      {/* Blank Teknisi column — filled manually */}
                       <td className="py-3 px-4">
                         <div className="border-b border-dashed border-[#D5D7DA]" style={{ minHeight: 20 }} />
                       </td>
-                      {/* Blank checkbox — checked manually */}
                       <td className="py-3 text-center">
                         <div className="mx-auto h-5 w-5 rounded border-2 border-[#414651]" />
                       </td>
@@ -178,7 +178,7 @@ export default async function WorkOrderPage({
           </div>
 
           {/* Signature section */}
-          <div className="mt-10 grid grid-cols-2 gap-16">
+          <div className="signature-block mt-10 grid grid-cols-2 gap-16">
             <div>
               <p className="text-xs font-semibold uppercase tracking-widest text-[#A4A7AE]">Diketahui oleh</p>
               <div className="mt-10 border-t border-[#414651] pt-2">
@@ -194,7 +194,7 @@ export default async function WorkOrderPage({
           </div>
 
           {/* Footer */}
-          <div className="mt-8 border-t border-[#E9EAEB] pt-5 text-center">
+          <div className="mt-8 border-t border-[#E9EAEB] pt-5 text-center" style={{ breakInside: "avoid", pageBreakInside: "avoid" }}>
             <p className="text-xs text-[#A4A7AE]">
               Dokumen internal — diperuntukkan untuk teknisi pelaksana.
             </p>
