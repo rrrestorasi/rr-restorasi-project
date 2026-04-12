@@ -192,46 +192,54 @@ export function PaymentForm({ unit, onBack, stepperMode }: PaymentFormProps) {
                 Belum ada penyesuaian — klik Tambah untuk menambahkan biaya atau diskon
               </p>
             ) : (
-              <div className="space-y-2">
+              <div className="divide-y divide-[#E9EAEB] rounded-xl border border-[#E9EAEB]">
                 {adjustments.map((a) => (
-                  <div key={a.id} className="flex items-center gap-2">
-                    {/* Type toggle */}
-                    <div className="flex shrink-0 overflow-hidden rounded-lg border border-[#D5D7DA]">
+                  <div key={a.id} className="p-3">
+                    {/* Row 1: type toggle + label + delete */}
+                    <div className="flex items-center gap-2">
+                      <div className="flex shrink-0 overflow-hidden rounded-lg border border-[#D5D7DA]">
+                        <button
+                          type="button"
+                          onClick={() => updateAdjustmentField(a.id, "type", "ADD")}
+                          className={`px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                            a.type === "ADD"
+                              ? "bg-[#ECFDF3] text-[#067647]"
+                              : "bg-white text-[#A4A7AE] hover:bg-zinc-50"
+                          }`}
+                        >
+                          + Tambah
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => updateAdjustmentField(a.id, "type", "DEDUCT")}
+                          className={`border-l border-[#D5D7DA] px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                            a.type === "DEDUCT"
+                              ? "bg-red-50 text-red-600"
+                              : "bg-white text-[#A4A7AE] hover:bg-zinc-50"
+                          }`}
+                        >
+                          − Kurang
+                        </button>
+                      </div>
+                      <input
+                        type="text"
+                        placeholder="Nama (mis. Diskon, Ongkos Kirim)"
+                        value={a.label}
+                        onChange={(e) => updateAdjustmentField(a.id, "label", e.target.value)}
+                        className="min-w-0 flex-1 rounded-lg border border-[#D5D7DA] bg-white px-3 py-1.5 text-sm text-[#181D27] outline-none placeholder:text-[#717680] focus:border-[#414651] focus:ring-2 focus:ring-[#181D27]/10"
+                      />
                       <button
                         type="button"
-                        onClick={() => updateAdjustmentField(a.id, "type", "ADD")}
-                        className={`px-2.5 py-2 text-xs font-semibold transition-colors ${
-                          a.type === "ADD"
-                            ? "bg-[#ECFDF3] text-[#067647]"
-                            : "bg-white text-[#A4A7AE] hover:bg-zinc-50"
-                        }`}
+                        onClick={() => removeAdjustment(a.id)}
+                        className="shrink-0 rounded-lg p-1.5 text-[#A4A7AE] hover:bg-red-50 hover:text-red-500"
                       >
-                        + Tambah
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => updateAdjustmentField(a.id, "type", "DEDUCT")}
-                        className={`border-l border-[#D5D7DA] px-2.5 py-2 text-xs font-semibold transition-colors ${
-                          a.type === "DEDUCT"
-                            ? "bg-red-50 text-red-600"
-                            : "bg-white text-[#A4A7AE] hover:bg-zinc-50"
-                        }`}
-                      >
-                        − Kurang
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                          <path d="M1 1l12 12M13 1L1 13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                        </svg>
                       </button>
                     </div>
-
-                    {/* Label */}
-                    <input
-                      type="text"
-                      placeholder="Nama (mis. Diskon, Ongkos Kirim)"
-                      value={a.label}
-                      onChange={(e) => updateAdjustmentField(a.id, "label", e.target.value)}
-                      className="min-w-0 flex-1 rounded-lg border border-[#D5D7DA] bg-white px-3 py-2 text-sm text-[#181D27] outline-none placeholder:text-[#717680] focus:border-[#414651] focus:ring-2 focus:ring-[#181D27]/10"
-                    />
-
-                    {/* Amount */}
-                    <div className="relative w-32 shrink-0">
+                    {/* Row 2: amount input */}
+                    <div className="relative mt-2">
                       <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-[#717680]">Rp</span>
                       <input
                         type="text"
@@ -242,20 +250,9 @@ export function PaymentForm({ unit, onBack, stepperMode }: PaymentFormProps) {
                           const digits = e.target.value.replace(/\D/g, "")
                           updateAdjustmentField(a.id, "valueRaw", digits)
                         }}
-                        className="w-full rounded-lg border border-[#D5D7DA] bg-white py-2 pl-9 pr-3 text-sm text-[#181D27] outline-none placeholder:text-[#717680] focus:border-[#414651] focus:ring-2 focus:ring-[#181D27]/10"
+                        className="w-full rounded-lg border border-[#D5D7DA] bg-white py-1.5 pl-9 pr-3 text-sm text-[#181D27] outline-none placeholder:text-[#717680] focus:border-[#414651] focus:ring-2 focus:ring-[#181D27]/10"
                       />
                     </div>
-
-                    {/* Delete */}
-                    <button
-                      type="button"
-                      onClick={() => removeAdjustment(a.id)}
-                      className="shrink-0 rounded-lg p-2 text-[#A4A7AE] hover:bg-red-50 hover:text-red-500"
-                    >
-                      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                        <path d="M1 1l12 12M13 1L1 13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                      </svg>
-                    </button>
                   </div>
                 ))}
               </div>
