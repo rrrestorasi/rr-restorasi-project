@@ -58,12 +58,20 @@ export default async function WorkOrderPage({
           #wo-root, #wo-root * { visibility: visible; }
           #wo-root {
             position: absolute; left: 0; top: 0; width: 100%;
-            padding: 18mm 20mm; box-sizing: border-box;
+            padding: 12mm 15mm; box-sizing: border-box;
           }
           .print-hide { display: none !important; }
           .page-break { break-after: page; page-break-after: always; }
           .task-card { break-inside: avoid; page-break-inside: avoid; }
-          .doc-thead td { padding-top: 18mm; }
+          /* Repeating section header on overflow pages */
+          .doc-thead td { padding-top: 12mm; }
+          .wo-hr { margin-top: 10px !important; margin-bottom: 10px !important; }
+          .wo-info-grid { margin-top: 10px !important; }
+          .wo-info-grid .space-y-2\\.5 > * + * { margin-top: 3px !important; }
+          .wo-task-section { margin-top: 10px !important; }
+          .compact-row td { padding-top: 3px !important; padding-bottom: 3px !important; }
+          .signature-block { break-inside: avoid; page-break-inside: avoid; margin-top: 16px !important; }
+          .wo-footer { margin-top: 8px !important; padding-top: 8px !important; }
           .task-list { gap: 10px !important; }
           .task-card { padding: 10px !important; border-radius: 8px !important; }
           .task-card .task-label { font-size: 8px !important; }
@@ -71,8 +79,6 @@ export default async function WorkOrderPage({
           .task-card .photo-label { font-size: 8px !important; margin-bottom: 4px !important; }
           .task-card img { max-height: 110px !important; }
           .task-card .photo-grid { gap: 8px !important; margin-top: 8px !important; }
-          .compact-row td { padding-top: 5px !important; padding-bottom: 5px !important; }
-          .signature-block { break-inside: avoid; page-break-inside: avoid; }
         }
       `}</style>
 
@@ -110,10 +116,10 @@ export default async function WorkOrderPage({
             </div>
           </div>
 
-          <hr className="my-7 border-[#E9EAEB]" />
+          <hr className="wo-hr my-7 border-[#E9EAEB]" />
 
           {/* Unit & Service Info */}
-          <div className="grid grid-cols-2 gap-10">
+          <div className="wo-info-grid grid grid-cols-2 gap-10">
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-widest text-[#A4A7AE]">Informasi Kendaraan</p>
               <div className="mt-3 space-y-2.5">
@@ -140,11 +146,18 @@ export default async function WorkOrderPage({
             </div>
           </div>
 
-          {/* Task Table for Technician */}
-          <div className="mt-9">
-            <p className="mb-3 text-[10px] font-semibold uppercase tracking-widest text-[#A4A7AE]">Daftar Pengerjaan</p>
+          {/* Task Table for Technician — thead repeats on overflow pages */}
+          <div className="wo-task-section mt-9">
             <table className="w-full border-collapse text-sm">
-              <thead>
+              <thead className="doc-thead">
+                <tr>
+                  <td colSpan={4} style={{ paddingBottom: 0 }}>
+                    <div className="mb-2 flex items-center justify-between">
+                      <p className="text-[10px] font-semibold uppercase tracking-widest text-[#A4A7AE]">Daftar Pengerjaan</p>
+                      <p className="text-[10px] text-[#A4A7AE]">#{woNumber}</p>
+                    </div>
+                  </td>
+                </tr>
                 <tr className="border-b-2 border-[#181D27]">
                   <th className="pb-2.5 pr-4 text-left text-xs font-semibold text-[#414651]" style={{ width: 32 }}>No</th>
                   <th className="pb-2.5 text-left text-xs font-semibold text-[#414651]">Pengerjaan</th>
@@ -194,7 +207,7 @@ export default async function WorkOrderPage({
           </div>
 
           {/* Footer */}
-          <div className="mt-8 border-t border-[#E9EAEB] pt-5 text-center" style={{ breakInside: "avoid", pageBreakInside: "avoid" }}>
+          <div className="wo-footer mt-8 border-t border-[#E9EAEB] pt-5 text-center" style={{ breakInside: "avoid", pageBreakInside: "avoid" }}>
             <p className="text-xs text-[#A4A7AE]">
               Dokumen internal — diperuntukkan untuk teknisi pelaksana.
             </p>

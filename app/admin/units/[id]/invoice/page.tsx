@@ -105,21 +105,24 @@ export default async function InvoicePage({
             left: 0;
             top: 0;
             width: 100%;
-            padding: 18mm 20mm;
+            padding: 12mm 15mm;
             box-sizing: border-box;
           }
           .print-hide { display: none !important; }
           .page-break { break-after: page; page-break-after: always; }
           .task-card { break-inside: avoid; page-break-inside: avoid; }
-          .doc-thead td { padding-top: 18mm; }
-          .task-list { gap: 10px !important; }
-          .compact-row td { padding-top: 4px !important; padding-bottom: 4px !important; }
-          .payment-section { margin-top: 12px !important; }
-          .payment-summary { margin-top: 10px !important; }
-          .payment-summary .space-y-2\\.5 > * + * { margin-top: 4px !important; }
-          .payment-info { margin-top: 10px !important; padding: 10px 16px !important; }
-          .invoice-footer { margin-top: 12px !important; padding-top: 10px !important; }
-          .signature-block { break-inside: avoid; page-break-inside: avoid; }
+          /* Repeating section header on overflow pages */
+          .doc-thead td { padding-top: 12mm; }
+          .inv-hr { margin-top: 10px !important; margin-bottom: 10px !important; }
+          .inv-info-grid { margin-top: 10px !important; }
+          .inv-info-grid .space-y-2\\.5 > * + * { margin-top: 3px !important; }
+          .cost-section { margin-top: 10px !important; }
+          .compact-row td { padding-top: 3px !important; padding-bottom: 3px !important; }
+          /* Payment block stays together — never orphan footer alone */
+          .payment-block { break-inside: avoid; page-break-inside: avoid; margin-top: 8px !important; }
+          .payment-summary-rows > * + * { margin-top: 3px !important; }
+          .payment-info { margin-top: 8px !important; padding: 8px 14px !important; }
+          .invoice-footer { margin-top: 8px !important; padding-top: 8px !important; }
           .task-card { padding: 10px !important; border-radius: 8px !important; }
           .task-card .task-label { font-size: 8px !important; }
           .task-card .task-name { font-size: 12px !important; margin-top: 2px !important; }
@@ -128,6 +131,7 @@ export default async function InvoicePage({
           .task-card .photo-label { font-size: 8px !important; margin-bottom: 4px !important; }
           .task-card img { max-height: 110px !important; }
           .task-card .photo-grid { gap: 8px !important; margin-top: 8px !important; }
+          .task-list { gap: 10px !important; }
         }
       `}</style>
 
@@ -170,10 +174,10 @@ export default async function InvoicePage({
             </div>
           </div>
 
-          <hr className="my-7 border-[#E9EAEB]" />
+          <hr className="inv-hr my-7 border-[#E9EAEB]" />
 
           {/* Bill To + Service Detail */}
-          <div className="grid grid-cols-2 gap-10">
+          <div className="inv-info-grid grid grid-cols-2 gap-10">
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-widest text-[#A4A7AE]">Tagihan Kepada</p>
               <div className="mt-3 space-y-2.5">
@@ -200,16 +204,23 @@ export default async function InvoicePage({
             </div>
           </div>
 
-          {/* Cost Breakdown Table */}
-          <div className="mt-9">
-            <p className="mb-3 text-[10px] font-semibold uppercase tracking-widest text-[#A4A7AE]">Rincian Biaya</p>
+          {/* Cost Breakdown Table — thead repeats on overflow pages */}
+          <div className="cost-section mt-9">
             <table className="w-full border-collapse text-sm">
-              <thead>
+              <thead className="doc-thead">
+                <tr>
+                  <td colSpan={4} style={{ paddingBottom: 0 }}>
+                    <div className="mb-2 flex items-center justify-between">
+                      <p className="text-[10px] font-semibold uppercase tracking-widest text-[#A4A7AE]">Rincian Biaya</p>
+                      <p className="text-[10px] text-[#A4A7AE]">#{invoiceNumber}</p>
+                    </div>
+                  </td>
+                </tr>
                 <tr className="border-b-2 border-[#181D27]">
-                  <th className="pb-2.5 pr-4 text-left text-xs font-semibold text-[#414651]">No</th>
+                  <th className="pb-2.5 pr-4 text-left text-xs font-semibold text-[#414651]" style={{ width: 32 }}>No</th>
                   <th className="pb-2.5 text-left text-xs font-semibold text-[#414651]">Pengerjaan</th>
-                  <th className="pb-2.5 px-4 text-left text-xs font-semibold text-[#414651]">Status</th>
-                  <th className="pb-2.5 text-right text-xs font-semibold text-[#414651]">Harga</th>
+                  <th className="pb-2.5 px-4 text-left text-xs font-semibold text-[#414651]" style={{ width: 80 }}>Status</th>
+                  <th className="pb-2.5 text-right text-xs font-semibold text-[#414651]" style={{ width: 110 }}>Harga</th>
                 </tr>
               </thead>
               <tbody>
@@ -227,11 +238,7 @@ export default async function InvoicePage({
                         <p className="font-medium text-[#181D27]">{task.taskName}</p>
                       </td>
                       <td className="py-2.5 px-4">
-                        <span
-                          className={`text-xs font-semibold ${
-                            task.taskStatus === "COMPLETED" ? "text-[#067647]" : "text-[#B54708]"
-                          }`}
-                        >
+                        <span className={`text-xs font-semibold ${task.taskStatus === "COMPLETED" ? "text-[#067647]" : "text-[#B54708]"}`}>
                           {task.taskStatus === "COMPLETED" ? "Selesai" : "Proses"}
                         </span>
                       </td>
@@ -245,50 +252,53 @@ export default async function InvoicePage({
             </table>
           </div>
 
-          {/* Payment Summary */}
-          <div className="payment-summary mt-6 flex justify-end">
-            <div className="w-64 space-y-2.5">
-              <SummaryRow label="Subtotal" value={formatRupiah(subtotal)} />
-              {unit.adjustments.map((adj) => (
-                <SummaryRow
-                  key={adj.id}
-                  label={adj.label}
-                  value={`${adj.type === "ADD" ? "+" : "−"} ${formatRupiah(adj.value)}`}
-                  add={adj.type === "ADD"}
-                  deduct={adj.type === "DEDUCT"}
-                />
-              ))}
-              {unit.adjustments.length > 0 && <div className="border-t border-[#E9EAEB]" />}
-              <SummaryRow label="Total" value={formatRupiah(totalPrice)} bold />
-              <SummaryRow label="Sudah Dibayar" value={formatRupiah(paidAmount)} />
-              <div className="border-t border-[#E9EAEB]" />
-              <SummaryRow label="Sisa Tagihan" value={formatRupiah(remaining)} bold />
+          {/* Payment block — summary + info + footer stay together, never orphan */}
+          <div className="payment-block mt-6" style={{ breakInside: "avoid", pageBreakInside: "avoid" }}>
+            {/* Payment Summary — full width, left aligned */}
+            <div className="border-t border-[#E9EAEB] pt-4">
+              <div className="payment-summary-rows space-y-2.5">
+                <SummaryRow label="Subtotal" value={formatRupiah(subtotal)} />
+                {unit.adjustments.map((adj) => (
+                  <SummaryRow
+                    key={adj.id}
+                    label={adj.label}
+                    value={`${adj.type === "ADD" ? "+" : "−"} ${formatRupiah(adj.value)}`}
+                    add={adj.type === "ADD"}
+                    deduct={adj.type === "DEDUCT"}
+                  />
+                ))}
+                {unit.adjustments.length > 0 && <div className="border-t border-[#E9EAEB]" />}
+                <SummaryRow label="Total" value={formatRupiah(totalPrice)} bold />
+                <SummaryRow label="Sudah Dibayar" value={formatRupiah(paidAmount)} />
+                <div className="border-t border-[#E9EAEB]" />
+                <SummaryRow label="Sisa Tagihan" value={formatRupiah(remaining)} bold />
+              </div>
             </div>
-          </div>
 
-          {/* Payment Info Bar */}
-          <div className="payment-info signature-block mt-6 flex items-center justify-between rounded-xl bg-[#F6F6F6] px-5 py-4">
-            <div>
-              <p className="text-xs text-[#A4A7AE]">Metode Pembayaran</p>
-              <p className="mt-0.5 text-sm font-semibold text-[#181D27]">
-                {unit.paymentMethod
-                  ? PAYMENT_METHOD_LABEL[unit.paymentMethod] ?? unit.paymentMethod
-                  : "—"}
+            {/* Payment Info Bar */}
+            <div className="payment-info mt-6 flex items-center justify-between rounded-xl bg-[#F6F6F6] px-5 py-4">
+              <div>
+                <p className="text-xs text-[#A4A7AE]">Metode Pembayaran</p>
+                <p className="mt-0.5 text-sm font-semibold text-[#181D27]">
+                  {unit.paymentMethod
+                    ? PAYMENT_METHOD_LABEL[unit.paymentMethod] ?? unit.paymentMethod
+                    : "—"}
+                </p>
+              </div>
+              <div className="text-right">
+                <p className="text-xs text-[#A4A7AE]">Status Pembayaran</p>
+                <p className="mt-0.5 text-sm font-bold" style={{ color: paymentStatusColor }}>
+                  {paymentStatusLabel}
+                </p>
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div className="invoice-footer mt-10 border-t border-[#E9EAEB] pt-6 text-center">
+              <p className="text-xs text-[#A4A7AE]">
+                Terima kasih atas kepercayaan Anda menggunakan layanan RR Restorasi.
               </p>
             </div>
-            <div className="text-right">
-              <p className="text-xs text-[#A4A7AE]">Status Pembayaran</p>
-              <p className="mt-0.5 text-sm font-bold" style={{ color: paymentStatusColor }}>
-                {paymentStatusLabel}
-              </p>
-            </div>
-          </div>
-
-          {/* Footer */}
-          <div className="invoice-footer mt-10 border-t border-[#E9EAEB] pt-6 text-center">
-            <p className="text-xs text-[#A4A7AE]">
-              Terima kasih atas kepercayaan Anda menggunakan layanan RR Restorasi.
-            </p>
           </div>
         </div>
 
