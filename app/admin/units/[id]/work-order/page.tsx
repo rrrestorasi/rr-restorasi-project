@@ -237,6 +237,9 @@ export default async function WorkOrderPage({
                                 <p className="task-name mt-1 text-base font-semibold text-[#181D27]">{task.taskName}</p>
                               </div>
                             </div>
+                            {task.description && (
+                              <p className="mt-2 text-sm text-[#535862]">{task.description}</p>
+                            )}
                             <div className="photo-grid mt-4 grid grid-cols-2 gap-4">
                               {task.photoUrl && (
                                 <div>
