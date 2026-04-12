@@ -48,13 +48,13 @@ export async function getPublicUnits(regional: Regional): Promise<PublicUnit[]> 
 
   const units = raw.map(toPublicUnit)
 
-  // Secondary sort: same estimatedExit date → PENDING (on-progress) first, COMPLETED last
+  // Sort: PENDING (in progress) selalu duluan, COMPLETED di bawah.
+  // Dalam grup yang sama, urutkan by estimatedExit ascending.
   units.sort((a, b) => {
-    const dateDiff = new Date(a.estimatedExit).getTime() - new Date(b.estimatedExit).getTime()
-    if (dateDiff !== 0) return dateDiff
     const aScore = a.overallStatus === "PENDING" ? 0 : 1
     const bScore = b.overallStatus === "PENDING" ? 0 : 1
-    return aScore - bScore
+    if (aScore !== bScore) return aScore - bScore
+    return new Date(a.estimatedExit).getTime() - new Date(b.estimatedExit).getTime()
   })
 
   return units
