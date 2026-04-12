@@ -4,14 +4,14 @@ interface UnitStepperProps {
 }
 
 const STEPS = [
-  { n: 1 as const, label: "Detail Unit", desc: "Data kendaraan & pemilik" },
-  { n: 2 as const, label: "Daftar Pengerjaan", desc: "Tambah pekerjaan yang dilakukan" },
-  { n: 3 as const, label: "Pembayaran", desc: "Metode & status pembayaran" },
+  { n: 1 as const, label: "Detail Unit", labelShort: "Detail", desc: "Data kendaraan & pemilik" },
+  { n: 2 as const, label: "Daftar Pengerjaan", labelShort: "Pengerjaan", desc: "Tambah pekerjaan yang dilakukan" },
+  { n: 3 as const, label: "Pembayaran", labelShort: "Bayar", desc: "Metode & status pembayaran" },
 ]
 
 export function UnitStepper({ step, onStepClick }: UnitStepperProps) {
   return (
-    <div className="relative flex items-start justify-center gap-4">
+    <div className="relative flex items-start justify-center gap-2 sm:gap-4">
       {/* Dashed connecting line */}
       <div
         className="pointer-events-none absolute left-[16.67%] right-[16.67%] top-[11px] h-0 border-t-2 border-dashed border-[#D5D7DA]"
@@ -27,7 +27,7 @@ export function UnitStepper({ step, onStepClick }: UnitStepperProps) {
           <>
             {/* Circle */}
             <div
-              className={`flex h-6 w-6 items-center justify-center rounded-full border text-xs font-semibold ${
+              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs font-semibold ${
                 isDone
                   ? "border-[#17B26A] bg-[#17B26A] text-white"
                   : isActive
@@ -46,12 +46,19 @@ export function UnitStepper({ step, onStepClick }: UnitStepperProps) {
 
             {/* Labels */}
             <div className="text-center">
-              <p className={`text-sm font-semibold ${
+              {/* Mobile: label pendek, tanpa deskripsi */}
+              <p className={`text-xs font-semibold sm:hidden ${
+                isActive ? "text-[#181D27]" : isDone ? "text-[#717680]" : "text-[#A4A7AE]"
+              }`}>
+                {s.labelShort}
+              </p>
+              {/* Desktop: label penuh + deskripsi */}
+              <p className={`hidden text-sm font-semibold sm:block ${
                 isActive ? "text-[#181D27]" : isDone ? "text-[#717680]" : "text-[#A4A7AE]"
               }`}>
                 {s.label}
               </p>
-              <p className={`mt-0.5 text-sm ${
+              <p className={`mt-0.5 hidden text-sm sm:block ${
                 isActive ? "text-[#535862]" : "text-[#A4A7AE]"
               }`}>
                 {s.desc}
@@ -64,14 +71,14 @@ export function UnitStepper({ step, onStepClick }: UnitStepperProps) {
           <button
             key={s.n}
             onClick={() => onStepClick(s.n)}
-            className="relative z-10 flex flex-1 flex-col items-center gap-3 transition-opacity hover:opacity-80"
+            className="relative z-10 flex flex-1 flex-col items-center gap-2 transition-opacity hover:opacity-80 sm:gap-3"
           >
             {inner}
           </button>
         ) : (
           <div
             key={s.n}
-            className="relative z-10 flex flex-1 flex-col items-center gap-3"
+            className="relative z-10 flex flex-1 flex-col items-center gap-2 sm:gap-3"
           >
             {inner}
           </div>

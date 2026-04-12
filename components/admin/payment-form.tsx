@@ -337,12 +337,14 @@ export function PaymentForm({ unit, onBack, stepperMode }: PaymentFormProps) {
 
         {/* Footer */}
         <div className="flex items-center justify-end gap-3 border-t border-[#E9EAEB] px-6 py-4">
-          <button
-            onClick={onBack}
-            className="rounded-lg border border-[#D5D7DA] bg-white px-4 py-2 text-sm font-semibold text-[#414651] shadow-xs hover:bg-zinc-50"
-          >
-            Kembali
-          </button>
+          {onBack && (
+            <button
+              onClick={onBack}
+              className="rounded-lg border border-[#D5D7DA] bg-white px-4 py-2 text-sm font-semibold text-[#414651] shadow-xs hover:bg-zinc-50"
+            >
+              Kembali
+            </button>
+          )}
           <button
             onClick={handleSave}
             disabled={isPending}
