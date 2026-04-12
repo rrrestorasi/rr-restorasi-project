@@ -95,7 +95,7 @@ export default async function InvoicePage({
       <style>{`
         @page {
           size: A4;
-          margin: 0;
+          margin: 12mm 15mm;
         }
         @media print {
           * { visibility: hidden; }
@@ -105,21 +105,20 @@ export default async function InvoicePage({
             left: 0;
             top: 0;
             width: 100%;
-            padding: 12mm 15mm;
             box-sizing: border-box;
           }
           .print-hide { display: none !important; }
           .page-break { break-after: page; page-break-after: always; }
           .task-card { break-inside: avoid; page-break-inside: avoid; }
-          /* Repeating section header on overflow pages */
-          .doc-thead td { padding-top: 16mm; }
+          /* @page margin provides consistent spacing on every page */
+          /* doc-thead adds a small extra gap between margin and section header */
+          .doc-thead td { padding-top: 4mm; }
           .inv-hr { margin-top: 10px !important; margin-bottom: 10px !important; }
           .inv-info-grid { margin-top: 10px !important; }
           .inv-info-grid .space-y-2\\.5 > * + * { margin-top: 3px !important; }
           .cost-section { margin-top: 10px !important; }
           .compact-row td { padding-top: 3px !important; padding-bottom: 3px !important; }
           .payment-block { margin-top: 8px !important; }
-          .payment-closing { margin-top: 0; }
           .payment-summary-rows > * + * { margin-top: 3px !important; }
           .payment-info { margin-top: 8px !important; padding: 8px 14px !important; }
           .invoice-footer { margin-top: 8px !important; padding-top: 8px !important; }
@@ -131,7 +130,6 @@ export default async function InvoicePage({
           .task-card .photo-label { font-size: 8px !important; margin-bottom: 4px !important; }
           .task-card img { max-height: 110px !important; }
           .task-card .photo-grid { gap: 8px !important; margin-top: 8px !important; }
-          /* Fix: space-y uses margin not gap, must override margin directly */
           .task-list > * + * { margin-top: 12px !important; }
         }
       `}</style>

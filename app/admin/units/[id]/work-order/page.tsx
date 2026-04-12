@@ -52,19 +52,18 @@ export default async function WorkOrderPage({
   return (
     <>
       <style>{`
-        @page { size: A4; margin: 0; }
+        @page { size: A4; margin: 12mm 15mm; }
         @media print {
           * { visibility: hidden; }
           #wo-root, #wo-root * { visibility: visible; }
           #wo-root {
             position: absolute; left: 0; top: 0; width: 100%;
-            padding: 12mm 15mm; box-sizing: border-box;
+            box-sizing: border-box;
           }
           .print-hide { display: none !important; }
           .page-break { break-after: page; page-break-after: always; }
           .task-card { break-inside: avoid; page-break-inside: avoid; }
-          /* Repeating section header on overflow pages */
-          .doc-thead td { padding-top: 16mm; }
+          .doc-thead td { padding-top: 4mm; }
           .wo-hr { margin-top: 10px !important; margin-bottom: 10px !important; }
           .wo-info-grid { margin-top: 10px !important; }
           .wo-info-grid .space-y-2\\.5 > * + * { margin-top: 3px !important; }
@@ -72,7 +71,6 @@ export default async function WorkOrderPage({
           .compact-row td { padding-top: 3px !important; padding-bottom: 3px !important; }
           .signature-block { break-inside: avoid; page-break-inside: avoid; margin-top: 16px !important; }
           .wo-footer { margin-top: 8px !important; padding-top: 8px !important; }
-          /* Fix: space-y uses margin not gap, must override margin directly */
           .task-list > * + * { margin-top: 12px !important; }
           .task-card { padding: 10px !important; border-radius: 8px !important; }
           .task-card .task-label { font-size: 8px !important; }
