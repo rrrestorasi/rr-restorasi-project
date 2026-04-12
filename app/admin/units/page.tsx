@@ -119,7 +119,6 @@ export default async function UnitsPage({
         data={result.data}
         page={result.page}
         totalPages={result.totalPages}
-        isSuperAdmin={isSuperAdmin}
       />
     </div>
   )

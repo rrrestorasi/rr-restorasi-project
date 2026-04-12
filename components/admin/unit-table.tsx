@@ -18,10 +18,9 @@ interface UnitTableProps {
   data: AdminUnit[]
   page: number
   totalPages: number
-  isSuperAdmin: boolean
 }
 
-export function UnitTable({ data, page, totalPages, isSuperAdmin }: UnitTableProps) {
+export function UnitTable({ data, page, totalPages }: UnitTableProps) {
   const [isPending, startTransition] = useTransition()
   const [deleteTarget, setDeleteTarget] = useState<AdminUnit | null>(null)
   const [previewUnit, setPreviewUnit] = useState<AdminUnit | null>(null)
@@ -152,15 +151,13 @@ export function UnitTable({ data, page, totalPages, isSuperAdmin }: UnitTablePro
                     >
                       <IconEdit />
                     </Link>
-                    {isSuperAdmin && (
-                      <button
-                        onClick={() => setDeleteTarget(unit)}
-                        title="Hapus unit"
-                        className="rounded p-1.5 text-[#717680] hover:bg-red-50 hover:text-red-500"
-                      >
-                        <IconTrash />
-                      </button>
-                    )}
+                    <button
+                      onClick={() => setDeleteTarget(unit)}
+                      title="Hapus unit"
+                      className="rounded p-1.5 text-[#717680] hover:bg-red-50 hover:text-red-500"
+                    >
+                      <IconTrash />
+                    </button>
                   </div>
                 </td>
               </tr>
@@ -241,15 +238,13 @@ export function UnitTable({ data, page, totalPages, isSuperAdmin }: UnitTablePro
                 >
                   <IconInvoice />
                 </Link>
-                {isSuperAdmin && (
-                  <button
-                    onClick={() => setDeleteTarget(unit)}
-                    title="Hapus unit"
-                    className="rounded p-1.5 text-[#717680] hover:bg-red-50 hover:text-red-500"
-                  >
-                    <IconTrash />
-                  </button>
-                )}
+                <button
+                  onClick={() => setDeleteTarget(unit)}
+                  title="Hapus unit"
+                  className="rounded p-1.5 text-[#717680] hover:bg-red-50 hover:text-red-500"
+                >
+                  <IconTrash />
+                </button>
               </div>
             </div>
           </div>
