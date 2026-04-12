@@ -41,7 +41,6 @@ export function UnitEditTabs({ unit, tasks, isSuperAdmin, defaultTab, stepperMod
         <TaskList
           tasks={tasks}
           unitId={unit.id}
-          isSuperAdmin={isSuperAdmin}
           stepperMode={stepperMode}
           onStepperBack={() => setTab("info")}
           onStepperNext={() => setTab("pembayaran")}

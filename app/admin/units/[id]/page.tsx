@@ -127,7 +127,6 @@ export default async function UnitDetailPage({
       <TaskList
         tasks={tasks}
         unitId={unitId}
-        isSuperAdmin={session.user.role === "SUPER_ADMIN"}
       />
 
       {/* Payment form (non-stepper mode) */}

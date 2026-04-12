@@ -11,13 +11,13 @@ import type { AdminTask } from "@/types"
 interface TaskListProps {
   tasks: AdminTask[]
   unitId: string
-  isSuperAdmin: boolean
+
   stepperMode?: boolean
   onStepperBack?: () => void
   onStepperNext?: () => void
 }
 
-export function TaskList({ tasks, unitId, isSuperAdmin, stepperMode, onStepperBack, onStepperNext }: TaskListProps) {
+export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperNext }: TaskListProps) {
   const router = useRouter()
   const [showForm, setShowForm] = useState(false)
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null)
@@ -177,25 +177,23 @@ export function TaskList({ tasks, unitId, isSuperAdmin, stepperMode, onStepperBa
                           <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
                         </svg>
                       </button>
-                      {isSuperAdmin && (
-                        <button
-                          onClick={() => handleDelete(task.id, task.taskName)}
-                          disabled={deletingId === task.id && isPending}
-                          className="rounded-lg p-1.5 text-[#A4A7AE] hover:bg-red-50 hover:text-red-500 disabled:opacity-40"
-                          title="Hapus"
-                        >
-                          {deletingId === task.id && isPending ? (
-                            <span className="text-xs">...</span>
-                          ) : (
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                              <polyline points="3 6 5 6 21 6" />
-                              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-                              <path d="M10 11v6M14 11v6" />
-                              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
-                            </svg>
-                          )}
-                        </button>
-                      )}
+                      <button
+                        onClick={() => handleDelete(task.id, task.taskName)}
+                        disabled={deletingId === task.id && isPending}
+                        className="rounded-lg p-1.5 text-[#A4A7AE] hover:bg-red-50 hover:text-red-500 disabled:opacity-40"
+                        title="Hapus"
+                      >
+                        {deletingId === task.id && isPending ? (
+                          <span className="text-xs">...</span>
+                        ) : (
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <polyline points="3 6 5 6 21 6" />
+                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                            <path d="M10 11v6M14 11v6" />
+                            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                          </svg>
+                        )}
+                      </button>
                     </div>
                   </div>
 
