@@ -94,17 +94,17 @@ export function TaskList({ tasks, unitId, isSuperAdmin, stepperMode, onStepperBa
       {/* Card container */}
       <div className="overflow-hidden rounded-xl border border-[#E9EAEB] bg-white shadow-sm">
         {/* Card header */}
-        <div className="flex items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-2">
+        <div className="flex items-start justify-between px-6 py-4">
+          <div>
             <h2 className="text-base font-semibold text-[#181D27]">Daftar Pengerjaan</h2>
-            <span className="rounded-full bg-[#F6F6F6] px-2 py-0.5 text-xs font-semibold text-[#717680]">
+            <span className="mt-0.5 block text-xs font-medium text-[#717680]">
               {tasks.length} Pengerjaan
             </span>
           </div>
           {!showForm && (
             <button
               onClick={() => setShowForm(true)}
-              className="flex items-center gap-1.5 rounded-lg bg-[#171717] px-3.5 py-2 text-sm font-semibold text-white shadow-[0px_1px_2px_rgba(10,13,18,0.05),inset_0px_0px_0px_1px_rgba(10,13,18,0.18),inset_0px_-2px_0px_rgba(10,13,18,0.05)] hover:bg-[#2a2a2a]"
+              className="flex shrink-0 items-center gap-1.5 rounded-lg bg-[#171717] px-3.5 py-2 text-sm font-semibold text-white shadow-[0px_1px_2px_rgba(10,13,18,0.05),inset_0px_0px_0px_1px_rgba(10,13,18,0.18),inset_0px_-2px_0px_rgba(10,13,18,0.05)] hover:bg-[#2a2a2a]"
             >
               <svg width="14" height="14" viewBox="0 0 20 20" fill="none">
                 <path d="M10 4v12M4 10h12" stroke="white" strokeWidth="1.8" strokeLinecap="round" />
@@ -156,20 +156,53 @@ export function TaskList({ tasks, unitId, isSuperAdmin, stepperMode, onStepperBa
               return (
                 <div
                   key={task.id}
-                  className="flex items-start gap-3 rounded-xl border border-[#E9EAEB] p-4 shadow-sm"
+                  className="rounded-xl border border-[#E9EAEB] p-4 shadow-sm"
                 >
-                  {/* Status toggle */}
-                  <TaskStatusToggle
-                    taskId={task.id}
-                    unitId={unitId}
-                    status={task.taskStatus}
-                    onRequestComplete={handleRequestComplete}
-                  />
+                  {/* Row 1: status badge + action icons */}
+                  <div className="flex items-center justify-between gap-2">
+                    <TaskStatusToggle
+                      taskId={task.id}
+                      unitId={unitId}
+                      status={task.taskStatus}
+                      onRequestComplete={handleRequestComplete}
+                    />
+                    <div className="flex shrink-0 items-center gap-1">
+                      <button
+                        onClick={() => { setShowForm(false); setEditingTaskId(task.id) }}
+                        className="rounded-lg p-1.5 text-[#A4A7AE] hover:bg-[#F6F6F6] hover:text-[#414651]"
+                        title="Edit"
+                      >
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                        </svg>
+                      </button>
+                      {isSuperAdmin && (
+                        <button
+                          onClick={() => handleDelete(task.id, task.taskName)}
+                          disabled={deletingId === task.id && isPending}
+                          className="rounded-lg p-1.5 text-[#A4A7AE] hover:bg-red-50 hover:text-red-500 disabled:opacity-40"
+                          title="Hapus"
+                        >
+                          {deletingId === task.id && isPending ? (
+                            <span className="text-xs">...</span>
+                          ) : (
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                              <polyline points="3 6 5 6 21 6" />
+                              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                              <path d="M10 11v6M14 11v6" />
+                              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                            </svg>
+                          )}
+                        </button>
+                      )}
+                    </div>
+                  </div>
 
-                  {/* Clickable task info → preview modal */}
+                  {/* Row 2: task name, description, foto indicators — clickable */}
                   <button
                     onClick={() => setPreviewTask(task)}
-                    className="min-w-0 flex-1 text-left"
+                    className="mt-2 w-full text-left"
                   >
                     <p className={`text-sm font-medium ${isCompleted ? "text-[#A4A7AE] line-through" : "text-[#181D27]"}`}>
                       {task.taskName}
@@ -177,7 +210,7 @@ export function TaskList({ tasks, unitId, isSuperAdmin, stepperMode, onStepperBa
                     {task.description && (
                       <p className="mt-0.5 truncate text-xs text-[#717680]">{task.description}</p>
                     )}
-                    <div className="mt-1 flex gap-2">
+                    <div className="mt-1.5 flex gap-2">
                       {task.photoUrl && (
                         <span className="inline-flex items-center gap-1 text-xs text-[#717680]">
                           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -196,41 +229,6 @@ export function TaskList({ tasks, unitId, isSuperAdmin, stepperMode, onStepperBa
                       )}
                     </div>
                   </button>
-
-                  {/* Action icons */}
-                  <div className="flex shrink-0 items-center gap-1">
-                    {/* Edit button — visible to all */}
-                    <button
-                      onClick={() => { setShowForm(false); setEditingTaskId(task.id) }}
-                      className="rounded-lg p-1.5 text-[#A4A7AE] hover:bg-[#F6F6F6] hover:text-[#414651]"
-                      title="Edit"
-                    >
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-                      </svg>
-                    </button>
-
-                    {isSuperAdmin && (
-                      <button
-                        onClick={() => handleDelete(task.id, task.taskName)}
-                        disabled={deletingId === task.id && isPending}
-                        className="rounded-lg p-1.5 text-[#A4A7AE] hover:bg-red-50 hover:text-red-500 disabled:opacity-40"
-                        title="Hapus"
-                      >
-                        {deletingId === task.id && isPending ? (
-                          <span className="text-xs">...</span>
-                        ) : (
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <polyline points="3 6 5 6 21 6" />
-                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-                            <path d="M10 11v6M14 11v6" />
-                            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
-                          </svg>
-                        )}
-                      </button>
-                    )}
-                  </div>
                 </div>
               )
             })}
