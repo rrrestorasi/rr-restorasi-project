@@ -195,9 +195,9 @@ export function PaymentForm({ unit, onBack, stepperMode }: PaymentFormProps) {
               <div className="divide-y divide-[#E9EAEB] rounded-xl border border-[#E9EAEB]">
                 {adjustments.map((a) => (
                   <div key={a.id} className="p-3">
-                    {/* Row 1: type toggle + label + delete */}
-                    <div className="flex items-center gap-2">
-                      <div className="flex shrink-0 overflow-hidden rounded-lg border border-[#D5D7DA]">
+                    {/* Row 1: type toggle + delete */}
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex overflow-hidden rounded-lg border border-[#D5D7DA]">
                         <button
                           type="button"
                           onClick={() => updateAdjustmentField(a.id, "type", "ADD")}
@@ -221,13 +221,6 @@ export function PaymentForm({ unit, onBack, stepperMode }: PaymentFormProps) {
                           − Kurang
                         </button>
                       </div>
-                      <input
-                        type="text"
-                        placeholder="Nama (mis. Diskon, Ongkos Kirim)"
-                        value={a.label}
-                        onChange={(e) => updateAdjustmentField(a.id, "label", e.target.value)}
-                        className="min-w-0 flex-1 rounded-lg border border-[#D5D7DA] bg-white px-3 py-1.5 text-sm text-[#181D27] outline-none placeholder:text-[#717680] focus:border-[#414651] focus:ring-2 focus:ring-[#181D27]/10"
-                      />
                       <button
                         type="button"
                         onClick={() => removeAdjustment(a.id)}
@@ -238,7 +231,15 @@ export function PaymentForm({ unit, onBack, stepperMode }: PaymentFormProps) {
                         </svg>
                       </button>
                     </div>
-                    {/* Row 2: amount input */}
+                    {/* Row 2: label/deskripsi */}
+                    <input
+                      type="text"
+                      placeholder="Nama (mis. Diskon, Ongkos Kirim)"
+                      value={a.label}
+                      onChange={(e) => updateAdjustmentField(a.id, "label", e.target.value)}
+                      className="mt-2 w-full rounded-lg border border-[#D5D7DA] bg-white px-3 py-1.5 text-sm text-[#181D27] outline-none placeholder:text-[#717680] focus:border-[#414651] focus:ring-2 focus:ring-[#181D27]/10"
+                    />
+                    {/* Row 3: harga */}
                     <div className="relative mt-2">
                       <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-[#717680]">Rp</span>
                       <input
