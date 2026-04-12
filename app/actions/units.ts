@@ -50,7 +50,7 @@ export async function updateUnitAction(id: string, formData: unknown): Promise<A
 }
 
 export async function deleteUnitAction(id: string): Promise<ActionResult> {
-  const session = await requireAuth(["SUPER_ADMIN"])
+  const session = await requireAuth()
 
   const existing = await getUnitById(id)
   if (!existing) return { success: false, error: "Unit tidak ditemukan" }
