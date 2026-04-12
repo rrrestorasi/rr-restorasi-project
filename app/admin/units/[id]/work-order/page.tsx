@@ -82,12 +82,26 @@ export default async function WorkOrderPage({
       `}</style>
 
       {/* Toolbar */}
-      <div className="print-hide mb-8 flex items-center justify-between">
+      <div className="print-hide mb-3 flex items-center justify-between">
         <InvoiceCloseButton fallbackHref={`/admin/units/${id}`} />
         <InvoicePrintButton />
       </div>
 
-      <div id="wo-root" className="relative mx-auto max-w-3xl">
+      {/* Mobile preview notice */}
+      <div className="print-hide mb-4 flex items-start gap-2 rounded-xl bg-[#F6F6F6] px-4 py-3 text-xs text-[#717680] sm:hidden">
+        <svg className="mt-0.5 shrink-0" width="14" height="14" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="8" r="7" stroke="#A4A7AE" strokeWidth="1.3" />
+          <path d="M8 7v4M8 5.5v.5" stroke="#A4A7AE" strokeWidth="1.3" strokeLinecap="round" />
+        </svg>
+        <span>
+          Tampilan di layar kecil mungkin terlihat berbeda — ini hanya preview.
+          File PDF yang dicetak atau diunduh akan tampil sempurna dalam format A4.
+        </span>
+      </div>
+
+      {/* Scrollable wrapper on mobile — layout dokumen tetap utuh */}
+      <div className="overflow-x-auto print:overflow-visible">
+      <div id="wo-root" className="relative mx-auto max-w-3xl min-w-[600px] print:min-w-0">
         {/* Watermark */}
         <div className="pointer-events-none fixed inset-0 flex items-center justify-center overflow-hidden print:fixed">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -285,6 +299,7 @@ export default async function WorkOrderPage({
             </table>
           </div>
         )}
+      </div>
       </div>
     </>
   )
