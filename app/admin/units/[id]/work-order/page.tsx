@@ -1,8 +1,9 @@
-import { notFound } from "next/navigation"
+import { notFound, redirect } from "next/navigation"
 import type { Metadata } from "next"
 import { getUnitById } from "@/lib/db/units"
 import { prisma } from "@/lib/prisma"
 import { requireAuth } from "@/lib/session"
+import { canAccessUnit } from "@/lib/permissions"
 import { format } from "date-fns"
 import { id as idLocale } from "date-fns/locale"
 import { InvoicePrintButton } from "@/components/admin/invoice-print-button"
@@ -41,11 +42,12 @@ export default async function WorkOrderPage({
 }: {
   params: Promise<{ id: string }>
 }) {
-  await requireAuth()
+  const session = await requireAuth()
   const { id } = await params
 
   const unit = await getUnitById(id)
   if (!unit) notFound()
+  if (!canAccessUnit(session, unit.regional)) redirect("/admin/units")
 
   const woNumber = await getWorkOrderNumber(id)
 
