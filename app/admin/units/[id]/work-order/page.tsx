@@ -52,13 +52,13 @@ export default async function WorkOrderPage({
   return (
     <>
       <style>{`
-        @page { size: A4; margin: 12mm 15mm; }
+        @page { size: A4; margin: 0; }
         @media print {
           * { visibility: hidden; }
           #wo-root, #wo-root * { visibility: visible; }
           #wo-root {
             position: absolute; left: 0; top: 0; width: 100%;
-            box-sizing: border-box;
+            padding: 12mm 15mm; box-sizing: border-box;
           }
           .print-hide { display: none !important; }
           .page-break { break-after: page; page-break-after: always; }

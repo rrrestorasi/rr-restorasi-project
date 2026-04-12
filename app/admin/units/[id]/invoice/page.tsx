@@ -93,10 +93,7 @@ export default async function InvoicePage({
   return (
     <>
       <style>{`
-        @page {
-          size: A4;
-          margin: 12mm 15mm;
-        }
+        @page { size: A4; margin: 0; }
         @media print {
           * { visibility: hidden; }
           #invoice-root, #invoice-root * { visibility: visible; }
@@ -105,14 +102,13 @@ export default async function InvoicePage({
             left: 0;
             top: 0;
             width: 100%;
+            padding: 12mm 15mm;
             box-sizing: border-box;
           }
           .print-hide { display: none !important; }
           .page-break { break-after: page; page-break-after: always; }
           .task-card { break-inside: avoid; page-break-inside: avoid; }
-          /* @page margin provides consistent spacing on every page */
-          /* doc-thead adds a small extra gap between margin and section header */
-          .doc-thead td { padding-top: 4mm; }
+          .doc-thead td { padding-top: 12mm; }
           .inv-hr { margin-top: 10px !important; margin-bottom: 10px !important; }
           .inv-info-grid { margin-top: 10px !important; }
           .inv-info-grid .space-y-2\\.5 > * + * { margin-top: 3px !important; }
@@ -120,8 +116,10 @@ export default async function InvoicePage({
           .compact-row td { padding-top: 3px !important; padding-bottom: 3px !important; }
           .payment-block { margin-top: 8px !important; }
           .payment-summary-rows > * + * { margin-top: 3px !important; }
-          .payment-info { margin-top: 8px !important; padding: 8px 14px !important; }
-          .invoice-footer { margin-top: 8px !important; padding-top: 8px !important; }
+          /* Info bar + footer kept together — small block, won't cause big gap */
+          .payment-closing { break-inside: avoid; page-break-inside: avoid; }
+          .payment-info { margin-top: 6px !important; padding: 8px 14px !important; }
+          .invoice-footer { margin-top: 6px !important; padding-top: 6px !important; }
           .task-card { padding: 10px !important; border-radius: 8px !important; }
           .task-card .task-label { font-size: 8px !important; }
           .task-card .task-name { font-size: 12px !important; margin-top: 2px !important; }
@@ -274,8 +272,8 @@ export default async function InvoicePage({
             </div>
           </div>
 
-          {/* Info bar + footer — kept together, never split */}
-          <div className="payment-closing">
+          {/* Info bar + footer — kept together (~30mm), won't cause big gap */}
+          <div className="payment-closing" style={{ breakInside: "avoid", pageBreakInside: "avoid" }}>
             <div className="payment-info mt-6 flex items-center justify-between rounded-xl bg-[#F6F6F6] px-5 py-4">
               <div>
                 <p className="text-xs text-[#A4A7AE]">Metode Pembayaran</p>
