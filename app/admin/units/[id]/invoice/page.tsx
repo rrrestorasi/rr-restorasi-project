@@ -109,10 +109,10 @@ export default async function InvoicePage({
           .page-break { break-after: page; page-break-after: always; }
           .task-card { break-inside: avoid; page-break-inside: avoid; }
           .doc-thead td { padding-top: 12mm; }
-          .inv-hr { margin-top: 10px !important; margin-bottom: 10px !important; }
-          .inv-info-grid { margin-top: 10px !important; }
+          .inv-hr { margin-top: 8px !important; margin-bottom: 8px !important; }
+          .inv-info-grid { margin-top: 6px !important; }
           .inv-info-grid .space-y-2\\.5 > * + * { margin-top: 3px !important; }
-          .cost-section { margin-top: 10px !important; }
+          .cost-section { margin-top: 8px !important; }
           .compact-row td { padding-top: 3px !important; padding-bottom: 3px !important; }
           .payment-block { margin-top: 8px !important; }
           .payment-summary-rows > * + * { margin-top: 3px !important; }
@@ -153,17 +153,17 @@ export default async function InvoicePage({
 
         {/* ===== PAGE 1: Detail & Payment ===== */}
         <div className="page-break relative rounded-2xl border border-[#E9EAEB] bg-white p-10 shadow-sm print:rounded-none print:border-0 print:shadow-none">
-          {/* Header */}
-          <div className="flex items-end justify-between gap-6">
-            <div>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={unit.regional === "BALI" ? "/logo-bali.png" : "/logo.png"}
-                alt="RR Restorasi"
-                className="h-12 object-contain"
-                style={{ filter: "brightness(0)" }}
-              />
-              <h1 className="mt-3 text-3xl font-bold tracking-tight text-[#181D27]">INVOICE</h1>
+          {/* Header — logo left, invoice copy right */}
+          <div className="flex items-start justify-between gap-6">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={unit.regional === "BALI" ? "/logo-bali.png" : "/logo.png"}
+              alt="RR Restorasi"
+              className="h-12 object-contain"
+              style={{ filter: "brightness(0)" }}
+            />
+            <div className="text-right">
+              <h1 className="text-3xl font-bold tracking-tight text-[#181D27]">INVOICE</h1>
               <p className="mt-0.5 text-sm font-semibold text-[#535862]">#{invoiceNumber}</p>
               <p className="mt-0.5 text-xs text-[#A4A7AE]">
                 Diterbitkan: {format(new Date(), "d MMMM yyyy", { locale: idLocale })}
@@ -171,7 +171,7 @@ export default async function InvoicePage({
             </div>
           </div>
 
-          <hr className="inv-hr my-7 border-[#E9EAEB]" />
+          <hr className="inv-hr my-5 border-[#E9EAEB]" />
 
           {/* Bill To + Service Detail */}
           <div className="inv-info-grid grid grid-cols-2 gap-10">
@@ -202,7 +202,7 @@ export default async function InvoicePage({
           </div>
 
           {/* Cost Breakdown Table — thead repeats on overflow pages */}
-          <div className="cost-section mt-9">
+          <div className="cost-section mt-5">
             <table className="w-full border-collapse text-sm">
               <thead className="doc-thead">
                 <tr>
