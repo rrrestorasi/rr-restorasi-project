@@ -118,8 +118,9 @@ export default async function InvoicePage({
           .inv-info-grid .space-y-2\\.5 > * + * { margin-top: 3px !important; }
           .cost-section { margin-top: 10px !important; }
           .compact-row td { padding-top: 3px !important; padding-bottom: 3px !important; }
-          /* Payment block stays together — never orphan footer alone */
-          .payment-block { break-inside: avoid; page-break-inside: avoid; margin-top: 8px !important; }
+          .payment-block { margin-top: 8px !important; }
+          /* Only info bar + footer stay together — not the entire summary */
+          .payment-closing { break-inside: avoid; page-break-inside: avoid; }
           .payment-summary-rows > * + * { margin-top: 3px !important; }
           .payment-info { margin-top: 8px !important; padding: 8px 14px !important; }
           .invoice-footer { margin-top: 8px !important; padding-top: 8px !important; }
@@ -253,9 +254,8 @@ export default async function InvoicePage({
             </table>
           </div>
 
-          {/* Payment block — summary + info + footer stay together, never orphan */}
-          <div className="payment-block mt-6" style={{ breakInside: "avoid", pageBreakInside: "avoid" }}>
-            {/* Payment Summary — full width, left aligned */}
+          {/* Payment summary — flows naturally, no forced break */}
+          <div className="payment-block mt-6">
             <div className="border-t border-[#E9EAEB] pt-4">
               <div className="payment-summary-rows space-y-2.5">
                 <SummaryRow label="Subtotal" value={formatRupiah(subtotal)} />
@@ -275,8 +275,10 @@ export default async function InvoicePage({
                 <SummaryRow label="Sisa Tagihan" value={formatRupiah(remaining)} bold />
               </div>
             </div>
+          </div>
 
-            {/* Payment Info Bar */}
+          {/* Info bar + footer — kept together, never split */}
+          <div className="payment-closing">
             <div className="payment-info mt-6 flex items-center justify-between rounded-xl bg-[#F6F6F6] px-5 py-4">
               <div>
                 <p className="text-xs text-[#A4A7AE]">Metode Pembayaran</p>
@@ -294,7 +296,6 @@ export default async function InvoicePage({
               </div>
             </div>
 
-            {/* Footer */}
             <div className="invoice-footer mt-10 border-t border-[#E9EAEB] pt-6 text-center">
               <p className="text-xs text-[#A4A7AE]">
                 Terima kasih atas kepercayaan Anda menggunakan layanan RR Restorasi.
