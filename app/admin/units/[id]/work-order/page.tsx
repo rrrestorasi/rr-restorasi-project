@@ -64,7 +64,7 @@ export default async function WorkOrderPage({
           .page-break { break-after: page; page-break-after: always; }
           .task-card { break-inside: avoid; page-break-inside: avoid; }
           /* Repeating section header on overflow pages */
-          .doc-thead td { padding-top: 12mm; }
+          .doc-thead td { padding-top: 16mm; }
           .wo-hr { margin-top: 10px !important; margin-bottom: 10px !important; }
           .wo-info-grid { margin-top: 10px !important; }
           .wo-info-grid .space-y-2\\.5 > * + * { margin-top: 3px !important; }
@@ -72,7 +72,8 @@ export default async function WorkOrderPage({
           .compact-row td { padding-top: 3px !important; padding-bottom: 3px !important; }
           .signature-block { break-inside: avoid; page-break-inside: avoid; margin-top: 16px !important; }
           .wo-footer { margin-top: 8px !important; padding-top: 8px !important; }
-          .task-list { gap: 10px !important; }
+          /* Fix: space-y uses margin not gap, must override margin directly */
+          .task-list > * + * { margin-top: 12px !important; }
           .task-card { padding: 10px !important; border-radius: 8px !important; }
           .task-card .task-label { font-size: 8px !important; }
           .task-card .task-name { font-size: 12px !important; margin-top: 2px !important; }

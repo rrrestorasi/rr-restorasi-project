@@ -112,7 +112,7 @@ export default async function InvoicePage({
           .page-break { break-after: page; page-break-after: always; }
           .task-card { break-inside: avoid; page-break-inside: avoid; }
           /* Repeating section header on overflow pages */
-          .doc-thead td { padding-top: 12mm; }
+          .doc-thead td { padding-top: 16mm; }
           .inv-hr { margin-top: 10px !important; margin-bottom: 10px !important; }
           .inv-info-grid { margin-top: 10px !important; }
           .inv-info-grid .space-y-2\\.5 > * + * { margin-top: 3px !important; }
@@ -131,7 +131,8 @@ export default async function InvoicePage({
           .task-card .photo-label { font-size: 8px !important; margin-bottom: 4px !important; }
           .task-card img { max-height: 110px !important; }
           .task-card .photo-grid { gap: 8px !important; margin-top: 8px !important; }
-          .task-list { gap: 10px !important; }
+          /* Fix: space-y uses margin not gap, must override margin directly */
+          .task-list > * + * { margin-top: 12px !important; }
         }
       `}</style>
 
