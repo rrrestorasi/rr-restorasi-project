@@ -119,8 +119,7 @@ export default async function InvoicePage({
           .cost-section { margin-top: 10px !important; }
           .compact-row td { padding-top: 3px !important; padding-bottom: 3px !important; }
           .payment-block { margin-top: 8px !important; }
-          /* Only info bar + footer stay together — not the entire summary */
-          .payment-closing { break-inside: avoid; page-break-inside: avoid; }
+          .payment-closing { margin-top: 0; }
           .payment-summary-rows > * + * { margin-top: 3px !important; }
           .payment-info { margin-top: 8px !important; padding: 8px 14px !important; }
           .invoice-footer { margin-top: 8px !important; padding-top: 8px !important; }
