@@ -50,12 +50,12 @@ export function UnitTable({ data, page, totalPages, isSuperAdmin }: UnitTablePro
   return (
     <div className="space-y-4">
       {/* Section header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
         <div>
           <h2 className="text-lg font-semibold text-[#181D27]">Data Kendaraan</h2>
           <p className="mt-0.5 text-sm text-[#535862]">Lihat detail kendaraan</p>
         </div>
-        <div className="relative w-full sm:w-64">
+        <div className="relative w-full md:w-64">
           <svg
             className="absolute left-3 top-1/2 -translate-y-1/2 text-[#A4A7AE]"
             width="16" height="16" viewBox="0 0 20 20" fill="none"
@@ -76,7 +76,7 @@ export function UnitTable({ data, page, totalPages, isSuperAdmin }: UnitTablePro
       </div>
 
       {/* Desktop table */}
-      <div className="hidden overflow-hidden rounded-xl border border-[#E9EAEB] bg-white shadow-sm sm:block">
+      <div className="hidden overflow-hidden rounded-xl border border-[#E9EAEB] bg-white shadow-sm md:block">
         <table className="w-full">
           <thead>
             <tr className="border-b border-[#E9EAEB] bg-white">
@@ -169,8 +169,8 @@ export function UnitTable({ data, page, totalPages, isSuperAdmin }: UnitTablePro
         </table>
       </div>
 
-      {/* Mobile cards */}
-      <div className="space-y-3 sm:hidden">
+      {/* Mobile/tablet cards */}
+      <div className="space-y-3 md:hidden">
         {filtered.length === 0 && (
           <p className="py-10 text-center text-sm text-[#717680]">Belum ada unit terdaftar</p>
         )}

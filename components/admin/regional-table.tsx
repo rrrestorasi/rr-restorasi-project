@@ -26,7 +26,7 @@ export function RegionalTable({ data }: { data: RegionalRow[] }) {
   return (
     <div className="space-y-4">
       {/* Section header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
         <div>
           <h2 className="text-lg font-semibold text-[#181D27]">Data Cabang</h2>
           <p className="mt-0.5 text-sm text-[#535862]">Lihat detail per cabang</p>
@@ -52,7 +52,7 @@ export function RegionalTable({ data }: { data: RegionalRow[] }) {
       </div>
 
       {/* Desktop table */}
-      <div className="hidden overflow-hidden rounded-xl border border-[#E9EAEB] bg-white shadow-sm sm:block">
+      <div className="hidden overflow-hidden rounded-xl border border-[#E9EAEB] bg-white shadow-sm md:block">
         <table className="w-full">
           <thead>
             <tr className="border-b border-[#E9EAEB] bg-white">
@@ -119,7 +119,7 @@ export function RegionalTable({ data }: { data: RegionalRow[] }) {
       </div>
 
       {/* Mobile cards */}
-      <div className="space-y-3 sm:hidden">
+      <div className="space-y-3 md:hidden">
         {filtered.map((r) => {
           const pct = r.total > 0 ? Math.round((r.completed / r.total) * 100) : 0
           return (

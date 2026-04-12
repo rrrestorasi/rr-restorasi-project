@@ -59,7 +59,7 @@ export function UserList({ users, currentUserId }: UserListProps) {
   return (
     <div className="space-y-3">
       {/* Desktop table */}
-      <div className="hidden overflow-hidden rounded-xl border border-[#E9EAEB] bg-white shadow-sm sm:block">
+      <div className="hidden overflow-hidden rounded-xl border border-[#E9EAEB] bg-white shadow-sm md:block">
         <table className="w-full">
           <thead>
             <tr className="border-b border-[#E9EAEB] bg-white">
@@ -109,7 +109,7 @@ export function UserList({ users, currentUserId }: UserListProps) {
       </div>
 
       {/* Mobile cards */}
-      <div className="space-y-3 sm:hidden">
+      <div className="space-y-3 md:hidden">
         {users.map((user) => (
           <div key={user.id} className="rounded-xl border border-[#E9EAEB] bg-white p-4 shadow-sm">
             <div className="flex items-start justify-between gap-2">
