@@ -1,6 +1,8 @@
-import { Regional, TaskStatus, UserRole, PaymentStatus, PaymentMethod, DiscountType } from "@prisma/client"
+import { Regional, TaskStatus, UserRole, PaymentStatus, PaymentMethod } from "@prisma/client"
 
-export type { Regional, TaskStatus, UserRole, PaymentStatus, PaymentMethod, DiscountType }
+export type { Regional, TaskStatus, UserRole, PaymentStatus, PaymentMethod }
+
+export type AdjustmentType = "ADD" | "DEDUCT"
 
 /** Public-facing unit data — structurally cannot contain private fields */
 export type PublicUnit = {
@@ -24,6 +26,17 @@ export type PublicTask = {
   taskStatus: TaskStatus
 }
 
+/** Adjustment line item for payment (add/deduct) */
+export type UnitAdjustment = {
+  id: string
+  unitId: string
+  label: string
+  type: AdjustmentType
+  value: number
+  order: number
+  createdAt: Date
+}
+
 /** Admin-facing unit data including private fields */
 export type AdminUnit = {
   id: string
@@ -38,8 +51,7 @@ export type AdminUnit = {
   paymentStatus: PaymentStatus
   paymentMethod: PaymentMethod | null
   paidAmount: number
-  discountType: DiscountType | null
-  discountValue: number
+  adjustments: UnitAdjustment[]
   createdAt: Date
   updatedAt: Date
   tasks: AdminTask[]

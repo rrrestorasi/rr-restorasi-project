@@ -26,11 +26,17 @@ export const TaskStatusSchema = z.object({
   taskStatus: z.enum(["PENDING", "COMPLETED"] as const),
 })
 
+export const AdjustmentItemSchema = z.object({
+  label: z.string().min(1, "Label penyesuaian wajib diisi"),
+  type: z.enum(["ADD", "DEDUCT"] as const),
+  value: z.coerce.number().int().min(0, "Nilai harus positif"),
+  order: z.coerce.number().int().min(0).default(0),
+})
+
 export const PaymentSchema = z.object({
   paymentMethod: z.enum(["CASH", "BANK_TRANSFER"] as const),
   paidAmount: z.coerce.number().int().min(0, "Jumlah bayar tidak valid"),
-  discountType: z.enum(["NOMINAL", "PERCENTAGE"] as const).nullable().optional(),
-  discountValue: z.coerce.number().int().min(0).optional(),
+  adjustments: z.array(AdjustmentItemSchema).default([]),
 })
 
 export type TaskInput = z.infer<typeof TaskSchema>

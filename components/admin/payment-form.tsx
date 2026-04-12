@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { updatePaymentAction } from "@/app/actions/tasks"
-import type { AdminUnit, PaymentStatus, PaymentMethod } from "@/types"
+import type { AdminUnit, PaymentStatus, PaymentMethod, AdjustmentType } from "@/types"
 
 const PAYMENT_STATUS_LABEL: Record<PaymentStatus, string> = {
   UNPAID: "Belum Dibayar",
@@ -21,6 +21,13 @@ function formatRp(amount: number) {
   return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits: 0 }).format(amount)
 }
 
+type AdjustmentRow = {
+  id: string
+  label: string
+  type: AdjustmentType
+  valueRaw: string
+}
+
 interface PaymentFormProps {
   unit: AdminUnit
   onBack?: () => void
@@ -33,12 +40,18 @@ export function PaymentForm({ unit, onBack, stepperMode }: PaymentFormProps) {
   const [showToast, setShowToast] = useState(false)
 
   const subtotal = unit.tasks.reduce((sum, t) => sum + (t.price ?? 0), 0)
+
   const [method, setMethod] = useState<PaymentMethod>(unit.paymentMethod ?? "CASH")
-  const [discountType, setDiscountType] = useState<"NOMINAL" | "PERCENTAGE" | "">(unit.discountType ?? "")
-  const [discountRaw, setDiscountRaw] = useState<string>(unit.discountValue > 0 ? String(unit.discountValue) : "")
-  const [discountDisplay, setDiscountDisplay] = useState<string>(
-    unit.discountValue > 0 ? unit.discountValue.toLocaleString("id-ID") : ""
+
+  const [adjustments, setAdjustments] = useState<AdjustmentRow[]>(() =>
+    unit.adjustments.map((a) => ({
+      id: a.id,
+      label: a.label,
+      type: a.type,
+      valueRaw: String(a.value),
+    }))
   )
+
   const [paidRaw, setPaidRaw] = useState<string>(unit.paidAmount > 0 ? String(unit.paidAmount) : "")
   const [paidDisplay, setPaidDisplay] = useState<string>(
     unit.paidAmount > 0 ? unit.paidAmount.toLocaleString("id-ID") : ""
@@ -49,36 +62,50 @@ export function PaymentForm({ unit, onBack, stepperMode }: PaymentFormProps) {
     setPaidDisplay(digits ? Number(digits).toLocaleString("id-ID") : "")
   }
 
-  function setDiscount(digits: string) {
-    setDiscountRaw(digits)
-    setDiscountDisplay(digits ? Number(digits).toLocaleString("id-ID") : "")
+  function addAdjustment() {
+    setAdjustments((prev) => [
+      ...prev,
+      { id: crypto.randomUUID(), label: "", type: "DEDUCT", valueRaw: "" },
+    ])
   }
 
-  const discountNum = parseInt(discountRaw || "0", 10)
-  const discountAmount =
-    discountType === "PERCENTAGE"
-      ? Math.round((subtotal * Math.min(discountNum, 100)) / 100)
-      : discountType === "NOMINAL"
-      ? Math.min(discountNum, subtotal)
-      : 0
-  const totalPrice = Math.max(0, subtotal - discountAmount)
-  const paid = parseInt(paidRaw || "0", 10)
+  function removeAdjustment(id: string) {
+    setAdjustments((prev) => prev.filter((a) => a.id !== id))
+  }
+
+  function updateAdjustmentField<K extends keyof AdjustmentRow>(
+    id: string,
+    field: K,
+    value: AdjustmentRow[K]
+  ) {
+    setAdjustments((prev) => prev.map((a) => (a.id === id ? { ...a, [field]: value } : a)))
+  }
+
+  const adjustmentsNet = adjustments.reduce((sum, a) => {
+    const v = parseInt(a.valueRaw || "0", 10) || 0
+    return a.type === "ADD" ? sum + v : sum - v
+  }, 0)
+
+  const totalPrice = Math.max(0, subtotal + adjustmentsNet)
+  const paid = parseInt(paidRaw || "0", 10) || 0
   const remaining = totalPrice - paid
   const derivedStatus: PaymentStatus =
     paid === 0 ? "UNPAID" : paid >= totalPrice ? "PAID" : "PARTIAL"
 
   function handleSave() {
     startTransition(async () => {
-      const result = await updatePaymentAction(
-        unit.id,
-        {
-          paymentMethod: method,
-          paidAmount: paid,
-          discountType: discountType || null,
-          discountValue: discountNum,
-        },
-        subtotal
-      )
+      const result = await updatePaymentAction(unit.id, {
+        paymentMethod: method,
+        paidAmount: paid,
+        adjustments: adjustments
+          .filter((a) => a.label.trim() && parseInt(a.valueRaw || "0", 10) > 0)
+          .map((a, i) => ({
+            label: a.label.trim(),
+            type: a.type,
+            value: parseInt(a.valueRaw || "0", 10),
+            order: i,
+          })),
+      })
       if (!result.success) {
         alert(result.error)
         return
@@ -121,14 +148,21 @@ export function PaymentForm({ unit, onBack, stepperMode }: PaymentFormProps) {
                   <span className="text-[#535862]">Subtotal</span>
                   <span className="font-medium text-[#181D27]">{formatRp(subtotal)}</span>
                 </div>
-                {discountAmount > 0 && (
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-[#535862]">
-                      Diskon{discountType === "PERCENTAGE" ? ` (${discountNum}%)` : ""}
-                    </span>
-                    <span className="font-medium text-red-500">- {formatRp(discountAmount)}</span>
-                  </div>
-                )}
+
+                {/* Live adjustment preview */}
+                {adjustments.map((a) => {
+                  const v = parseInt(a.valueRaw || "0", 10) || 0
+                  if (!a.label && v === 0) return null
+                  return (
+                    <div key={a.id} className="flex items-center justify-between text-sm">
+                      <span className="text-[#535862]">{a.label || "—"}</span>
+                      <span className={`font-medium ${a.type === "ADD" ? "text-[#067647]" : "text-red-500"}`}>
+                        {a.type === "ADD" ? "+" : "−"} {formatRp(v)}
+                      </span>
+                    </div>
+                  )
+                })}
+
                 <div className="flex items-center justify-between border-t border-[#E9EAEB] pt-3 text-sm font-semibold">
                   <span className="text-[#181D27]">Total</span>
                   <span className="text-[#181D27]">{formatRp(totalPrice)}</span>
@@ -137,46 +171,95 @@ export function PaymentForm({ unit, onBack, stepperMode }: PaymentFormProps) {
             </div>
           )}
 
-          {/* Diskon */}
+          {/* Adjustments (biaya/diskon bebas) */}
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-[#414651]">Diskon</label>
-            <div className="flex gap-2">
-              <div className="relative w-40 shrink-0">
-                <select
-                  value={discountType}
-                  onChange={(e) => {
-                    setDiscountType(e.target.value as "NOMINAL" | "PERCENTAGE" | "")
-                    setDiscount("")
-                  }}
-                  className={inputClass}
-                >
-                  <option value="">Tidak ada</option>
-                  <option value="NOMINAL">Nominal (Rp)</option>
-                  <option value="PERCENTAGE">Persentase (%)</option>
-                </select>
-                <svg className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#A4A7AE]" width="16" height="16" viewBox="0 0 16 16" fill="none">
-                  <path d="M4 6L8 10L12 6" stroke="currentColor" strokeWidth="1.33" strokeLinecap="round" strokeLinejoin="round" />
+            <div className="mb-3 flex items-center justify-between">
+              <p className="text-sm font-semibold text-[#414651]">Penyesuaian Harga</p>
+              <button
+                type="button"
+                onClick={addAdjustment}
+                className="flex items-center gap-1.5 rounded-lg border border-[#D5D7DA] px-2.5 py-1 text-xs font-medium text-[#414651] hover:bg-zinc-50"
+              >
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                  <path d="M6 1v10M1 6h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
                 </svg>
-              </div>
-              {discountType && (
-                <div className="relative flex-1">
-                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-[#717680]">
-                    {discountType === "PERCENTAGE" ? "%" : "Rp"}
-                  </span>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    placeholder="0"
-                    value={discountDisplay}
-                    onChange={(e) => {
-                      const digits = e.target.value.replace(/\D/g, "")
-                      setDiscount(digits)
-                    }}
-                    className={`${inputClass} pl-10`}
-                  />
-                </div>
-              )}
+                Tambah
+              </button>
             </div>
+
+            {adjustments.length === 0 ? (
+              <p className="rounded-lg border border-dashed border-[#D5D7DA] py-4 text-center text-sm text-[#A4A7AE]">
+                Belum ada penyesuaian — klik Tambah untuk menambahkan biaya atau diskon
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {adjustments.map((a) => (
+                  <div key={a.id} className="flex items-center gap-2">
+                    {/* Type toggle */}
+                    <div className="flex shrink-0 overflow-hidden rounded-lg border border-[#D5D7DA]">
+                      <button
+                        type="button"
+                        onClick={() => updateAdjustmentField(a.id, "type", "ADD")}
+                        className={`px-2.5 py-2 text-xs font-semibold transition-colors ${
+                          a.type === "ADD"
+                            ? "bg-[#ECFDF3] text-[#067647]"
+                            : "bg-white text-[#A4A7AE] hover:bg-zinc-50"
+                        }`}
+                      >
+                        + Tambah
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => updateAdjustmentField(a.id, "type", "DEDUCT")}
+                        className={`border-l border-[#D5D7DA] px-2.5 py-2 text-xs font-semibold transition-colors ${
+                          a.type === "DEDUCT"
+                            ? "bg-red-50 text-red-600"
+                            : "bg-white text-[#A4A7AE] hover:bg-zinc-50"
+                        }`}
+                      >
+                        − Kurang
+                      </button>
+                    </div>
+
+                    {/* Label */}
+                    <input
+                      type="text"
+                      placeholder="Nama (mis. Diskon, Ongkos Kirim)"
+                      value={a.label}
+                      onChange={(e) => updateAdjustmentField(a.id, "label", e.target.value)}
+                      className="min-w-0 flex-1 rounded-lg border border-[#D5D7DA] bg-white px-3 py-2 text-sm text-[#181D27] outline-none placeholder:text-[#717680] focus:border-[#414651] focus:ring-2 focus:ring-[#181D27]/10"
+                    />
+
+                    {/* Amount */}
+                    <div className="relative w-32 shrink-0">
+                      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-[#717680]">Rp</span>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        placeholder="0"
+                        value={a.valueRaw ? Number(a.valueRaw).toLocaleString("id-ID") : ""}
+                        onChange={(e) => {
+                          const digits = e.target.value.replace(/\D/g, "")
+                          updateAdjustmentField(a.id, "valueRaw", digits)
+                        }}
+                        className="w-full rounded-lg border border-[#D5D7DA] bg-white py-2 pl-9 pr-3 text-sm text-[#181D27] outline-none placeholder:text-[#717680] focus:border-[#414651] focus:ring-2 focus:ring-[#181D27]/10"
+                      />
+                    </div>
+
+                    {/* Delete */}
+                    <button
+                      type="button"
+                      onClick={() => removeAdjustment(a.id)}
+                      className="shrink-0 rounded-lg p-2 text-[#A4A7AE] hover:bg-red-50 hover:text-red-500"
+                    >
+                      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                        <path d="M1 1l12 12M13 1L1 13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                      </svg>
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Metode pembayaran */}

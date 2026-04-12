@@ -51,34 +51,45 @@ export async function updatePayment(
   data: {
     paymentMethod: import("@prisma/client").PaymentMethod
     paidAmount: number
-    totalPrice: number
-    discountType?: "NOMINAL" | "PERCENTAGE" | null
-    discountValue?: number
+    subtotal: number
+    adjustments: { label: string; type: "ADD" | "DEDUCT"; value: number; order: number }[]
   }
 ) {
-  const discountAmount =
-    data.discountType === "PERCENTAGE"
-      ? Math.round((data.totalPrice * (data.discountValue ?? 0)) / 100)
-      : (data.discountValue ?? 0)
-  const afterDiscount = Math.max(0, data.totalPrice - discountAmount)
+  const adjustmentsNet = data.adjustments.reduce(
+    (sum, a) => (a.type === "ADD" ? sum + a.value : sum - a.value),
+    0
+  )
+  const total = Math.max(0, data.subtotal + adjustmentsNet)
 
   const paymentStatus =
     data.paidAmount === 0
       ? "UNPAID"
-      : data.paidAmount >= afterDiscount
+      : data.paidAmount >= total
       ? "PAID"
       : "PARTIAL"
 
-  return prisma.workshopUnit.update({
-    where: { id: unitId },
-    data: {
-      paymentMethod: data.paymentMethod,
-      paidAmount: data.paidAmount,
-      paymentStatus,
-      discountType: data.discountType ?? null,
-      discountValue: data.discountValue ?? 0,
-    },
-  })
+  return prisma.$transaction([
+    prisma.unitAdjustment.deleteMany({ where: { unitId } }),
+    ...(data.adjustments.length > 0
+      ? [prisma.unitAdjustment.createMany({
+          data: data.adjustments.map((a) => ({
+            unitId,
+            label: a.label,
+            type: a.type,
+            value: a.value,
+            order: a.order,
+          })),
+        })]
+      : []),
+    prisma.workshopUnit.update({
+      where: { id: unitId },
+      data: {
+        paymentMethod: data.paymentMethod,
+        paidAmount: data.paidAmount,
+        paymentStatus,
+      },
+    }),
+  ])
 }
 
 export async function updateTaskStatus(id: string, taskStatus: TaskStatus) {

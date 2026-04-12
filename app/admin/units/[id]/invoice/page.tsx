@@ -78,7 +78,12 @@ export default async function InvoicePage({
 
   const invoiceNumber = await getInvoiceNumber(id)
 
-  const totalPrice = unit.tasks.reduce((sum, t) => sum + (t.price ?? 0), 0)
+  const subtotal = unit.tasks.reduce((sum, t) => sum + (t.price ?? 0), 0)
+  const adjustmentsNet = unit.adjustments.reduce(
+    (sum, a) => (a.type === "ADD" ? sum + a.value : sum - a.value),
+    0
+  )
+  const totalPrice = Math.max(0, subtotal + adjustmentsNet)
   const paidAmount = unit.paidAmount
   const remaining = Math.max(0, totalPrice - paidAmount)
 
@@ -243,7 +248,18 @@ export default async function InvoicePage({
           {/* Payment Summary */}
           <div className="payment-summary mt-6 flex justify-end">
             <div className="w-64 space-y-2.5">
-              <SummaryRow label="Subtotal" value={formatRupiah(totalPrice)} />
+              <SummaryRow label="Subtotal" value={formatRupiah(subtotal)} />
+              {unit.adjustments.map((adj) => (
+                <SummaryRow
+                  key={adj.id}
+                  label={adj.label}
+                  value={`${adj.type === "ADD" ? "+" : "−"} ${formatRupiah(adj.value)}`}
+                  add={adj.type === "ADD"}
+                  deduct={adj.type === "DEDUCT"}
+                />
+              ))}
+              {unit.adjustments.length > 0 && <div className="border-t border-[#E9EAEB]" />}
+              <SummaryRow label="Total" value={formatRupiah(totalPrice)} bold />
               <SummaryRow label="Sudah Dibayar" value={formatRupiah(paidAmount)} />
               <div className="border-t border-[#E9EAEB]" />
               <SummaryRow label="Sisa Tagihan" value={formatRupiah(remaining)} bold />
@@ -385,17 +401,22 @@ function SummaryRow({
   label,
   value,
   bold,
+  add,
+  deduct,
 }: {
   label: string
   value: string
   bold?: boolean
+  add?: boolean
+  deduct?: boolean
 }) {
+  const valueColor = add ? "text-[#067647]" : deduct ? "text-red-500" : bold ? "text-[#181D27]" : "text-[#414651]"
   return (
     <div className="flex items-center justify-between gap-4">
       <span className={`text-sm ${bold ? "font-semibold text-[#181D27]" : "text-[#717680]"}`}>
         {label}
       </span>
-      <span className={`text-sm ${bold ? "font-bold text-[#181D27]" : "text-[#414651]"}`}>
+      <span className={`text-sm ${bold ? "font-bold" : ""} ${valueColor}`}>
         {value}
       </span>
     </div>

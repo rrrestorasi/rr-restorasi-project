@@ -16,8 +16,6 @@ const ADMIN_UNIT_SELECT = {
   paymentStatus: true,
   paymentMethod: true,
   paidAmount: true,
-  discountType: true,
-  discountValue: true,
   createdAt: true,
   updatedAt: true,
   tasks: {
@@ -34,17 +32,28 @@ const ADMIN_UNIT_SELECT = {
       updatedAt: true,
     },
   },
+  adjustments: {
+    select: {
+      id: true,
+      unitId: true,
+      label: true,
+      type: true,
+      value: true,
+      order: true,
+      createdAt: true,
+    },
+    orderBy: { order: "asc" as const },
+  },
   _count: { select: { tasks: true } },
 } as const
 
 function toAdminUnit(raw: Awaited<ReturnType<typeof prisma.workshopUnit.findMany>>[number] & {
   tasks: { id: string; unitId: string; taskName: string; description: string | null; photoUrl: string | null; photoAfterUrl: string | null; price: number | null; taskStatus: import("@prisma/client").TaskStatus; createdAt: Date; updatedAt: Date }[]
+  adjustments: { id: string; unitId: string; label: string; type: "ADD" | "DEDUCT"; value: number; order: number; createdAt: Date }[]
   _count: { tasks: number }
   paymentStatus: import("@prisma/client").PaymentStatus
   paymentMethod: import("@prisma/client").PaymentMethod | null
   paidAmount: number
-  discountType: "NOMINAL" | "PERCENTAGE" | null
-  discountValue: number
 }): AdminUnit {
   return {
     ...raw,

@@ -21,7 +21,7 @@ model User {
 }
 
 model WorkshopUnit {
-  id              String          @id @default(uuid())
+  id              String           @id @default(uuid())
   ownerName       String
   phone           String
   plateNumber     String
@@ -30,16 +30,28 @@ model WorkshopUnit {
   regional        Regional
   entryDate       DateTime
   estimatedExit   DateTime
-  paymentStatus   PaymentStatus   @default(UNPAID)
+  paymentStatus   PaymentStatus    @default(UNPAID)
   paymentMethod   PaymentMethod?
-  paidAmount      Int             @default(0)
-  discountType    DiscountType?
-  discountValue   Int             @default(0)
-  createdAt       DateTime        @default(now())
-  updatedAt       DateTime        @updatedAt
+  paidAmount      Int              @default(0)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
   tasks           UnitTask[]
+  adjustments     UnitAdjustment[]
 
   @@map("workshop_units")
+}
+
+model UnitAdjustment {
+  id        String         @id @default(uuid())
+  unitId    String
+  unit      WorkshopUnit   @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  label     String
+  type      AdjustmentType
+  value     Int
+  order     Int            @default(0)
+  createdAt DateTime       @default(now())
+
+  @@map("unit_adjustments")
 }
 
 model UnitTask {
@@ -85,7 +97,7 @@ enum PaymentMethod {
   BANK_TRANSFER
 }
 
-enum DiscountType {
-  NOMINAL
-  PERCENTAGE
+enum AdjustmentType {
+  ADD
+  DEDUCT
 }

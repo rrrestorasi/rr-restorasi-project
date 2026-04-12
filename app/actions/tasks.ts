@@ -71,16 +71,22 @@ export async function updateTaskAction(
 
 export async function updatePaymentAction(
   unitId: string,
-  formData: unknown,
-  totalPrice: number
+  formData: unknown
 ): Promise<ActionResult> {
-  const { error } = await assertUnitAccess(unitId)
-  if (error) return { success: false, error }
+  const { error, unit } = await assertUnitAccess(unitId)
+  if (error || !unit) return { success: false, error: error ?? "Unit tidak ditemukan" }
 
   const parsed = PaymentSchema.safeParse(formData)
   if (!parsed.success) return { success: false, error: parsed.error.issues[0].message }
 
-  await updatePayment(unitId, { ...parsed.data, totalPrice })
+  const subtotal = unit.tasks.reduce((sum, t) => sum + (t.price ?? 0), 0)
+
+  await updatePayment(unitId, {
+    paymentMethod: parsed.data.paymentMethod,
+    paidAmount: parsed.data.paidAmount,
+    adjustments: parsed.data.adjustments,
+    subtotal,
+  })
 
   revalidatePath(`/admin/units/${unitId}`)
   revalidatePath("/admin/units")
