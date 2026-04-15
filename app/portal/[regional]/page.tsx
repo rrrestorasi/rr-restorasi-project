@@ -39,6 +39,7 @@ export async function generateMetadata({
   return {
     title: `Status Kendaraan ${label}`,
     description: `Pantau status pengerjaan kendaraan di cabang RR Restorasi ${label} secara real-time.`,
+    robots: { index: false, follow: false },
   }
 }
 

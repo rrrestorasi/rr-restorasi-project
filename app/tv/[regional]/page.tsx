@@ -3,8 +3,13 @@ import { applyCarryOverFilter } from "@/lib/carry-over"
 import { TVDisplay } from "@/components/tv/tv-display"
 import { notFound } from "next/navigation"
 import type { Regional } from "@prisma/client"
+import type { Metadata } from "next"
 
 export const dynamic = "force-dynamic"
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+}
 
 const VALID_REGIONALS = ["JKT", "SBY", "BALI"] as const
 const REGIONAL_LABEL: Record<string, string> = {

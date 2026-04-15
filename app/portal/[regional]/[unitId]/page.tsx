@@ -40,6 +40,7 @@ export async function generateMetadata({
   return {
     title: `${unit.unitBrand} ${unit.unitModel} — ${label}`,
     description: `Detail pengerjaan ${unit.unitBrand} ${unit.unitModel} di cabang RR Restorasi ${label}.`,
+    robots: { index: false, follow: false },
   }
 }
 
