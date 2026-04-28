@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { deleteUnitAction } from "@/app/actions/units"
 import { Pagination } from "@/components/admin/pagination"
 import { format } from "date-fns"
@@ -21,6 +22,7 @@ interface UnitTableProps {
 }
 
 export function UnitTable({ data, page, totalPages }: UnitTableProps) {
+  const router = useRouter()
   const [isPending, startTransition] = useTransition()
   const [deleteTarget, setDeleteTarget] = useState<AdminUnit | null>(null)
   const [previewUnit, setPreviewUnit] = useState<AdminUnit | null>(null)
@@ -31,7 +33,11 @@ export function UnitTable({ data, page, totalPages }: UnitTableProps) {
     startTransition(async () => {
       const result = await deleteUnitAction(deleteTarget.id)
       setDeleteTarget(null)
-      if (!result.success) alert(result.error)
+      if (!result.success) {
+        alert(result.error)
+        return
+      }
+      router.refresh()
     })
   }
 
