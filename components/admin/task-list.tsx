@@ -46,7 +46,11 @@ export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperN
     startTransition(async () => {
       const result = await deleteTaskAction(taskId, unitId)
       setDeletingId(null)
-      if (!result.success) alert(result.error)
+      if (!result.success) {
+        alert(result.error)
+        return
+      }
+      router.refresh()
     })
   }
 
@@ -87,6 +91,7 @@ export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperN
     }
     setCompleteTaskId(null)
     setPhotoAfterUrl(null)
+    router.refresh()
   }
 
   return (

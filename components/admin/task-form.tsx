@@ -1,6 +1,7 @@
 "use client"
 
 import { useRef, useState, useTransition } from "react"
+import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { createTaskAction, updateTaskAction } from "@/app/actions/tasks"
@@ -15,6 +16,7 @@ interface TaskFormProps {
 }
 
 export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps) {
+  const router = useRouter()
   const [isPending, startTransition] = useTransition()
   const [isUploading, setIsUploading] = useState(false)
   const [isUploadingAfter, setIsUploadingAfter] = useState(false)
@@ -105,6 +107,7 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
       setPreviewUrl(null)
       setPreviewAfterUrl(null)
       setPriceDisplay("")
+      router.refresh()
       onDone()
     })
   }
