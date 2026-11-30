@@ -66,7 +66,49 @@ export default async function ReceiptsPage({
         <SearchInput placeholder="Cari nama, nopol, atau mobil" />
       </div>
 
-      <div className="glass overflow-x-auto rounded-lg border border-white/70">
+      {/* Mobile/tablet cards */}
+      <div className="space-y-3 md:hidden">
+        {receipts.length === 0 && (
+          <p className="py-10 text-center text-sm text-[#717680]">
+            {q ? "Tidak ada tanda terima yang cocok dengan pencarian" : "Belum ada tanda terima"}
+          </p>
+        )}
+        {receipts.map((r) => (
+          <div key={r.id} className="glass rounded-lg border border-[#E9EAEB] p-4">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="truncate font-semibold text-[#181D27]">{r.customerName}</p>
+                <p className="mt-0.5 text-xs text-[#717680]">
+                  {receiptNumber(r)} · {format(r.receivedDate, "d MMM yyyy", { locale: idLocale })}
+                </p>
+              </div>
+              <TypeBadge type={r.type} />
+            </div>
+            <div className="mt-3 grid grid-cols-2 gap-4 text-sm">
+              <div className="min-w-0">
+                <p className="text-xs text-[#717680]">Kendaraan</p>
+                <p className="truncate text-[#414651]">{r.vehicleType}</p>
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs text-[#717680]">Nomor Polisi</p>
+                <p className="truncate text-[#414651]">{r.plateNumber ?? "—"}</p>
+              </div>
+            </div>
+            <div className="mt-3 flex items-center justify-between border-t border-[#E9EAEB] pt-3">
+              <Link
+                href={`/admin/receipts/${r.id}`}
+                target="_blank"
+                className="btn-gradient inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold"
+              >
+                Cetak
+              </Link>
+              <ReceiptDeleteButton id={r.id} />
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="glass hidden overflow-x-auto rounded-lg border border-white/70 md:block">
         <table className="w-full min-w-[720px]">
           <thead>
             <tr className="border-b border-black/5 bg-white/50">
@@ -92,10 +134,7 @@ export default async function ReceiptsPage({
                   <td className={`${td} font-medium text-[#181D27]`}>{receiptNumber(r)}</td>
                   <td className={td}>{format(r.receivedDate, "d MMM yyyy", { locale: idLocale })}</td>
                   <td className={td}>
-                    <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${r.type === "UNIT" ? "text-[#4b3bb5]" : "text-[#b54708]"}`}>
-                      <span className={`h-2 w-2 rounded-full ${r.type === "UNIT" ? "bg-[#6250d6]" : "bg-[#eb6834]"}`} />
-                      {r.type === "UNIT" ? "Unit Mobil" : "Barang"}
-                    </span>
+                    <TypeBadge type={r.type} />
                   </td>
                   <td className={`${td} font-medium text-[#181D27]`}>{r.customerName}</td>
                   <td className={td}>{r.plateNumber ?? "—"}</td>
@@ -122,5 +161,14 @@ export default async function ReceiptsPage({
 
       <Pagination page={page} totalPages={Math.ceil(total / PAGE_SIZE)} />
     </div>
+  )
+}
+
+function TypeBadge({ type }: { type: "UNIT" | "BARANG" }) {
+  return (
+    <span className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-medium ${type === "UNIT" ? "text-[#4b3bb5]" : "text-[#b54708]"}`}>
+      <span className={`h-2 w-2 rounded-full ${type === "UNIT" ? "bg-[#6250d6]" : "bg-[#eb6834]"}`} />
+      {type === "UNIT" ? "Unit Mobil" : "Barang"}
+    </span>
   )
 }

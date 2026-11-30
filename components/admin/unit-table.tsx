@@ -159,11 +159,17 @@ export function UnitTable({ data, page, totalPages, showRegional, searching }: U
               <StatusBadge status={unit.overallStatus} />
             </div>
 
-            <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
-              {showRegional && <span className="text-xs text-[#717680]">Cabang</span>}
-              <span className="text-xs text-[#717680]">Est. Keluar</span>
-              {showRegional && <span className="text-sm text-[#414651]">{REGIONAL_LABEL[unit.regional] ?? unit.regional}</span>}
-              <span className="text-sm text-[#414651]">{format(new Date(unit.estimatedExit), "d MMM yyyy", { locale: id })}</span>
+            <div className="mt-3 grid grid-cols-2 gap-4 text-sm">
+              {showRegional && (
+                <div>
+                  <p className="text-xs text-[#717680]">Cabang</p>
+                  <p className="text-[#414651]">{REGIONAL_LABEL[unit.regional] ?? unit.regional}</p>
+                </div>
+              )}
+              <div>
+                <p className="text-xs text-[#717680]">Est. Keluar</p>
+                <p className="text-[#414651]">{format(new Date(unit.estimatedExit), "d MMM yyyy", { locale: id })}</p>
+              </div>
             </div>
 
             {/* Task progress — clickable */}
