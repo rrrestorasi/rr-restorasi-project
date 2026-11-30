@@ -81,19 +81,20 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             />
           </div>
           <div className="mt-4 overflow-x-auto">
-            <table className="w-full min-w-[600px] text-sm">
+            <table className="w-full min-w-[720px] whitespace-nowrap text-sm">
               <thead>
                 <tr className="border-y border-black/5 bg-white/40 text-left text-xs text-[#717680]">
                   <th className="px-5 py-2.5 font-medium">Customer</th>
-                  <th className="py-2.5 font-medium">Status</th>
-                  <th className="py-2.5 font-medium">Pembayaran</th>
-                  <th className="py-2.5 text-right font-medium">Nilai</th>
-                  <th className="px-5 py-2.5 text-right font-medium">Waktu</th>
+                  <th className="px-3 py-2.5 font-medium">Nomor Polisi</th>
+                  <th className="px-3 py-2.5 font-medium">Status</th>
+                  <th className="px-3 py-2.5 font-medium">Pembayaran</th>
+                  <th className="min-w-[120px] px-3 py-2.5 text-right font-medium">Jumlah</th>
+                  <th className="px-5 py-2.5 text-right font-medium">Tanggal</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-black/5">
                 {d.recentOrders.length === 0 && (
-                  <tr><td colSpan={5} className="px-5 py-8 text-center text-sm text-[#98A2B3]">Belum ada unit</td></tr>
+                  <tr><td colSpan={6} className="px-5 py-8 text-center text-sm text-[#98A2B3]">Belum ada unit</td></tr>
                 )}
                 {d.recentOrders.map((o) => (
                   <tr key={o.id} className="hover:bg-white/50">
@@ -104,14 +105,15 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                         </div>
                         <div>
                           <Link href={`/admin/units/${o.id}`} className="font-medium text-[#181D27] hover:underline">{o.owner}</Link>
-                          <p className="text-xs text-[#717680]">{o.car} · <span className="font-mono">{o.plate}</span></p>
+                          <p className="text-xs text-[#717680]">{o.car}</p>
                         </div>
                       </div>
                     </td>
-                    <td className="py-3.5"><Status tone={o.status === "Selesai" ? "good" : "warning"}>{o.status}</Status></td>
-                    <td className="py-3.5"><Status tone={o.paid === "Lunas" ? "good" : o.paid === "Sebagian" ? "warning" : "critical"}>{o.paid}</Status></td>
-                    <td className="py-3.5 text-right tabular-nums text-[#181D27]">{rupiah(o.amount)}</td>
-                    <td className="px-5 py-3.5 text-right text-xs text-[#717680]">{o.ago}</td>
+                    <td className="px-3 py-3.5 font-mono text-[#414651]">{o.plate}</td>
+                    <td className="px-3 py-3.5"><Status tone={o.status === "Selesai" ? "good" : "warning"}>{o.status}</Status></td>
+                    <td className="px-3 py-3.5"><Status tone={o.paid === "Lunas" ? "good" : o.paid === "Sebagian" ? "warning" : "critical"}>{o.paid}</Status></td>
+                    <td className="px-3 py-3.5 text-right tabular-nums text-[#181D27]">{rupiah(o.amount)}</td>
+                    <td className="px-5 py-3.5 text-right text-xs text-[#717680]">{o.date}</td>
                   </tr>
                 ))}
               </tbody>

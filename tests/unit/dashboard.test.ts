@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { buildDashboard, unitTotal, timeAgo, type DashUnit } from "@/lib/db/dashboard"
+import { buildDashboard, unitTotal, shortDate, type DashUnit } from "@/lib/db/dashboard"
 
 // "now" = Mon 30 Nov 2026, 10:00 WIB (03:00 UTC)
 const NOW = new Date("2026-11-30T03:00:00Z")
@@ -82,12 +82,8 @@ describe("buildDashboard — week & year", () => {
   })
 })
 
-describe("timeAgo", () => {
-  it("formats relative times", () => {
-    expect(timeAgo(new Date(NOW.getTime() - 5 * 60_000), NOW)).toBe("5 menit lalu")
-    expect(timeAgo(new Date(NOW.getTime() - 3 * 3600_000), NOW)).toBe("3 jam lalu")
-    expect(timeAgo(at("2026-11-29T09:00:00"), NOW)).toBe("Kemarin")
-    expect(timeAgo(at("2026-11-26T09:00:00"), NOW)).toBe("4 hari lalu")
-    expect(timeAgo(at("2026-10-01T09:00:00"), NOW)).toBe("1 Okt 2026")
+describe("shortDate", () => {
+  it("formats in WIB", () => {
+    expect(shortDate(new Date("2026-10-31T18:00:00Z"))).toBe("1 Nov 2026") // 01:00 WIB
   })
 })

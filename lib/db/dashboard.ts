@@ -163,16 +163,9 @@ export function buildDashboard(units: DashUnit[], period: Period, now: Date) {
   }
 }
 
-/* ---------- relative time for "Order terbaru" ---------- */
+/* ---------- date for "Order terbaru" ---------- */
 
-export function timeAgo(d: Date, now: Date) {
-  const mins = Math.floor((now.getTime() - d.getTime()) / 60_000)
-  if (mins < 1) return "Baru saja"
-  if (mins < 60) return `${mins} menit lalu`
-  if (mins < 24 * 60) return `${Math.floor(mins / 60)} jam lalu`
-  const days = dayNo(wib(now)) - dayNo(wib(d))
-  if (days <= 1) return "Kemarin"
-  if (days < 7) return `${days} hari lalu`
+export function shortDate(d: Date) {
   const p = wib(d)
   return `${p.d} ${MONTHS[p.m]} ${p.y}`
 }
@@ -225,7 +218,7 @@ export async function getDashboardData(period: Period, regional?: Regional) {
       status: computeOverallStatus(u.tasks) === "COMPLETED" ? "Selesai" : "Proses",
       amount: unitTotal(u),
       paid: PAY_LABEL[u.paymentStatus],
-      ago: timeAgo(u.createdAt, now),
+      date: shortDate(u.createdAt),
     })),
   }
 }
