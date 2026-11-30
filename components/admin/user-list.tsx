@@ -188,7 +188,7 @@ function ResetCell({
         <button
           onClick={() => onSave(userId)}
           disabled={isPending}
-          className="rounded-lg border border-[#ABEFC6] bg-[#ECFDF3] px-3 py-1.5 text-sm font-semibold text-[#067647] hover:bg-[#d1fae5] disabled:opacity-50"
+          className="rounded-full border border-[#ABEFC6] bg-[#ECFDF3] px-3 py-1.5 text-sm font-semibold text-[#067647] hover:bg-[#d1fae5] disabled:opacity-50"
         >
           Simpan
         </button>
@@ -206,7 +206,7 @@ function ResetCell({
     <div className="flex flex-wrap items-center gap-2">
       <button
         onClick={() => onOpen(userId)}
-        className="rounded-lg border border-[#D5D7DA] bg-white px-3 py-1.5 text-sm font-medium text-[#414651] hover:bg-zinc-50"
+        className="rounded-full border border-[#D5D7DA] bg-white px-3 py-1.5 text-sm font-medium text-[#414651] hover:bg-zinc-50"
       >
         Reset Password
       </button>

@@ -53,7 +53,7 @@ export default async function ReceiptsPage({
         </div>
         <Link
           href="/admin/receipts/new"
-          className="flex shrink-0 items-center justify-center gap-1.5 rounded-lg btn-gradient px-3.5 py-2 text-sm font-semibold"
+          className="flex shrink-0 items-center justify-center gap-1.5 rounded-full btn-gradient px-3.5 py-2 text-sm font-semibold"
         >
           <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
             <path d="M10 4v12M4 10h12" stroke="white" strokeWidth="1.8" strokeLinecap="round" />
@@ -106,7 +106,7 @@ export default async function ReceiptsPage({
                         href={`/admin/receipts/${r.id}`}
                         target="_blank"
                         title="Cetak tanda terima"
-                        className="rounded-md p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
+                        className="rounded-full p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
                       >
                         <IconInvoice />
                       </Link>

@@ -21,7 +21,7 @@ export default function AdminError({
       </div>
       <button
         onClick={reset}
-        className="rounded-lg btn-gradient px-4 py-2 text-sm font-semibold text-white"
+        className="rounded-full btn-gradient px-4 py-2 text-sm font-semibold text-white"
       >
         Coba Lagi
       </button>

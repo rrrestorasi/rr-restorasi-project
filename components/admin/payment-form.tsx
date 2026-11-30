@@ -178,7 +178,7 @@ export function PaymentForm({ unit, onBack, stepperMode }: PaymentFormProps) {
               <button
                 type="button"
                 onClick={addAdjustment}
-                className="flex items-center gap-1.5 rounded-lg border border-[#D5D7DA] px-2.5 py-1 text-xs font-medium text-[#414651] hover:bg-zinc-50"
+                className="flex items-center gap-1.5 rounded-full border border-[#D5D7DA] px-2.5 py-1 text-xs font-medium text-[#414651] hover:bg-zinc-50"
               >
                 <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
                   <path d="M6 1v10M1 6h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -303,14 +303,14 @@ export function PaymentForm({ unit, onBack, stepperMode }: PaymentFormProps) {
                 <button
                   type="button"
                   onClick={() => setPaid(String(Math.round(totalPrice / 2)))}
-                  className="rounded-md border border-[#D5D7DA] px-2.5 py-1 text-xs font-medium text-[#414651] hover:bg-zinc-50"
+                  className="rounded-full border border-[#D5D7DA] px-2.5 py-1 text-xs font-medium text-[#414651] hover:bg-zinc-50"
                 >
                   50%
                 </button>
                 <button
                   type="button"
                   onClick={() => setPaid(String(totalPrice))}
-                  className="rounded-md border border-[#D5D7DA] px-2.5 py-1 text-xs font-medium text-[#414651] hover:bg-zinc-50"
+                  className="rounded-full border border-[#D5D7DA] px-2.5 py-1 text-xs font-medium text-[#414651] hover:bg-zinc-50"
                 >
                   Lunas
                 </button>
@@ -340,7 +340,7 @@ export function PaymentForm({ unit, onBack, stepperMode }: PaymentFormProps) {
           {onBack && (
             <button
               onClick={onBack}
-              className="rounded-lg border border-[#D5D7DA] bg-white px-4 py-2 text-sm font-semibold text-[#414651] hover:bg-zinc-50"
+              className="rounded-full border border-[#D5D7DA] bg-white px-4 py-2 text-sm font-semibold text-[#414651] hover:bg-zinc-50"
             >
               Kembali
             </button>
@@ -348,7 +348,7 @@ export function PaymentForm({ unit, onBack, stepperMode }: PaymentFormProps) {
           <button
             onClick={handleSave}
             disabled={isPending}
-            className="rounded-lg btn-gradient px-5 py-2 text-sm font-semibold text-white disabled:opacity-50"
+            className="rounded-full btn-gradient px-5 py-2 text-sm font-semibold text-white disabled:opacity-50"
           >
             {isPending ? "Menyimpan..." : stepperMode ? "Selesai" : "Simpan"}
           </button>

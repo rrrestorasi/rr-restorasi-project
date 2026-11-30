@@ -22,7 +22,7 @@ export function ReceiptDeleteButton({ id }: { id: string }) {
           else router.refresh()
         })
       }}
-      className="rounded-md p-1.5 text-[#717680] hover:bg-red-50 hover:text-red-500 disabled:opacity-50"
+      className="rounded-full p-1.5 text-[#717680] hover:bg-red-50 hover:text-red-500 disabled:opacity-50"
     >
       <IconTrash />
     </button>

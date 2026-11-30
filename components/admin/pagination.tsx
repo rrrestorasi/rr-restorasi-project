@@ -25,7 +25,7 @@ export function Pagination({ page, totalPages }: PaginationProps) {
       <button
         onClick={() => goToPage(page - 1)}
         disabled={page <= 1}
-        className="rounded-lg border border-[#D5D7DA] bg-white px-4 py-2 text-sm font-semibold text-[#414651] hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40"
+        className="rounded-full border border-[#D5D7DA] bg-white px-4 py-2 text-sm font-semibold text-[#414651] hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40"
       >
         Previous
       </button>
@@ -35,7 +35,7 @@ export function Pagination({ page, totalPages }: PaginationProps) {
       <button
         onClick={() => goToPage(page + 1)}
         disabled={page >= totalPages}
-        className="rounded-lg border border-[#D5D7DA] bg-white px-4 py-2 text-sm font-semibold text-[#414651] hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40"
+        className="rounded-full border border-[#D5D7DA] bg-white px-4 py-2 text-sm font-semibold text-[#414651] hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40"
       >
         Next
       </button>

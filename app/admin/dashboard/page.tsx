@@ -2,13 +2,14 @@ import Link from "next/link"
 import { Car, Wallet, Banknote, Clock, ClipboardList, ArrowUpRight, ArrowDownRight, CalendarDays, type LucideIcon } from "lucide-react"
 import { requireAuth } from "@/lib/session"
 import { getDashboardDummy, PERIODS, type Period } from "@/lib/dashboard-dummy"
-import { OmsetChart, PaceChart, PaymentSegmentBar, BrandBars, Sparkline } from "@/components/admin/dashboard-charts"
+import { OmsetChart, PaceChart, PaymentSegmentBar, BrandBars, Sparkline, BusyCalendar } from "@/components/admin/dashboard-charts"
 
 const rupiah = (n: number) => "Rp " + n.toLocaleString("id-ID")
 const rupiahShort = (n: number) =>
   n >= 1_000_000_000
     ? `Rp ${(n / 1_000_000_000).toLocaleString("id-ID", { maximumFractionDigits: 2 })} M`
     : `Rp ${Math.round(n / 1_000_000).toLocaleString("id-ID")} jt`
+const MONTH_LABEL = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
 const pct = (now: number, prev: number) => (prev === 0 ? 0 : ((now - prev) / prev) * 100)
 const cum = (a: number[]) => a.reduce<number[]>((acc, v) => [...acc, (acc.at(-1) ?? 0) + v], [])
 
@@ -25,19 +26,19 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-xl font-semibold text-[#181D27]">Dashboard</h1>
-            <span className="rounded-md bg-amber-100/70 px-1.5 py-0.5 text-[11px] font-semibold text-amber-800">Data contoh</span>
+            <span className="rounded-full bg-amber-100/70 px-1.5 py-0.5 text-[11px] font-semibold text-amber-800">Data contoh</span>
           </div>
           <p className="mt-0.5 flex items-center gap-1.5 text-sm text-[#717680]">
             <CalendarDays size={14} /> {d.periodLabel} · {d.compareLabel}
           </p>
         </div>
-        <nav className="glass inline-flex self-start rounded-lg border border-white/70 p-1 sm:self-auto" aria-label="Periode">
+        <nav className="glass inline-flex self-start rounded-full border border-white/70 p-1 sm:self-auto" aria-label="Periode">
           {PERIODS.map((o) => (
             <Link
               key={o.value}
               href={`?period=${o.value}`}
               aria-current={o.value === period ? "page" : undefined}
-              className={`rounded-md px-3.5 py-1.5 text-sm font-semibold transition-colors ${
+              className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors ${
                 o.value === period ? "btn-gradient" : "text-[#535862] hover:bg-white/70 hover:text-[#181D27]"
               }`}
             >
@@ -70,13 +71,12 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </Card>
       </div>
 
-      {/* Orders + breakdowns */}
+      {/* Orders + busy calendar */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-5">
         <Card className="xl:col-span-3" flush>
           <div className="px-5 pt-5">
             <CardHeader
               title="Order terbaru"
-
               action={<Link href="/admin/units" className="text-sm font-semibold text-[#2563EB] hover:underline">Lihat semua</Link>}
             />
           </div>
@@ -116,16 +116,21 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           </div>
         </Card>
 
-        <div className="grid gap-4 xl:col-span-2">
-          <Card>
-            <CardHeader title="Status pembayaran" />
-            <div className="mt-4"><PaymentSegmentBar parts={d.paymentStatus} /></div>
-          </Card>
-          <Card>
-            <CardHeader title="Merek mobil" />
-            <div className="mt-4"><BrandBars data={d.brands} /></div>
-          </Card>
-        </div>
+        <Card className="xl:col-span-2">
+          <CardHeader title={`Kalender kesibukan · ${MONTH_LABEL[d.calendar.month]} ${d.calendar.year}`} />
+          <div className="mt-4"><BusyCalendar {...d.calendar} /></div>
+        </Card>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <Card>
+          <CardHeader title="Status pembayaran" />
+          <div className="mt-4"><PaymentSegmentBar parts={d.paymentStatus} /></div>
+        </Card>
+        <Card>
+          <CardHeader title="Merek mobil" />
+          <div className="mt-4"><BrandBars data={d.brands} /></div>
+        </Card>
       </div>
     </div>
   )

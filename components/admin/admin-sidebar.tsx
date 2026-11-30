@@ -20,7 +20,7 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin }: AdminSidebar
 
   const groups: { title: string; links: NavLink[] }[] = [
     {
-      title: "Bengkel",
+      title: "",
       links: [
         { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
         { href: "/admin/units", label: "Unit Kendaraan", icon: Car },
@@ -53,9 +53,9 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin }: AdminSidebar
 
       <nav className="flex-1 space-y-6 overflow-y-auto px-3 pt-3">
         {groups.map((g) => (
-          <div key={g.title}>
-            <p className="px-3 text-[11px] font-semibold uppercase tracking-widest text-[#A4A7AE]">{g.title}</p>
-            <div className="mt-2 space-y-1">
+          <div key={g.title || "main"}>
+            {g.title && <p className="px-3 text-[11px] font-semibold uppercase tracking-widest text-[#A4A7AE]">{g.title}</p>}
+            <div className={`space-y-1 ${g.title ? "mt-2" : ""}`}>
               {g.links.map(({ href, label, icon: Icon }) => {
                 const active = isActive(href)
                 return (
@@ -63,7 +63,7 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin }: AdminSidebar
                     key={href}
                     href={href}
                     onClick={() => setOpen(false)}
-                    className={`flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-semibold transition-colors ${
+                    className={`flex items-center gap-2.5 rounded-full px-3 py-2 text-sm font-semibold transition-colors ${
                       active
                         ? "btn-gradient"
                         : "text-[#535862] hover:bg-[#F5F5F7] hover:text-[#181D27]"

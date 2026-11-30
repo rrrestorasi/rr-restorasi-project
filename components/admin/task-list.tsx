@@ -109,7 +109,7 @@ export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperN
           {!showForm && (
             <button
               onClick={() => setShowForm(true)}
-              className="flex shrink-0 items-center gap-1.5 rounded-lg btn-gradient px-3.5 py-2 text-sm font-semibold text-white"
+              className="flex shrink-0 items-center gap-1.5 rounded-full btn-gradient px-3.5 py-2 text-sm font-semibold text-white"
             >
               <svg width="14" height="14" viewBox="0 0 20 20" fill="none">
                 <path d="M10 4v12M4 10h12" stroke="white" strokeWidth="1.8" strokeLinecap="round" />
@@ -243,14 +243,14 @@ export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperN
           <div className="flex items-center justify-end gap-3 border-t border-[#E9EAEB] px-6 py-4">
             <button
               onClick={onStepperBack}
-              className="rounded-lg border border-[#D5D7DA] bg-white px-4 py-2 text-sm font-semibold text-[#414651] hover:bg-zinc-50"
+              className="rounded-full border border-[#D5D7DA] bg-white px-4 py-2 text-sm font-semibold text-[#414651] hover:bg-zinc-50"
             >
               Kembali
             </button>
             <button
               onClick={onStepperNext}
               disabled={tasks.length === 0}
-              className="rounded-lg btn-gradient px-5 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-full btn-gradient px-5 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
             >
               Lanjut
             </button>
@@ -329,7 +329,7 @@ export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperN
               <button
                 onClick={handleConfirmComplete}
                 disabled={isUploading || isConfirming || !photoAfterUrl}
-                className="flex-1 rounded-lg btn-gradient py-2 text-sm font-semibold text-white disabled:opacity-50"
+                className="flex-1 rounded-full btn-gradient py-2 text-sm font-semibold text-white disabled:opacity-50"
               >
                 {isConfirming ? "Menyimpan..." : "Konfirmasi Selesai"}
               </button>
@@ -362,7 +362,7 @@ export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperN
             <div className="mt-5 flex gap-2">
               <button
                 onClick={handleDoneConfirm}
-                className="flex-1 rounded-lg btn-gradient py-2 text-sm font-semibold text-white"
+                className="flex-1 rounded-full btn-gradient py-2 text-sm font-semibold text-white"
               >
                 Ya, Selesai
               </button>

@@ -108,7 +108,7 @@ export function UnitTable({ data, page, totalPages, showRegional, searching }: U
                       href={`/admin/units/${unit.id}/work-order`}
                       target="_blank"
                       title="Work Order Teknisi"
-                      className="rounded-md p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
+                      className="rounded-full p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
                     >
                       <IconWorkOrder />
                     </Link>
@@ -116,21 +116,21 @@ export function UnitTable({ data, page, totalPages, showRegional, searching }: U
                       href={`/admin/units/${unit.id}/invoice`}
                       target="_blank"
                       title="Download Invoice"
-                      className="rounded-md p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
+                      className="rounded-full p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
                     >
                       <IconInvoice />
                     </Link>
                     <Link
                       href={`/admin/units/${unit.id}/edit`}
                       title="Edit unit"
-                      className="rounded-md p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
+                      className="rounded-full p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
                     >
                       <IconEdit />
                     </Link>
                     <button
                       onClick={() => setDeleteTarget(unit)}
                       title="Hapus unit"
-                      className="rounded-md p-1.5 text-[#717680] hover:bg-red-50 hover:text-red-500"
+                      className="rounded-full p-1.5 text-[#717680] hover:bg-red-50 hover:text-red-500"
                     >
                       <IconTrash />
                     </button>
@@ -193,7 +193,7 @@ export function UnitTable({ data, page, totalPages, showRegional, searching }: U
             <div className="mt-3 flex items-center justify-between border-t border-[#E9EAEB] pt-3">
               <Link
                 href={`/admin/units/${unit.id}/edit`}
-                className="inline-flex items-center gap-1.5 rounded-lg btn-gradient px-3 py-1.5 text-xs font-semibold text-white"
+                className="inline-flex items-center gap-1.5 rounded-full btn-gradient px-3 py-1.5 text-xs font-semibold text-white"
               >
                 Kelola
               </Link>
@@ -202,7 +202,7 @@ export function UnitTable({ data, page, totalPages, showRegional, searching }: U
                   href={`/admin/units/${unit.id}/work-order`}
                   target="_blank"
                   title="Work Order Teknisi"
-                  className="rounded-md p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
+                  className="rounded-full p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
                 >
                   <IconWorkOrder />
                 </Link>
@@ -210,14 +210,14 @@ export function UnitTable({ data, page, totalPages, showRegional, searching }: U
                   href={`/admin/units/${unit.id}/invoice`}
                   target="_blank"
                   title="Download Invoice"
-                  className="rounded-md p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
+                  className="rounded-full p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
                 >
                   <IconInvoice />
                 </Link>
                 <button
                   onClick={() => setDeleteTarget(unit)}
                   title="Hapus unit"
-                  className="rounded-md p-1.5 text-[#717680] hover:bg-red-50 hover:text-red-500"
+                  className="rounded-full p-1.5 text-[#717680] hover:bg-red-50 hover:text-red-500"
                 >
                   <IconTrash />
                 </button>
@@ -248,7 +248,7 @@ export function UnitTable({ data, page, totalPages, showRegional, searching }: U
               </div>
               <button
                 onClick={() => setPreviewUnit(null)}
-                className="shrink-0 rounded-md p-1 text-[#717680] hover:bg-zinc-100"
+                className="shrink-0 rounded-full p-1 text-[#717680] hover:bg-zinc-100"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
@@ -294,7 +294,7 @@ export function UnitTable({ data, page, totalPages, showRegional, searching }: U
               <Link
                 href={`/admin/units/${previewUnit.id}/edit?tab=pengerjaan`}
                 onClick={() => setPreviewUnit(null)}
-                className="rounded-lg btn-gradient px-3 py-1.5 text-xs font-semibold text-white"
+                className="rounded-full btn-gradient px-3 py-1.5 text-xs font-semibold text-white"
               >
                 Kelola Pengerjaan →
               </Link>
@@ -403,7 +403,7 @@ function StatusBadge({ status }: { status: "PENDING" | "COMPLETED" }) {
   const dot = status === "COMPLETED" ? "#17B26A" : "#F79009"
   const label = status === "COMPLETED" ? "Selesai" : "Proses"
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#D5D7DA] bg-white px-2.5 py-1 text-sm font-medium text-[#414651] ">
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D5D7DA] bg-white px-2.5 py-1 text-sm font-medium text-[#414651] ">
       <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ backgroundColor: dot }} />
       {label}
     </span>

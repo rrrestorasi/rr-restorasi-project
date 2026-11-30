@@ -7,6 +7,7 @@ import { canAccessUnit } from "@/lib/permissions"
 import { format } from "date-fns"
 import { id as idLocale } from "date-fns/locale"
 import { InvoicePrintButton } from "@/components/admin/invoice-print-button"
+import { DocWatermark } from "@/components/admin/doc-watermark"
 import { InvoiceCloseButton } from "@/components/admin/invoice-close-button"
 
 async function buildDocNumber(unitId: string, prefix: string): Promise<string> {
@@ -155,19 +156,11 @@ export default async function InvoicePage({
       {/* Invoice root — scrollable on mobile so layout tetap utuh */}
       <div className="print:contents overflow-x-auto print:overflow-visible">
       <div id="invoice-root" className="relative mx-auto max-w-3xl min-w-[600px] print:min-w-0">
-        {/* Watermark */}
-        <div className="pointer-events-none fixed inset-0 flex items-center justify-center overflow-hidden print:fixed">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/logo.png"
-            alt=""
-            aria-hidden="true"
-            className="w-[480px] rotate-[-20deg] opacity-[0.025]"
-          />
-        </div>
+        <DocWatermark src={unit.regional === "BALI" ? "/logo-bali.png" : "/logo.png"} print />
 
         {/* ===== PAGE 1: Detail & Payment ===== */}
         <div className="page-break relative rounded-lg border border-[#E9EAEB] bg-white p-10 print:rounded-none print:border-0 ">
+          <DocWatermark src={unit.regional === "BALI" ? "/logo-bali.png" : "/logo.png"} />
           {/* Header — logo left, invoice copy right */}
           <div className="flex items-start justify-between gap-6">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -317,6 +310,7 @@ export default async function InvoicePage({
         {/* ===== PAGE 2+: Task Details + Photos ===== */}
         {unit.tasks.length > 0 && (
           <div className="relative mt-6 rounded-lg border border-[#E9EAEB] bg-white p-10 print:mt-0 print:rounded-none print:border-0 ">
+            <DocWatermark src={unit.regional === "BALI" ? "/logo-bali.png" : "/logo.png"} />
             {/* table so thead repeats on every printed page */}
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead className="doc-thead">

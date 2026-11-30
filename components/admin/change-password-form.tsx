@@ -83,7 +83,7 @@ export function ChangePasswordForm() {
       <button
         type="submit"
         disabled={isPending}
-        className="w-full rounded-lg btn-gradient py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+        className="w-full rounded-full btn-gradient py-2.5 text-sm font-semibold text-white disabled:opacity-50"
       >
         {isPending ? "Menyimpan..." : "Ganti Password"}
       </button>

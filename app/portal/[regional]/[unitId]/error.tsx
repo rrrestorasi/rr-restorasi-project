@@ -36,7 +36,7 @@ export default function UnitDetailError({
       <div className="flex gap-3">
         <button
           onClick={reset}
-          className="rounded-lg px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-80"
+          className="rounded-full px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-80"
           style={{ background: "#22262F" }}
         >
           Coba Lagi
@@ -44,7 +44,7 @@ export default function UnitDetailError({
         {regional && (
           <Link
             href={`/portal/${regional}`}
-            className="rounded-lg px-4 py-2 text-sm font-semibold transition-opacity hover:opacity-80"
+            className="rounded-full px-4 py-2 text-sm font-semibold transition-opacity hover:opacity-80"
             style={{ background: "#13161B", border: "1px solid #22262F", color: "#B6B6B6" }}
           >
             Kembali

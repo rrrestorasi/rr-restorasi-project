@@ -173,7 +173,7 @@ export function RegionalTable({ data }: { data: RegionalRow[] }) {
 function StatusBadge({ count, color }: { count: number; color: "orange" | "green" }) {
   const dot = color === "orange" ? "#F79009" : "#17B26A"
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#D5D7DA] bg-white px-2.5 py-1 text-sm font-medium text-[#414651] ">
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D5D7DA] bg-white px-2.5 py-1 text-sm font-medium text-[#414651] ">
       <span
         className="inline-block h-1.5 w-1.5 rounded-full"
         style={{ backgroundColor: dot }}

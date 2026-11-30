@@ -152,5 +152,6 @@ export function getDashboardDummy(period: Period) {
     outstanding: { now: omset - revenue, prev: r.prev.omset - r.prev.revenue },
     ordersKpi: { now: r.orders, prev: r.prev.orders },
     recentOrders: RECENT,
+    calendar: { year: 2026, month: 10, counts: DATA.month.paceNow },
   }
 }

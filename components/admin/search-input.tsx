@@ -34,14 +34,14 @@ export function SearchInput({ placeholder }: { placeholder: string }) {
         onChange={(e) => setValue(e.target.value)}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="w-full rounded-lg border border-[#E9EAEB] bg-white/80 py-2 pl-9 pr-8 text-sm text-[#181D27] placeholder:text-[#98A2B3] focus:border-[#93C5FD] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15 [&::-webkit-search-cancel-button]:hidden"
+        className="w-full rounded-full border border-[#E9EAEB] bg-white/80 py-2 pl-9 pr-8 text-sm text-[#181D27] placeholder:text-[#98A2B3] focus:border-[#93C5FD] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15 [&::-webkit-search-cancel-button]:hidden"
       />
       {value && (
         <button
           type="button"
           onClick={() => setValue("")}
           aria-label="Hapus pencarian"
-          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#A4A7AE] hover:text-[#414651]"
+          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#A4A7AE] hover:text-[#414651]"
         >
           <X size={14} />
         </button>

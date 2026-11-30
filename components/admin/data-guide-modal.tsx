@@ -30,7 +30,7 @@ function ExampleChips({ items }: { items: string[] }) {
   return (
     <div className="flex flex-wrap gap-1.5">
       {items.map((item) => (
-        <span key={item} className="rounded-md border border-[#E9EAEB] bg-[#F9F9F9] px-2.5 py-0.5 text-xs font-medium text-[#414651]">
+        <span key={item} className="rounded-full border border-[#E9EAEB] bg-[#F9F9F9] px-2.5 py-0.5 text-xs font-medium text-[#414651]">
           {item}
         </span>
       ))}
@@ -102,7 +102,7 @@ export function DataGuideModal() {
             {/* Header */}
             <div className="flex shrink-0 items-center justify-between border-b border-[#E9EAEB] px-6 py-4">
               <h2 className="text-base font-semibold text-[#181D27]">Panduan Pengisian Data Kendaraan</h2>
-              <button onClick={() => setOpen(false)} className="rounded-md p-1 text-[#717680] hover:bg-[#F6F6F6]">
+              <button onClick={() => setOpen(false)} className="rounded-full p-1 text-[#717680] hover:bg-[#F6F6F6]">
                 <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
                   <path d="M13.5 4.5L4.5 13.5M4.5 4.5l9 9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
                 </svg>
@@ -146,7 +146,7 @@ export function DataGuideModal() {
             <div className="shrink-0 border-t border-[#E9EAEB] px-6 py-4">
               <button
                 onClick={() => setOpen(false)}
-                className="w-full rounded-lg btn-gradient py-2 text-sm font-semibold text-white"
+                className="w-full rounded-full btn-gradient py-2 text-sm font-semibold text-white"
               >
                 Mengerti
               </button>

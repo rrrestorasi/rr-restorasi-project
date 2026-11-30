@@ -92,7 +92,7 @@ export function ExportForm() {
 
       <button
         onClick={handleDownload}
-        className="w-full rounded-lg btn-gradient py-2.5 text-sm font-semibold text-white"
+        className="w-full rounded-full btn-gradient py-2.5 text-sm font-semibold text-white"
       >
         Download CSV
       </button>

@@ -3,6 +3,7 @@ import { id as idLocale } from "date-fns/locale"
 import type { Receipt } from "@prisma/client"
 import { receiptNumber } from "@/lib/validators/receipt"
 import { InvoicePrintButton } from "@/components/admin/invoice-print-button"
+import { DocWatermark } from "@/components/admin/doc-watermark"
 import { InvoiceCloseButton } from "@/components/admin/invoice-close-button"
 
 const REGIONAL_LABEL: Record<string, string> = { JKT: "Jakarta", SBY: "Surabaya", BALI: "Bali" }
@@ -41,7 +42,9 @@ export function ReceiptDocument({ r }: { r: Receipt }) {
 
       <div className="print:contents overflow-x-auto print:overflow-visible">
         <div id="tt-root" className="relative mx-auto max-w-3xl min-w-[600px] print:min-w-0">
+          <DocWatermark src={r.regional === "BALI" ? "/logo-bali.png" : "/logo.png"} print />
           <div className="relative rounded-lg border border-[#E9EAEB] bg-white p-10 print:rounded-none print:border-0 ">
+            <DocWatermark src={r.regional === "BALI" ? "/logo-bali.png" : "/logo.png"} />
             {/* Header — logo left, title right */}
             <div className="flex items-start justify-between gap-6">
               {/* eslint-disable-next-line @next/next/no-img-element */}

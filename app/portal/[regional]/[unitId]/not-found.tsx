@@ -15,7 +15,7 @@ export default function UnitNotFound() {
       </div>
       <Link
         href="/"
-        className="rounded-lg px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-80"
+        className="rounded-full px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-80"
         style={{ background: "#22262F", border: "1px solid #2E3340" }}
       >
         Kembali ke Beranda

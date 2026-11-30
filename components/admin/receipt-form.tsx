@@ -156,14 +156,14 @@ export function ReceiptForm({ isSuperAdmin, defaultRegional }: { isSuperAdmin: b
           <button
             type="button"
             onClick={() => router.back()}
-            className="rounded-lg border border-[#D5D7DA] bg-white px-4 py-2 text-sm font-semibold text-[#414651] hover:bg-zinc-50"
+            className="rounded-full border border-[#D5D7DA] bg-white px-4 py-2 text-sm font-semibold text-[#414651] hover:bg-zinc-50"
           >
             Batal
           </button>
           <button
             type="submit"
             disabled={isPending || uploading > 0}
-            className="rounded-lg btn-gradient px-5 py-2 text-sm font-semibold text-white disabled:opacity-50"
+            className="rounded-full btn-gradient px-5 py-2 text-sm font-semibold text-white disabled:opacity-50"
           >
             {isPending ? "Menyimpan..." : "Simpan & Cetak"}
           </button>

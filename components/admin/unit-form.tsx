@@ -197,14 +197,14 @@ export function UnitForm({ unit, isSuperAdmin, defaultRegional, stepperMode, onS
             <button
               type="button"
               onClick={handleCancel}
-              className="rounded-lg border border-[#D5D7DA] bg-white px-4 py-2 text-sm font-semibold text-[#414651] hover:bg-zinc-50"
+              className="rounded-full border border-[#D5D7DA] bg-white px-4 py-2 text-sm font-semibold text-[#414651] hover:bg-zinc-50"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={isPending}
-              className="rounded-lg btn-gradient px-5 py-2 text-sm font-semibold text-white disabled:opacity-50"
+              className="rounded-full btn-gradient px-5 py-2 text-sm font-semibold text-white disabled:opacity-50"
             >
               {submitLabel}
             </button>

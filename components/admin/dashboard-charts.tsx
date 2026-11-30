@@ -472,3 +472,93 @@ export function BrandBars({ data }: { data: { brand: string; count: number }[] }
     </div>
   )
 }
+
+/* ---------- Kalender kesibukan: dot calendar, dot area ∝ cars in ---------- */
+
+const WEEKDAYS = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"]
+const WEEKDAYS_LONG = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
+const MONTHS_ID = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]
+
+export function BusyCalendar({ year, month, counts }: { year: number; month: number; counts: number[] }) {
+  const [hover, setHover] = useState<number | null>(null)
+  const daysInMonth = new Date(year, month + 1, 0).getDate()
+  const lead = (new Date(year, month, 1).getDay() + 6) % 7 // Monday-first
+  const prevDays = new Date(year, month, 0).getDate()
+  const cells = Math.ceil((lead + daysInMonth) / 7) * 7
+  const max = Math.max(1, ...counts)
+  const MAXD = 30 // px diameter of the busiest day
+
+  // busiest weekday by average, busiest date
+  const sums = Array(7).fill(0), n = Array(7).fill(0)
+  counts.slice(0, daysInMonth).forEach((c, i) => { const w = (lead + i) % 7; sums[w] += c; n[w]++ })
+  const avg = sums.map((s, i) => (n[i] ? s / n[i] : 0))
+  const topWeekday = avg.indexOf(Math.max(...avg))
+  const topDate = counts.indexOf(max) + 1
+
+  return (
+    <div>
+      <div className="flex flex-wrap gap-2 text-xs">
+        <span className="rounded-full bg-[#2a78d6]/[0.08] px-2.5 py-1 text-[#1d4ed8]">
+          Hari tersibuk: <b className="font-semibold">{WEEKDAYS_LONG[topWeekday]}</b>
+        </span>
+        <span className="rounded-full bg-[#2a78d6]/[0.08] px-2.5 py-1 text-[#1d4ed8]">
+          Tanggal teramai: <b className="font-semibold">{topDate} {MONTHS_ID[month]}</b> ({max} mobil)
+        </span>
+      </div>
+
+      <div className="relative mt-4 grid grid-cols-7 gap-y-1" onMouseLeave={() => setHover(null)}>
+        {WEEKDAYS.map((w) => (
+          <span key={w} className="pb-1 text-center text-[11px] font-semibold uppercase tracking-wide text-[#98A2B3]">{w}</span>
+        ))}
+        {Array.from({ length: cells }, (_, i) => {
+          const day = i - lead + 1
+          const inMonth = day >= 1 && day <= daysInMonth
+          if (!inMonth) {
+            const label = day < 1 ? prevDays + day : day - daysInMonth
+            return <span key={i} className="flex h-10 items-center justify-center text-xs tabular-nums text-[#D0D5DD]">{label}</span>
+          }
+          const c = counts[day - 1] ?? 0
+          const d = c === 0 ? 5 : Math.max(8, Math.sqrt(c / max) * MAXD)
+          const active = hover === day
+          return (
+            <button
+              key={i}
+              type="button"
+              className="relative flex h-10 items-center justify-center outline-none"
+              onMouseEnter={() => setHover(day)}
+              onFocus={() => setHover(day)}
+              onBlur={() => setHover(null)}
+              aria-label={`${day} ${MONTHS_ID[month]}: ${c} mobil masuk`}
+            >
+              <span
+                className="rounded-full transition-transform"
+                style={{
+                  width: d,
+                  height: d,
+                  transform: active ? "scale(1.15)" : undefined,
+                  background: c === 0 ? "#E4E7EC" : `radial-gradient(circle at 35% 30%, ${C.s1Top}, ${C.s1})`,
+                  opacity: c === 0 ? 1 : 0.45 + 0.55 * (c / max),
+                }}
+              />
+              {active && (
+                <span className="glass-strong pointer-events-none absolute bottom-full z-10 mb-1 whitespace-nowrap rounded-full border border-white/80 px-2.5 py-1 text-xs">
+                  <span className="text-[#717680]">{WEEKDAYS[(lead + day - 1) % 7]}, {day} {MONTHS_ID[month]} · </span>
+                  <span className="font-semibold text-[#181D27]">{c} mobil</span>
+                </span>
+              )}
+            </button>
+          )
+        })}
+      </div>
+
+      <div className="mt-3 flex items-center justify-end gap-2 text-[11px] text-[#98A2B3]">
+        Sepi
+        {[0, 0.34, 0.67, 1].map((t) => {
+          const d = t === 0 ? 5 : Math.max(8, Math.sqrt(t) * 16)
+          return <span key={t} className="rounded-full" style={{ width: d, height: d, background: t === 0 ? "#E4E7EC" : C.s1, opacity: t === 0 ? 1 : 0.45 + 0.55 * t }} />
+        })}
+        Ramai
+      </div>
+    </div>
+  )
+}

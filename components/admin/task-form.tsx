@@ -124,7 +124,7 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
             {isEdit ? "Edit Pengerjaan" : "Tambah Pengerjaan"}
           </h3>
           {!isEdit && (
-            <span className="rounded-md border border-[#D5D7DA] bg-white px-2 py-0.5 text-xs font-medium text-[#414651] ">
+            <span className="rounded-full border border-[#D5D7DA] bg-white px-2 py-0.5 text-xs font-medium text-[#414651] ">
               {taskCount} Pengerjaan
             </span>
           )}
@@ -133,14 +133,14 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
           <button
             type="button"
             onClick={onDone}
-            className="rounded-lg border border-[#D5D7DA] bg-white px-3.5 py-2 text-sm font-semibold text-[#414651] hover:bg-zinc-50"
+            className="rounded-full border border-[#D5D7DA] bg-white px-3.5 py-2 text-sm font-semibold text-[#414651] hover:bg-zinc-50"
           >
             Batal
           </button>
           <button
             type="submit"
             disabled={isPending || isUploading}
-            className="rounded-lg btn-gradient px-3.5 py-2 text-sm font-semibold text-white disabled:opacity-50"
+            className="rounded-full btn-gradient px-3.5 py-2 text-sm font-semibold text-white disabled:opacity-50"
           >
             {isPending
               ? "Menyimpan..."
