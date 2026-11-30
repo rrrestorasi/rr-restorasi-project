@@ -19,7 +19,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const d = getDashboardDummy(period)
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {/* Header + period filter */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -48,7 +48,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       </div>
 
       {/* KPI row */}
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
         <Kpi label="Mobil masuk" icon={Car} value={d.carsIn.now.toLocaleString("id-ID")} unit="unit" now={d.carsIn.now} prev={d.carsIn.prev} compare={d.compareLabel} spark={cum(d.paceNow)} />
         <Kpi label="Omset" icon={Wallet} value={rupiahShort(d.omset.now)} now={d.omset.now} prev={d.omset.prev} compare={d.compareLabel} spark={d.series.map((s) => s.omset)} />
         <Kpi label="Revenue" icon={Banknote} value={rupiahShort(d.revenue.now)} now={d.revenue.now} prev={d.revenue.prev} compare={d.compareLabel} spark={d.series.map((s) => s.revenue)} />
@@ -57,13 +57,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       </div>
 
       {/* Charts */}
-      <div className="grid grid-cols-1 gap-3 xl:grid-cols-5">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-5">
         <Card className="xl:col-span-3">
-          <CardHeader title={d.seriesTitle} subtitle={`${d.seriesSubtitle} · omset = revenue + outstanding`} />
+          <CardHeader title={d.seriesTitle} />
           <div className="mt-3"><OmsetChart data={d.series} /></div>
         </Card>
         <Card className="xl:col-span-2">
-          <CardHeader title="Mobil masuk" subtitle={d.paceSubtitle} />
+          <CardHeader title="Mobil masuk" />
           <div className="mt-3">
             <PaceChart now={d.paceNow} prev={d.pacePrev} labels={d.paceLabels} nowLabel={d.nowLabel} prevLabel={d.prevLabel} />
           </div>
@@ -71,30 +71,30 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       </div>
 
       {/* Orders + breakdowns */}
-      <div className="grid grid-cols-1 gap-3 xl:grid-cols-5">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-5">
         <Card className="xl:col-span-3" flush>
-          <div className="px-4 pt-4">
+          <div className="px-5 pt-5">
             <CardHeader
               title="Order terbaru"
-              subtitle="Unit yang terakhir masuk"
+
               action={<Link href="/admin/units" className="text-sm font-semibold text-[#2563EB] hover:underline">Lihat semua</Link>}
             />
           </div>
-          <div className="mt-3 overflow-x-auto">
+          <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[600px] text-sm">
               <thead>
                 <tr className="border-y border-black/5 bg-white/40 text-left text-xs text-[#717680]">
-                  <th className="px-4 py-2 font-medium">Customer</th>
-                  <th className="py-2 font-medium">Status</th>
-                  <th className="py-2 font-medium">Pembayaran</th>
-                  <th className="py-2 text-right font-medium">Nilai</th>
-                  <th className="px-4 py-2 text-right font-medium">Waktu</th>
+                  <th className="px-5 py-2.5 font-medium">Customer</th>
+                  <th className="py-2.5 font-medium">Status</th>
+                  <th className="py-2.5 font-medium">Pembayaran</th>
+                  <th className="py-2.5 text-right font-medium">Nilai</th>
+                  <th className="px-5 py-2.5 text-right font-medium">Waktu</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-black/5">
                 {d.recentOrders.map((o) => (
                   <tr key={o.plate} className="hover:bg-white/50">
-                    <td className="px-4 py-2.5">
+                    <td className="px-5 py-3.5">
                       <div className="flex items-center gap-3">
                         <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-linear-to-br from-[#dbeafe] to-[#ede9fe] text-[11px] font-bold text-[#1d4ed8]">
                           {o.owner.split(" ").map((w) => w[0]).join("").slice(0, 2)}
@@ -105,10 +105,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                         </div>
                       </div>
                     </td>
-                    <td className="py-2.5"><Status tone={o.status === "Selesai" ? "good" : "warning"}>{o.status}</Status></td>
-                    <td className="py-2.5"><Status tone={o.paid === "Lunas" ? "good" : o.paid === "Sebagian" ? "warning" : "critical"}>{o.paid}</Status></td>
-                    <td className="py-2.5 text-right tabular-nums text-[#181D27]">{rupiah(o.amount)}</td>
-                    <td className="px-4 py-2.5 text-right text-xs text-[#717680]">{o.ago}</td>
+                    <td className="py-3.5"><Status tone={o.status === "Selesai" ? "good" : "warning"}>{o.status}</Status></td>
+                    <td className="py-3.5"><Status tone={o.paid === "Lunas" ? "good" : o.paid === "Sebagian" ? "warning" : "critical"}>{o.paid}</Status></td>
+                    <td className="py-3.5 text-right tabular-nums text-[#181D27]">{rupiah(o.amount)}</td>
+                    <td className="px-5 py-3.5 text-right text-xs text-[#717680]">{o.ago}</td>
                   </tr>
                 ))}
               </tbody>
@@ -116,14 +116,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           </div>
         </Card>
 
-        <div className="grid gap-3 xl:col-span-2">
+        <div className="grid gap-4 xl:col-span-2">
           <Card>
-            <CardHeader title="Status pembayaran" subtitle={`${d.carsIn.now.toLocaleString("id-ID")} unit · ${d.periodLabel}`} />
-            <div className="mt-3"><PaymentSegmentBar parts={d.paymentStatus} /></div>
+            <CardHeader title="Status pembayaran" />
+            <div className="mt-4"><PaymentSegmentBar parts={d.paymentStatus} /></div>
           </Card>
           <Card>
-            <CardHeader title="Merek mobil" subtitle={`Unit masuk · ${d.periodLabel}`} />
-            <div className="mt-3"><BrandBars data={d.brands} /></div>
+            <CardHeader title="Merek mobil" />
+            <div className="mt-4"><BrandBars data={d.brands} /></div>
           </Card>
         </div>
       </div>
@@ -134,7 +134,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 /* ---------- building blocks ---------- */
 
 function Card({ children, className = "", flush }: { children: React.ReactNode; className?: string; flush?: boolean }) {
-  return <div className={`glass rounded-lg border border-white/70 ${flush ? "pb-1" : "p-4"} ${className}`}>{children}</div>
+  return <div className={`glass rounded-lg border border-white/70 ${flush ? "pb-2" : "p-5"} ${className}`}>{children}</div>
 }
 
 function CardHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: React.ReactNode }) {

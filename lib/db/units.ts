@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma"
+import { tokenWhere } from "@/lib/utils/search"
 import { computeOverallStatus } from "@/lib/utils/status"
 import type { Regional } from "@prisma/client"
 import type { AdminUnit, PaginatedResult } from "@/types"
@@ -64,11 +65,13 @@ function toAdminUnit(raw: Awaited<ReturnType<typeof prisma.workshopUnit.findMany
 export async function getUnits({
   regional,
   status,
+  q,
   page = 1,
   pageSize = 10,
 }: {
   regional?: Regional
   status?: "PENDING" | "COMPLETED"
+  q?: string
   page?: number
   pageSize?: number
 }): Promise<PaginatedResult<AdminUnit>> {
@@ -80,8 +83,11 @@ export async function getUnits({
       : {}
 
   const where = {
-    ...(regional ? { regional } : {}),
-    ...statusWhere,
+    AND: [
+      regional ? { regional } : {},
+      statusWhere,
+      tokenWhere(q, ["plateNumber", "ownerName", "unitBrand", "unitModel", "phone"], "plateNumber"),
+    ],
   }
 
   const [raw, total] = await Promise.all([

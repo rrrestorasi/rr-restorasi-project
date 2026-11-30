@@ -407,7 +407,7 @@ export function PaymentSegmentBar({ parts }: { parts: { label: string; value: nu
           )
         })}
       </div>
-      <div className="mt-3 space-y-2">
+      <div className="mt-4 space-y-3">
         {parts.map((p) => (
           <div key={p.label} className="flex items-center justify-between text-sm">
             <LegendItem color={STATUS[p.label].bg} label={p.label} />
@@ -421,21 +421,51 @@ export function PaymentSegmentBar({ parts }: { parts: { label: string; value: nu
   )
 }
 
-/* ---------- Merek mobil: ranked bars, one series ---------- */
+/* ---------- Merek mobil: ranked bars with brand logo ---------- */
+
+// Simple Icons slugs (cdn.simpleicons.org). Unknown brands fall back to an initial.
+const BRAND_SLUG: Record<string, string> = {
+  toyota: "toyota", honda: "honda", bmw: "bmw",
+  mitsubishi: "mitsubishi", suzuki: "suzuki", nissan: "nissan", chevrolet: "chevrolet",
+  mazda: "mazda", hyundai: "hyundai", kia: "kia", ford: "ford", volkswagen: "volkswagen",
+  vw: "volkswagen", porsche: "porsche", audi: "audi", volvo: "volvo", jeep: "jeep", subaru: "subaru",
+
+  mini: "mini", peugeot: "peugeot", tesla: "tesla",
+}
+
+function BrandLogo({ brand }: { brand: string }) {
+  const slug = BRAND_SLUG[brand.toLowerCase()]
+  const [failed, setFailed] = useState(false)
+  return (
+    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-black/5 bg-white">
+      {slug && !failed ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={`https://cdn.simpleicons.org/${slug}/414651`} alt={`Logo ${brand}`} width={18} height={18} onError={() => setFailed(true)} />
+      ) : (
+        <span className="text-xs font-bold text-[#717680]">{brand === "Lainnya" ? "•••" : brand.slice(0, 1)}</span>
+      )}
+    </span>
+  )
+}
 
 export function BrandBars({ data }: { data: { brand: string; count: number }[] }) {
   const max = Math.max(...data.map((b) => b.count))
+  const total = data.reduce((s, b) => s + b.count, 0)
   return (
-    <div className="space-y-2.5">
-      {data.map((b, i) => (
-        <div key={b.brand} className="grid grid-cols-[18px_92px_1fr] items-center gap-2">
-          <span className="text-xs tabular-nums text-[#98A2B3]">{i + 1}</span>
-          <span className="truncate text-sm text-[#414651]">{b.brand}</span>
-          <div className="flex items-center gap-2">
-            <div className="h-2 flex-1 rounded-full bg-[#2a78d6]/[0.08]">
+    <div className="space-y-3.5">
+      {data.map((b) => (
+        <div key={b.brand} className="flex items-center gap-3">
+          <BrandLogo brand={b.brand} />
+          <div className="min-w-0 flex-1">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="truncate text-sm font-medium text-[#414651]">{b.brand}</span>
+              <span className="shrink-0 text-xs tabular-nums text-[#98A2B3]">
+                <span className="font-semibold text-[#181D27]">{b.count.toLocaleString("id-ID")}</span> · {Math.round((b.count / total) * 100)}%
+              </span>
+            </div>
+            <div className="mt-1.5 h-1.5 rounded-full bg-[#2a78d6]/[0.08]">
               <div className="h-full rounded-full" style={{ width: `${(b.count / max) * 100}%`, background: `linear-gradient(90deg, ${C.s1Top}, ${C.s1})` }} />
             </div>
-            <span className="w-8 text-right text-xs font-semibold tabular-nums text-[#181D27]">{b.count}</span>
           </div>
         </div>
       ))}

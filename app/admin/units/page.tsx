@@ -3,6 +3,7 @@ import { scopedRegional } from "@/lib/permissions"
 import { getUnits } from "@/lib/db/units"
 import { UnitTable } from "@/components/admin/unit-table"
 import Link from "next/link"
+import { SearchInput } from "@/components/admin/search-input"
 import type { Regional } from "@prisma/client"
 
 const REGIONAL_FILTERS = [
@@ -18,10 +19,11 @@ const STATUS_FILTERS = [
   { label: "Selesai", value: "completed" },
 ]
 
-function buildUnitsHref(params: { regional?: string; status?: string; page?: number }) {
+function buildUnitsHref(params: { regional?: string; status?: string; q?: string; page?: number }) {
   const qs = new URLSearchParams()
   if (params.regional) qs.set("regional", params.regional)
   if (params.status) qs.set("status", params.status)
+  if (params.q) qs.set("q", params.q)
   if (params.page && params.page > 1) qs.set("page", String(params.page))
   const str = qs.toString()
   return str ? `/admin/units?${str}` : "/admin/units"
@@ -30,7 +32,7 @@ function buildUnitsHref(params: { regional?: string; status?: string; page?: num
 export default async function UnitsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string; regional?: string; status?: string }>
+  searchParams: Promise<{ page?: string; regional?: string; status?: string; q?: string }>
 }) {
   const session = await requireAuth()
   const params = await searchParams
@@ -46,7 +48,8 @@ export default async function UnitsPage({
   const filterStatus =
     activeStatus === "completed" ? "COMPLETED" : activeStatus === "pending" ? "PENDING" : undefined
 
-  const result = await getUnits({ regional: filterRegional, status: filterStatus, page })
+  const q = params.q?.trim() || undefined
+  const result = await getUnits({ regional: filterRegional, status: filterStatus, q, page })
   const activeRegional = params.regional ?? ""
 
   return (
@@ -68,18 +71,18 @@ export default async function UnitsPage({
         </Link>
       </div>
 
-      {/* Filters — one toolbar row */}
-      <div className="glass flex flex-col gap-2 rounded-lg border border-white/70 p-1.5 sm:flex-row sm:items-center sm:justify-between">
-        {isSuperAdmin ? (
-          <div className="flex gap-1 overflow-x-auto">
-            {REGIONAL_FILTERS.map((f) => {
-              const isActive = activeRegional === f.value
+      {/* Toolbar: filters left, search right */}
+      <div className="glass flex flex-col gap-2 rounded-lg border border-white/70 p-1.5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="flex gap-1">
+            {STATUS_FILTERS.map((f) => {
+              const isActive = activeStatus === f.value
               return (
                 <Link
                   key={f.value}
-                  href={buildUnitsHref({ regional: f.value || undefined, status: activeStatus || undefined })}
-                  className={`whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-semibold transition-colors ${
-                    isActive ? "bg-white text-[#181D27] ring-1 ring-black/5" : "text-[#717680] hover:bg-white/60 hover:text-[#414651]"
+                  href={buildUnitsHref({ regional: activeRegional || undefined, status: f.value || undefined, q })}
+                  className={`flex-1 whitespace-nowrap rounded-md px-3 py-1.5 text-center text-sm font-semibold transition-colors sm:flex-none ${
+                    isActive ? "btn-gradient" : "text-[#717680] hover:bg-white/60 hover:text-[#414651]"
                   }`}
                 >
                   {f.label}
@@ -87,28 +90,35 @@ export default async function UnitsPage({
               )
             })}
           </div>
-        ) : <span className="px-2 text-sm font-medium text-[#535862]">Status</span>}
-        <div className="flex gap-1">
-          {STATUS_FILTERS.map((f) => {
-            const isActive = activeStatus === f.value
-            return (
-              <Link
-                key={f.value}
-                href={buildUnitsHref({ regional: activeRegional || undefined, status: f.value || undefined })}
-                className={`flex-1 whitespace-nowrap rounded-md px-3 py-1.5 text-center text-sm font-semibold transition-colors sm:flex-none ${
-                  isActive ? "btn-gradient" : "text-[#717680] hover:bg-white/60 hover:text-[#414651]"
-                }`}
-              >
-                {f.label}
-              </Link>
-            )
-          })}
+          {isSuperAdmin && (
+            <>
+              <span className="hidden h-5 w-px bg-black/10 sm:block" />
+              <div className="flex gap-1 overflow-x-auto">
+                {REGIONAL_FILTERS.map((f) => {
+                  const isActive = activeRegional === f.value
+                  return (
+                    <Link
+                      key={f.value}
+                      href={buildUnitsHref({ regional: f.value || undefined, status: activeStatus || undefined, q })}
+                      className={`whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-semibold transition-colors ${
+                        isActive ? "bg-white text-[#181D27] ring-1 ring-black/5" : "text-[#717680] hover:bg-white/60 hover:text-[#414651]"
+                      }`}
+                    >
+                      {f.value ? f.label : "Semua cabang"}
+                    </Link>
+                  )
+                })}
+              </div>
+            </>
+          )}
         </div>
+        <SearchInput placeholder="Cari nopol, pemilik, atau merek" />
       </div>
-
 
       <UnitTable
         data={result.data}
+        showRegional={isSuperAdmin}
+        searching={!!q}
         page={result.page}
         totalPages={result.totalPages}
       />
