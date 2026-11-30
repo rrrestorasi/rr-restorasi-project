@@ -62,7 +62,7 @@ export function UnitListControls({ month, monthBy, sort, max }: { month: string;
         header={
           <div className="mb-3">
             <p className="mb-1.5 text-xs font-medium text-[#717680]">Filter bulan berdasarkan</p>
-            <div className="grid grid-cols-3 gap-1 rounded-full bg-[#F5F5F7] p-1">
+            <div className="flex gap-1 rounded-full bg-[#F5F5F7] p-1">
               {MONTH_FIELDS.map((f) => (
                 <button
                   key={f.value}
@@ -72,9 +72,9 @@ export function UnitListControls({ month, monthBy, sort, max }: { month: string;
                     setBy(f.value)
                     if (month) setParam("by", byParam(f.value))
                   }}
-                  className={`rounded-full px-2 py-1 text-xs font-semibold ${by === f.value ? "bg-[#181D27] text-white" : "text-[#535862] hover:text-[#181D27]"}`}
+                  className={`flex-1 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold ${by === f.value ? "bg-[#181D27] text-white" : "text-[#535862] hover:text-[#181D27]"}`}
                 >
-                  {f.label}
+                  {f.short}
                 </button>
               ))}
             </div>
@@ -94,7 +94,7 @@ export function UnitListControls({ month, monthBy, sort, max }: { month: string;
           <ChevronDown size={15} className={`text-[#717680] transition duration-200 ${open ? "rotate-180" : ""}`} />
         </button>
         {open && (
-          <ul role="listbox" aria-label="Urutkan" className="glass-strong absolute left-0 top-full z-30 mt-2 w-60 rounded-lg border border-white/80 p-1.5 sm:left-auto sm:right-0">
+          <ul role="listbox" aria-label="Urutkan" className="absolute bg-white left-0 top-full z-30 mt-2 w-60 rounded-lg border border-[#E9EAEB] p-1.5 sm:left-auto sm:right-0">
             {UNIT_SORTS.map((s) => (
               <li key={s.value}>
                 <button

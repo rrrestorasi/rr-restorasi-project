@@ -202,7 +202,7 @@ function ThemeMenu({ theme, onPick }: { theme: ThemeId; onPick: (t: ThemeId) => 
         <ChevronDown size={14} className={`text-[#A4A7AE] transition duration-200 ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
-        <ul role="listbox" aria-label="Tema" className="glass-strong absolute bottom-full left-0 right-0 z-30 mb-2 rounded-lg border border-white/80 p-1.5">
+        <ul role="listbox" aria-label="Tema" className="absolute bg-white bottom-full left-0 right-0 z-30 mb-2 rounded-lg border border-[#E9EAEB] p-1.5">
           {THEMES.map((t) => (
             <li key={t.id}>
               <button
