@@ -25,7 +25,7 @@ export default async function DashboardPage() {
           </div>
           <p className="mt-1 text-sm text-[#717680]">Ringkasan performa bengkel · {d.periodLabel}</p>
         </div>
-        <div className="inline-flex items-center gap-2 self-start rounded-xl border border-[#E9EAEB] bg-white px-3.5 py-2 text-sm font-medium text-[#414651] shadow-xs sm:self-auto">
+        <div className="inline-flex items-center gap-2 self-start rounded-xl border border-[#E9EAEB] bg-white px-3.5 py-2 text-sm font-medium text-[#414651] sm:self-auto">
           <Clock size={15} className="text-[#A4A7AE]" />
           Bulan ini vs bulan lalu
         </div>
@@ -50,8 +50,8 @@ export default async function DashboardPage() {
               <p className="mt-1 text-sm text-[#717680]">omset {d.periodLabel}</p>
             </div>
             <div className="flex items-center gap-4 text-xs text-[#535862]">
-              <Legend color="#6D5DF5" label="Revenue (terbayar)" />
-              <Legend color="#E4E1FD" label="Outstanding" />
+              <Legend color="#2563EB" label="Revenue (terbayar)" />
+              <Legend color="#DBEAFE" label="Outstanding" />
             </div>
           </div>
           <OmsetChart />
@@ -60,8 +60,8 @@ export default async function DashboardPage() {
         <Card>
           <CardHeader title="Mobil masuk" subtitle="Per minggu, bulan ini vs bulan lalu" />
           <div className="mt-4 grid grid-cols-2 gap-3">
-            <div className="rounded-xl bg-[#F5F3FF] p-3">
-              <p className="text-xs text-[#6D5DF5]">Bulan ini</p>
+            <div className="rounded-xl bg-[#EFF6FF] p-3">
+              <p className="text-xs text-[#2563EB]">Bulan ini</p>
               <p className="mt-1 text-2xl font-semibold text-[#181D27]">{d.carsIn.thisMonth}</p>
             </div>
             <div className="rounded-xl bg-[#F5F5F7] p-3">
@@ -71,7 +71,7 @@ export default async function DashboardPage() {
           </div>
           <CarsInChart />
           <div className="mt-3 flex items-center gap-4 text-xs text-[#535862]">
-            <Legend color="#6D5DF5" label="Bulan ini" />
+            <Legend color="#2563EB" label="Bulan ini" />
             <Legend color="#D5D7DA" label="Bulan lalu" />
           </div>
         </Card>
@@ -80,7 +80,7 @@ export default async function DashboardPage() {
       {/* Recent orders + brands + payment */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <Card className="xl:col-span-2">
-          <CardHeader title="Order terbaru" subtitle="Unit yang terakhir masuk" action={<Link href="/admin/units" className="text-sm font-semibold text-[#6D5DF5] hover:underline">Lihat semua</Link>} />
+          <CardHeader title="Order terbaru" subtitle="Unit yang terakhir masuk" action={<Link href="/admin/units" className="text-sm font-semibold text-[#2563EB] hover:underline">Lihat semua</Link>} />
           <div className="-mx-5 mt-4 overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
               <thead>
@@ -135,7 +135,7 @@ export default async function DashboardPage() {
 /* ---------- building blocks ---------- */
 
 function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <div className={`rounded-2xl border border-[#E9EAEB] bg-white p-5 shadow-[0_1px_2px_rgba(10,13,18,0.04)] ${className}`}>{children}</div>
+  return <div className={`rounded-2xl border border-[#E9EAEB] bg-white p-5 ${className}`}>{children}</div>
 }
 
 function CardHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: React.ReactNode }) {
@@ -190,7 +190,7 @@ function Pill({ tone, children }: { tone: "green" | "amber" | "red" | "violet"; 
     green: "bg-[#ECFDF3] text-[#067647]",
     amber: "bg-[#FFFAEB] text-[#B54708]",
     red: "bg-[#FEF3F2] text-[#B42318]",
-    violet: "bg-[#F5F3FF] text-[#5B47D6]",
+    violet: "bg-[#EFF6FF] text-[#1D4ED8]",
   }[tone]
   return <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold ${cls}`}><span className="h-1.5 w-1.5 rounded-full bg-current" />{children}</span>
 }
@@ -204,16 +204,16 @@ function OmsetChart() {
     <div className="mt-6 flex h-56 items-end gap-2 sm:gap-3">
       {d.monthly.map((m, i) => (
         <div key={m.month} className="group flex h-full flex-1 flex-col items-center justify-end gap-2">
-          <span className={`text-[11px] font-semibold ${i === last ? "text-[#6D5DF5]" : "text-transparent group-hover:text-[#535862]"}`}>
+          <span className={`text-[11px] font-semibold ${i === last ? "text-[#2563EB]" : "text-transparent group-hover:text-[#535862]"}`}>
             {Math.round(m.omset / 1_000_000)}jt
           </span>
           <div
-            className="relative w-full max-w-[36px] overflow-hidden rounded-full bg-[#E4E1FD]"
+            className="relative w-full max-w-[36px] overflow-hidden rounded-full bg-[#DBEAFE]"
             style={{ height: `${(m.omset / max) * 100}%` }}
             title={`Omset ${rupiah(m.omset)} · Terbayar ${rupiah(m.revenue)} · Outstanding ${rupiah(m.omset - m.revenue)}`}
           >
             <div
-              className={`absolute inset-x-0 bottom-0 rounded-full ${i === last ? "bg-[#6D5DF5]" : "bg-[#8B7FF7] group-hover:bg-[#6D5DF5]"}`}
+              className={`absolute inset-x-0 bottom-0 rounded-full ${i === last ? "bg-[#2563EB]" : "bg-[#60A5FA] group-hover:bg-[#2563EB]"}`}
               style={{ height: `${(m.revenue / m.omset) * 100}%` }}
             />
           </div>
@@ -232,7 +232,7 @@ function CarsInChart() {
         <div key={w.week} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
           <div className="flex h-full w-full items-end justify-center gap-1.5">
             <div className="w-3.5 rounded-full bg-[#D5D7DA]" style={{ height: `${(w.lastMonth / max) * 100}%` }} title={`Bulan lalu: ${w.lastMonth}`} />
-            <div className="w-3.5 rounded-full bg-[#6D5DF5]" style={{ height: `${(w.thisMonth / max) * 100}%` }} title={`Bulan ini: ${w.thisMonth}`} />
+            <div className="w-3.5 rounded-full bg-[#2563EB]" style={{ height: `${(w.thisMonth / max) * 100}%` }} title={`Bulan ini: ${w.thisMonth}`} />
           </div>
           <span className="text-xs text-[#A4A7AE]">{w.week}</span>
         </div>
@@ -288,8 +288,8 @@ function BrandBars() {
             <span className="text-[#414651]">{b.brand}</span>
             <span className="font-semibold text-[#181D27]">{b.count}</span>
           </div>
-          <div className="mt-1.5 h-1.5 rounded-full bg-[#F0EEFE]">
-            <div className="h-full rounded-full bg-[#6D5DF5]" style={{ width: `${(b.count / max) * 100}%` }} />
+          <div className="mt-1.5 h-1.5 rounded-full bg-[#EFF6FF]">
+            <div className="h-full rounded-full bg-[#2563EB]" style={{ width: `${(b.count / max) * 100}%` }} />
           </div>
         </div>
       ))}

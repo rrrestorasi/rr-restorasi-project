@@ -28,9 +28,9 @@ export const dashboardDummy = {
   ],
 
   paymentStatus: [
-    { label: "Lunas", value: 27, color: "#6D5DF5" },
-    { label: "Sebagian", value: 7, color: "#B4ABFA" },
-    { label: "Belum bayar", value: 4, color: "#E4E1FD" },
+    { label: "Lunas", value: 27, color: "#2563EB" },
+    { label: "Sebagian", value: 7, color: "#93C5FD" },
+    { label: "Belum bayar", value: 4, color: "#DBEAFE" },
   ],
 
   brands: [
