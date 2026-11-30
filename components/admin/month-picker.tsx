@@ -7,11 +7,17 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "
 const MONTHS_LONG = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
 
 /** Pill button + 12-month grid. `value`/`max` are "YYYY-MM"; value "" = none (needs `emptyLabel`). */
-export function MonthPicker({ value, max, onPick, emptyLabel }: {
+export function MonthPicker({ value, max, onPick, emptyLabel, prefix, header, align = "end" }: {
   value: string
   max: string
   onPick: (v: string | null) => void
   emptyLabel?: string
+  /** Shown before the month in the button, e.g. "Keluar:". */
+  prefix?: string
+  /** Extra controls at the top of the popover. */
+  header?: React.ReactNode
+  /** Popover edge on wide screens: "end" for pickers on the right of a row. */
+  align?: "start" | "end"
 }) {
   const [open, setOpen] = useState(false)
   const [maxY, maxM] = max.split("-").map(Number)
@@ -46,11 +52,12 @@ export function MonthPicker({ value, max, onPick, emptyLabel }: {
         className="glass inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full border border-white/70 px-4 text-sm font-semibold text-[#181D27] hover:bg-white/70"
       >
         <CalendarDays size={15} className="text-[#717680]" />
-        {value ? `${MONTHS_LONG[m - 1]} ${y}` : emptyLabel}
+        {value ? <>{prefix && <span className="font-medium text-[#717680]">{prefix}</span>}{MONTHS_LONG[m - 1]} {y}</> : emptyLabel}
         <ChevronDown size={15} className={`text-[#717680] transition duration-200 ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
-        <div className="glass-strong absolute left-0 top-full z-30 mt-2 w-64 rounded-lg border border-white/80 p-3 sm:left-auto sm:right-0">
+        <div className={`glass-strong absolute left-0 top-full z-30 mt-2 w-72 rounded-lg border border-white/80 p-3 ${align === "end" ? "sm:left-auto sm:right-0" : ""}`}>
+          {header}
           <div className="mb-2 flex items-center justify-between">
             <button type="button" onClick={() => setYear(year - 1)} aria-label="Tahun sebelumnya" className="rounded-full p-1.5 text-[#535862] hover:bg-[#F5F5F7]">
               <ChevronLeft size={16} />

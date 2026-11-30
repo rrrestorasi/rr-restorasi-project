@@ -16,3 +16,12 @@ describe("unit list sort & month", () => {
     expect(parseUnitSort(undefined)).toBe("recent")
   })
 })
+
+import { parseMonthField, monthColumn } from "@/lib/db/unit-sort"
+describe("month filter field", () => {
+  it("maps to the right column, defaulting to entry date", () => {
+    expect(monthColumn(parseMonthField("exit"))).toBe("estimatedExit")
+    expect(monthColumn(parseMonthField("created"))).toBe("createdAt")
+    expect(monthColumn(parseMonthField("hack"))).toBe("entryDate")
+  })
+})

@@ -5,7 +5,7 @@ import { UnitTable } from "@/components/admin/unit-table"
 import Link from "next/link"
 import { SearchInput } from "@/components/admin/search-input"
 import { UnitListControls } from "@/components/admin/unit-list-controls"
-import { monthRange, parseUnitSort } from "@/lib/db/unit-sort"
+import { monthRange, parseUnitSort, parseMonthField } from "@/lib/db/unit-sort"
 import type { Regional } from "@prisma/client"
 
 const REGIONAL_FILTERS = [
@@ -21,12 +21,13 @@ const STATUS_FILTERS = [
   { label: "Selesai", value: "completed" },
 ]
 
-function buildUnitsHref(params: { regional?: string; status?: string; q?: string; month?: string; sort?: string; page?: number }) {
+function buildUnitsHref(params: { regional?: string; status?: string; q?: string; month?: string; by?: string; sort?: string; page?: number }) {
   const qs = new URLSearchParams()
   if (params.regional) qs.set("regional", params.regional)
   if (params.status) qs.set("status", params.status)
   if (params.q) qs.set("q", params.q)
   if (params.month) qs.set("month", params.month)
+  if (params.month && params.by && params.by !== "entry") qs.set("by", params.by)
   if (params.sort && params.sort !== "recent") qs.set("sort", params.sort)
   if (params.page && params.page > 1) qs.set("page", String(params.page))
   const str = qs.toString()
@@ -36,7 +37,7 @@ function buildUnitsHref(params: { regional?: string; status?: string; q?: string
 export default async function UnitsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string; regional?: string; status?: string; q?: string; month?: string; sort?: string }>
+  searchParams: Promise<{ page?: string; regional?: string; status?: string; q?: string; month?: string; by?: string; sort?: string }>
 }) {
   const session = await requireAuth()
   const params = await searchParams
@@ -54,9 +55,10 @@ export default async function UnitsPage({
 
   const q = params.q?.trim() || undefined
   const month = monthRange(params.month) ? params.month! : ""
+  const monthBy = parseMonthField(params.by)
   const sort = parseUnitSort(params.sort)
-  const result = await getUnits({ regional: filterRegional, status: filterStatus, q, month, sort, page })
-  const keep = { q, month: month || undefined, sort }
+  const result = await getUnits({ regional: filterRegional, status: filterStatus, q, month, monthBy, sort, page })
+  const keep = { q, month: month || undefined, by: monthBy, sort }
   const thisMonth = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 7)
   const activeRegional = params.regional ?? ""
 
@@ -123,7 +125,7 @@ export default async function UnitsPage({
         <SearchInput placeholder="Cari nopol, pemilik, atau merek" />
       </div>
 
-      <UnitListControls month={month} sort={sort} max={thisMonth} />
+      <UnitListControls month={month} monthBy={monthBy} sort={sort} max={thisMonth} />
 
       <UnitTable
         data={result.data}

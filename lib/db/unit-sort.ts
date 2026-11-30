@@ -17,3 +17,13 @@ export function monthRange(v?: string): [Date, Date] | null {
   const y = +m[1], mo = +m[2] - 1
   return [new Date(Date.UTC(y, mo, 1) - WIB), new Date(Date.UTC(y, mo + 1, 1) - WIB)]
 }
+
+/** Which date the month filter applies to. */
+export const MONTH_FIELDS = [
+  { value: "entry", label: "Tgl. masuk", short: "Masuk", column: "entryDate" },
+  { value: "exit", label: "Est. keluar", short: "Keluar", column: "estimatedExit" },
+  { value: "created", label: "Ditambahkan", short: "Ditambahkan", column: "createdAt" },
+] as const
+export type MonthField = (typeof MONTH_FIELDS)[number]["value"]
+export const parseMonthField = (v?: string): MonthField => MONTH_FIELDS.find((f) => f.value === v)?.value ?? "entry"
+export const monthColumn = (f: MonthField) => MONTH_FIELDS.find((x) => x.value === f)!.column
