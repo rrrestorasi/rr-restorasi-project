@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { buildDashboard, unitTotal, shortDate, type DashUnit } from "@/lib/db/dashboard"
+import { buildDashboard, unitTotal, shortDate, parseDay, endOfMonth, type DashUnit } from "@/lib/db/dashboard"
 
 // "now" = Mon 30 Nov 2026, 10:00 WIB (03:00 UTC)
 const NOW = new Date("2026-11-30T03:00:00Z")
@@ -85,5 +85,39 @@ describe("buildDashboard — week & year", () => {
 describe("shortDate", () => {
   it("formats in WIB", () => {
     expect(shortDate(new Date("2026-10-31T18:00:00Z"))).toBe("1 Nov 2026") // 01:00 WIB
+  })
+})
+
+describe("picked month & custom range", () => {
+  const units = [unit("2026-10-03T09:00:00"), unit("2026-10-20T09:00:00"), unit("2026-09-02T09:00:00"), unit("2026-11-05T09:00:00")]
+  it("past month = full month vs full previous month", () => {
+    const asOf = endOfMonth("2026-10", NOW)
+    const d = buildDashboard(units, "month", asOf)
+    expect(d.periodLabel).toBe("Oktober 2026")
+    expect(d.carsIn).toEqual({ now: 2, prev: 1 })
+    expect(d.paceNow).toHaveLength(31)
+    expect(d.calendar.month).toBe(9)
+  })
+  it("future / bad month falls back to now", () => {
+    expect(endOfMonth("2027-02", NOW)).toEqual(NOW)
+    expect(endOfMonth("x", NOW)).toEqual(NOW)
+  })
+  it("range compares to the same-length span before it", () => {
+    const d = buildDashboard(units, "range", NOW, { from: parseDay("2026-10-01")!, to: parseDay("2026-10-31")! })
+    expect(d.periodLabel).toBe("1 Okt – 31 Okt 2026")
+    expect(d.compareLabel).toBe("vs periode lalu")
+    expect(d.carsIn).toEqual({ now: 2, prev: 1 }) // 2 Sep is within the 31 days before
+    expect(d.series).toHaveLength(31)
+    expect(d.series[2].omset).toBe(1_000_000)
+    expect(d.pacePrev).toHaveLength(31)
+  })
+  it("long range buckets weekly, future end is capped at today", () => {
+    const d = buildDashboard(units, "range", NOW, { from: parseDay("2026-09-01")!, to: parseDay("2027-01-01")! })
+    expect(d.seriesTitle).toBe("Omset Mingguan")
+    expect(d.carsIn.now).toBe(4)
+    expect(d.paceNow).toHaveLength(91) // 1 Sep – 30 Nov
+  })
+  it("parseDay rejects junk", () => {
+    expect(parseDay("nope")).toBeNull()
   })
 })

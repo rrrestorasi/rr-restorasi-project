@@ -43,7 +43,7 @@ export function ReceiptDocument({ r }: { r: Receipt }) {
       <div className="print:contents overflow-x-auto print:overflow-visible">
         <div id="tt-root" className="relative mx-auto max-w-3xl min-w-[600px] print:min-w-0">
           <DocWatermark src={r.regional === "BALI" ? "/logo-bali.png" : undefined} print />
-          <div className="relative rounded-lg border border-[#E9EAEB] bg-white p-10 print:rounded-none print:border-0 ">
+          <div className="paper relative rounded-lg border border-[#E9EAEB] bg-white p-10 print:rounded-none print:border-0 ">
             <DocWatermark src={r.regional === "BALI" ? "/logo-bali.png" : undefined} />
             {/* Header — logo left, title right */}
             <div className="flex items-start justify-between gap-6">

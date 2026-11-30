@@ -2,12 +2,8 @@ import { prisma } from "@/lib/prisma"
 import { computeOverallStatus } from "@/lib/utils/status"
 import type { Regional, PaymentStatus, TaskStatus } from "@prisma/client"
 
-export type Period = "week" | "month" | "year"
-export const PERIODS: { value: Period; label: string }[] = [
-  { value: "week", label: "Mingguan" },
-  { value: "month", label: "Bulanan" },
-  { value: "year", label: "Tahunan" },
-]
+import type { Period } from "./dashboard-periods"
+export { PERIODS, type Period } from "./dashboard-periods"
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]
 const MONTHS_LONG = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
@@ -31,6 +27,24 @@ const fromDayNo = (n: number): Ymd => {
 const weekday = (p: Ymd) => (new Date(Date.UTC(p.y, p.m, p.d)).getUTCDay() + 6) % 7 // Mon=0
 const daysIn = (y: number, m: number) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate()
 const wibMidnightUtc = (p: Ymd) => new Date(Date.UTC(p.y, p.m, p.d) - WIB)
+const shortYmd = (p: Ymd) => `${p.d} ${MONTHS[p.m]}`
+
+/** "2026-10-05" → day number (WIB calendar), or null if malformed. */
+export function parseDay(v?: string) {
+  const m = v?.match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  if (!m) return null
+  const n = dayNo({ y: +m[1], m: +m[2] - 1, d: +m[3] })
+  return Number.isNaN(n) ? null : n
+}
+/** "2026-10" → instant at the end of that month (WIB), capped at `now`. */
+export function endOfMonth(v: string | undefined, now: Date) {
+  const m = v?.match(/^(\d{4})-(\d{2})$/)
+  if (!m) return now
+  const end = new Date(wibMidnightUtc({ y: +m[1], m: +m[2], d: 1 }).getTime() - 1)
+  return end < now ? end : now
+}
+export type DayRange = { from: number; to: number } // inclusive WIB day numbers
+const MAX_RANGE_DAYS = 3 * 366
 
 /* ---------- input row & per-unit money ---------- */
 
@@ -61,7 +75,8 @@ function add(a: Agg, u: DashUnit) {
 
 /* ---------- pure bucketing (unit-tested) ---------- */
 
-export function buildDashboard(units: DashUnit[], period: Period, now: Date) {
+export function buildDashboard(units: DashUnit[], period: Period, now: Date, range?: DayRange) {
+  if (period === "range" && range) now = new Date(Math.min(now.getTime(), wibMidnightUtc(fromDayNo(range.to)).getTime() + DAY - 1))
   const today = wib(now)
   const todayNo = dayNo(today)
   const rows = units.map((u) => ({ u, p: wib(u.entryDate) }))
@@ -77,7 +92,7 @@ export function buildDashboard(units: DashUnit[], period: Period, now: Date) {
     const elapsed = todayNo - mon // 0..6
     const a = fromDayNo(mon), b = fromDayNo(mon + 6)
     periodLabel = `${a.d}${a.m !== b.m ? " " + MONTHS[a.m] : ""} – ${b.d} ${MONTHS[b.m]} ${b.y}`
-    compareLabel = "vs minggu lalu"; nowLabel = "Minggu ini"; prevLabel = "Minggu lalu"; seriesTitle = "Omset harian"
+    compareLabel = "vs minggu lalu"; nowLabel = "Minggu ini"; prevLabel = "Minggu lalu"; seriesTitle = "Omset Harian"
     series = DAYS.map((label, i) => ({ label, match: (p) => dayNo(p) === mon + i }))
     inNow = (p) => dayNo(p) >= mon && dayNo(p) <= todayNo
     inPrevToDate = (p) => dayNo(p) >= mon - 7 && dayNo(p) <= mon - 7 + elapsed
@@ -87,7 +102,7 @@ export function buildDashboard(units: DashUnit[], period: Period, now: Date) {
   } else if (period === "month") {
     const py = today.m === 0 ? today.y - 1 : today.y, pm = (today.m + 11) % 12
     periodLabel = `${MONTHS_LONG[today.m]} ${today.y}`
-    compareLabel = "vs bulan lalu"; nowLabel = "Bulan ini"; prevLabel = "Bulan lalu"; seriesTitle = "Omset bulanan"
+    compareLabel = "vs bulan lalu"; nowLabel = MONTHS_LONG[today.m]; prevLabel = MONTHS_LONG[pm]; seriesTitle = "Omset Bulanan"
     series = Array.from({ length: 12 }, (_, k) => {
       const back = 11 - k
       const y = today.y - (today.m - back < 0 ? 1 : 0), m = (today.m - back + 12) % 12
@@ -99,9 +114,40 @@ export function buildDashboard(units: DashUnit[], period: Period, now: Date) {
     pacePrevIdx = (p) => (p.y === py && p.m === pm ? p.d - 1 : -1)
     paceNowLen = today.d; pacePrevLen = daysIn(py, pm)
     paceLabels = Array.from({ length: Math.max(paceNowLen, pacePrevLen) }, (_, i) => `${i + 1}`)
+  } else if (period === "range" && range) {
+    const from = Math.max(Math.min(range.from, todayNo), todayNo - MAX_RANGE_DAYS)
+    const len = todayNo - from + 1
+    const pFrom = from - len
+    const a = fromDayNo(from)
+    periodLabel = `${shortYmd(a)}${a.y !== today.y ? " " + a.y : ""} – ${shortYmd(today)} ${today.y}`
+    compareLabel = "vs periode lalu"; nowLabel = "Rentang ini"; prevLabel = "Sebelumnya"
+    const inRange = (p: Ymd) => dayNo(p) >= from && dayNo(p) <= todayNo
+    if (len <= 31) {
+      seriesTitle = "Omset Harian"
+      series = Array.from({ length: len }, (_, i) => ({ label: `${fromDayNo(from + i).d}`, match: (p: Ymd) => dayNo(p) === from + i }))
+    } else if (len <= 183) {
+      seriesTitle = "Omset Mingguan"
+      series = Array.from({ length: Math.ceil(len / 7) }, (_, i) => ({
+        label: shortYmd(fromDayNo(from + i * 7)),
+        match: (p: Ymd) => inRange(p) && Math.floor((dayNo(p) - from) / 7) === i,
+      }))
+    } else {
+      seriesTitle = "Omset Bulanan"
+      series = []
+      for (let y = a.y, m = a.m; y < today.y || (y === today.y && m <= today.m); m === 11 ? (y++, m = 0) : m++) {
+        const yy = y, mm = m
+        series.push({ label: `${MONTHS[mm]}${a.y !== today.y ? " " + String(yy).slice(2) : ""}`, match: (p) => inRange(p) && p.y === yy && p.m === mm })
+      }
+    }
+    inNow = inRange
+    inPrevToDate = (p) => dayNo(p) >= pFrom && dayNo(p) < from
+    paceNowIdx = (p) => (inRange(p) ? dayNo(p) - from : -1)
+    pacePrevIdx = (p) => (dayNo(p) >= pFrom && dayNo(p) < from ? dayNo(p) - pFrom : -1)
+    paceNowLen = len; pacePrevLen = len
+    paceLabels = Array.from({ length: len }, (_, i) => shortYmd(fromDayNo(from + i)))
   } else {
     periodLabel = `Tahun ${today.y}`
-    compareLabel = "vs tahun lalu"; nowLabel = "Tahun ini"; prevLabel = "Tahun lalu"; seriesTitle = "Omset tahunan"
+    compareLabel = "vs tahun lalu"; nowLabel = "Tahun ini"; prevLabel = "Tahun lalu"; seriesTitle = "Omset Tahunan"
     series = Array.from({ length: 5 }, (_, k) => {
       const y = today.y - 4 + k
       return { label: `${y}`, match: (p: Ymd) => p.y === y }
@@ -172,12 +218,14 @@ export function shortDate(d: Date) {
 
 /* ---------- query ---------- */
 
-export async function getDashboardData(period: Period, regional?: Regional) {
-  const now = new Date()
-  const t = wib(now)
+export async function getDashboardData(period: Period, regional?: Regional, opts: { asOf?: Date; range?: DayRange } = {}) {
+  const now = opts.asOf ?? new Date()
+  const range = opts.range
+  const t = range ? fromDayNo(Math.min(range.to, dayNo(wib(now)))) : wib(now)
   // earliest date any section needs: 5y series (year) / 12m series (month) / last week (week)
   const from =
-    period === "year" ? { y: t.y - 4, m: 0, d: 1 }
+    period === "range" && range ? fromDayNo(Math.max(range.from, dayNo(t) - MAX_RANGE_DAYS) * 2 - dayNo(t) - 1)
+    : period === "year" ? { y: t.y - 4, m: 0, d: 1 }
     : period === "month" ? { y: t.m >= 11 ? t.y : t.y - 1, m: (t.m + 1) % 12, d: 1 }
     : fromDayNo(dayNo(t) - weekday(t) - 7)
   // the busy calendar also needs this month
@@ -209,7 +257,7 @@ export async function getDashboardData(period: Period, regional?: Regional) {
   ])
 
   return {
-    ...buildDashboard(units, period, now),
+    ...buildDashboard(units, period, now, range),
     recentOrders: recent.map((u) => ({
       id: u.id,
       owner: u.ownerName,

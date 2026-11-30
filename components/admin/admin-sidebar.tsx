@@ -1,10 +1,10 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { usePathname } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
-import { LayoutDashboard, Car, ClipboardCheck, Users, Download, Menu, X, ChevronRight, type LucideIcon } from "lucide-react"
+import { LayoutDashboard, Car, ClipboardCheck, Users, Download, Menu, X, ChevronRight, Moon, Sun, type LucideIcon } from "lucide-react"
 
 interface AdminSidebarProps {
   userName: string
@@ -16,6 +16,14 @@ type NavLink = { href: string; label: string; icon: LucideIcon }
 
 export function AdminSidebar({ userName, roleLabel, isSuperAdmin }: AdminSidebarProps) {
   const [open, setOpen] = useState(false)
+  const [dark, setDark] = useState(false)
+  useEffect(() => setDark(document.documentElement.classList.contains("dark")), [])
+  function toggleDark() {
+    const next = !dark
+    setDark(next)
+    document.documentElement.classList.toggle("dark", next)
+    try { localStorage.setItem("theme", next ? "dark" : "light") } catch {}
+  }
   const pathname = usePathname()
 
   const groups: { title: string; links: NavLink[] }[] = [
@@ -79,13 +87,26 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin }: AdminSidebar
         ))}
       </nav>
 
-      <div className="p-3">
+      <div className="space-y-2 p-3">
+        <button
+          type="button"
+          onClick={toggleDark}
+          role="switch"
+          aria-checked={dark}
+          className="flex w-full items-center gap-2.5 rounded-full px-3 py-2 text-sm font-semibold text-[#535862] hover:bg-[#F5F5F7] hover:text-[#181D27]"
+        >
+          {dark ? <Sun size={18} /> : <Moon size={18} />}
+          <span className="flex-1 text-left">Mode gelap</span>
+          <span className={`relative h-5 w-9 rounded-full transition duration-200 ${dark ? "bg-[#6250d6]" : "bg-[#D5D7DA]"}`}>
+            <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-[#fff] transition-all duration-200 ${dark ? "left-[18px]" : "left-0.5"}`} />
+          </span>
+        </button>
         <Link
           href="/admin/profile"
           onClick={() => setOpen(false)}
-          className="flex items-center gap-3 rounded-lg border border-[#E9EAEB] bg-[#FAFAFA] p-3 hover:bg-[#F5F5F7]"
+          className="flex items-center gap-3 rounded-full border border-[#E9EAEB] bg-[#FAFAFA] py-2 pl-2 pr-3 hover:bg-[#F5F5F7]"
         >
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#F2F4F7] text-sm font-bold text-[#344054]">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E9EAEB] text-sm font-bold text-[#344054]">
             {userName.slice(0, 1).toUpperCase()}
           </div>
           <div className="min-w-0 flex-1">

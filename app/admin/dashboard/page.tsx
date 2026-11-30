@@ -2,7 +2,8 @@ import Link from "next/link"
 import { Car, Wallet, Banknote, Clock, ClipboardList, ArrowUpRight, ArrowDownRight, CalendarDays, type LucideIcon } from "lucide-react"
 import { requireAuth } from "@/lib/session"
 import { scopedRegional } from "@/lib/permissions"
-import { getDashboardData, PERIODS, type Period } from "@/lib/db/dashboard"
+import { getDashboardData, parseDay, endOfMonth, type Period } from "@/lib/db/dashboard"
+import { PeriodPicker } from "@/components/admin/period-picker"
 import { OmsetChart, PaceChart, PaymentSegmentBar, BrandBars, Sparkline, BusyCalendar } from "@/components/admin/dashboard-charts"
 
 const rupiah = (n: number) => "Rp " + n.toLocaleString("id-ID")
@@ -14,11 +15,19 @@ const MONTH_LABEL = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Ju
 const pct = (now: number, prev: number) => (prev === 0 ? 0 : ((now - prev) / prev) * 100)
 const cum = (a: number[]) => a.reduce<number[]>((acc, v) => [...acc, (acc.at(-1) ?? 0) + v], [])
 
-export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
+const ymd = (t: Date) => new Date(t.getTime() + 7 * 3600_000).toISOString().slice(0, 10) // WIB date
+const fromDay = (n: number) => new Date(n * 86_400_000).toISOString().slice(0, 10)
+
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ period?: string; m?: string; from?: string; to?: string }> }) {
   const session = await requireAuth()
-  const { period: p } = await searchParams
-  const period: Period = p === "week" || p === "year" ? p : "month"
-  const d = await getDashboardData(period, scopedRegional(session))
+  const sp = await searchParams
+  const now = new Date()
+  const today = ymd(now)
+  const rFrom = parseDay(sp.from), rTo = parseDay(sp.to)
+  const period: Period = sp.period === "week" || sp.period === "year" ? sp.period : sp.period === "range" && rFrom !== null && rTo !== null ? "range" : "month"
+  const range = period === "range" ? { from: Math.min(rFrom!, rTo!), to: Math.max(rFrom!, rTo!) } : undefined
+  const asOf = period === "month" ? endOfMonth(sp.m, now) : now
+  const d = await getDashboardData(period, scopedRegional(session), { asOf, range })
 
   return (
     <div className="space-y-5">
@@ -32,25 +41,18 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             <CalendarDays size={14} /> {d.periodLabel} · {d.compareLabel}
           </p>
         </div>
-        <nav className="glass inline-flex self-start rounded-full border border-white/70 p-1 sm:self-auto" aria-label="Periode">
-          {PERIODS.map((o) => (
-            <Link
-              key={o.value}
-              href={`?period=${o.value}`}
-              aria-current={o.value === period ? "page" : undefined}
-              className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition duration-200 ${
-                o.value === period ? "bg-[#181D27] text-white" : "text-[#535862] hover:bg-white/70 hover:text-[#181D27]"
-              }`}
-            >
-              {o.label}
-            </Link>
-          ))}
-        </nav>
+        <PeriodPicker
+          period={period}
+          month={ymd(asOf).slice(0, 7)}
+          from={range ? fromDay(range.from) : today.slice(0, 8) + "01"}
+          to={range ? fromDay(range.to) : today}
+          max={today}
+        />
       </div>
 
       {/* KPI row */}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
-        <Kpi tone="violet" label="Mobil masuk" icon={Car} value={d.carsIn.now.toLocaleString("id-ID")} unit="unit" now={d.carsIn.now} prev={d.carsIn.prev} compare={d.compareLabel} spark={cum(d.paceNow)} />
+        <Kpi tone="violet" label="Mobil Masuk" icon={Car} value={d.carsIn.now.toLocaleString("id-ID")} unit="unit" now={d.carsIn.now} prev={d.carsIn.prev} compare={d.compareLabel} spark={cum(d.paceNow)} />
         <Kpi tone="orange" label="Omset" icon={Wallet} value={rupiahShort(d.omset.now)} now={d.omset.now} prev={d.omset.prev} compare={d.compareLabel} spark={d.series.map((s) => s.omset)} />
         <Kpi tone="rose" label="Revenue" icon={Banknote} value={rupiahShort(d.revenue.now)} now={d.revenue.now} prev={d.revenue.prev} compare={d.compareLabel} spark={d.series.map((s) => s.revenue)} />
         <Kpi tone="amber" label="Outstanding" icon={Clock} value={rupiahShort(d.outstanding.now)} now={d.outstanding.now} prev={d.outstanding.prev} compare={d.compareLabel} spark={d.series.map((s) => s.omset - s.revenue)} upIsBad />
@@ -64,7 +66,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <div className="mt-3"><OmsetChart data={d.series} /></div>
         </Card>
         <Card className="xl:col-span-2">
-          <CardHeader title="Mobil masuk" />
+          <CardHeader title="Mobil Masuk" />
           <div className="mt-3">
             <PaceChart now={d.paceNow} prev={d.pacePrev} labels={d.paceLabels} nowLabel={d.nowLabel} prevLabel={d.prevLabel} />
           </div>
@@ -76,7 +78,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <Card className="xl:col-span-3" flush>
           <div className="px-5 pt-5">
             <CardHeader
-              title="Order terbaru"
+              title="Order Terbaru"
               action={<Link href="/admin/units" className="text-sm font-semibold text-[#181D27] underline-offset-4 hover:underline">Lihat semua</Link>}
             />
           </div>
@@ -122,18 +124,18 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </Card>
 
         <Card className="xl:col-span-2">
-          <CardHeader title={`Kalender kesibukan · ${MONTH_LABEL[d.calendar.month]} ${d.calendar.year}`} />
+          <CardHeader title={`Kalender Kesibukan · ${MONTH_LABEL[d.calendar.month]} ${d.calendar.year}`} />
           <div className="mt-4"><BusyCalendar {...d.calendar} /></div>
         </Card>
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card>
-          <CardHeader title="Status pembayaran" />
+          <CardHeader title="Status Pembayaran" />
           <div className="mt-4"><PaymentSegmentBar parts={d.paymentStatus} /></div>
         </Card>
         <Card>
-          <CardHeader title="Merek mobil" />
+          <CardHeader title="Merek Mobil" />
           <div className="mt-4"><BrandBars data={d.brands} /></div>
         </Card>
       </div>
@@ -160,11 +162,11 @@ function CardHeader({ title, subtitle, action }: { title: string; subtitle?: str
 }
 
 const TONES = {
-  violet: { bg: "#EEEBFC", fg: "#6250d6" },
-  orange: { bg: "#FDEDE6", fg: "#c2501f" },
-  rose: { bg: "#FCEAF1", fg: "#c0436f" },
-  amber: { bg: "#FDF3DC", fg: "#a36b00" },
-  slate: { bg: "#F2F4F7", fg: "#475467" },
+  violet: { fg: "#6250d6" },
+  orange: { fg: "#c2501f" },
+  rose: { fg: "#c0436f" },
+  amber: { fg: "#a36b00" },
+  slate: { fg: "#667085" },
 }
 
 function Kpi({ tone, label, icon: Icon, value, unit, now, prev, compare, spark, upIsBad }: {
@@ -176,7 +178,7 @@ function Kpi({ tone, label, icon: Icon, value, unit, now, prev, compare, spark, 
   return (
     <Card>
       <div className="flex items-center gap-2">
-        <span className="flex h-7 w-7 items-center justify-center rounded-full" style={{ background: TONES[tone].bg, color: TONES[tone].fg }}>
+        <span className="flex h-7 w-7 items-center justify-center rounded-full" style={{ background: `color-mix(in srgb, ${TONES[tone].fg} 13%, transparent)`, color: TONES[tone].fg }}>
           <Icon size={15} />
         </span>
         <p className="text-xs font-medium text-[#535862]">{label}</p>

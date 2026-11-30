@@ -112,7 +112,7 @@ export default async function WorkOrderPage({
         </div>
 
         {/* ===== PAGE 1: Work Order Detail ===== */}
-        <div className="page-break relative rounded-lg border border-[#E9EAEB] bg-white p-10 print:rounded-none print:border-0 ">
+        <div className="paper page-break relative rounded-lg border border-[#E9EAEB] bg-white p-10 print:rounded-none print:border-0 ">
           {/* Header */}
           <div className="flex items-end justify-between gap-6">
             <div>

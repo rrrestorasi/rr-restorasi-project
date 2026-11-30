@@ -35,7 +35,11 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="id">
+    <html lang="id" suppressHydrationWarning>
+      <head>
+        {/* apply saved theme before paint (no flash) */}
+        <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}` }} />
+      </head>
       <body className={`${jakartaSans.variable} ${montserrat.variable} font-[family-name:var(--font-jakarta)] antialiased`}>
         <SessionProvider>{children}</SessionProvider>
         <Analytics />

@@ -12,11 +12,12 @@ const C = {
   vTop: "#9b90ea",
   s2: "#eb6834",
   s2Top: "#f6a37f",
-  muted: "#B4B8C0",
-  grid: "rgba(24,29,39,0.07)",
-  text: "#181D27",
-  text2: "#535862",
-  text3: "#98A2B3",
+  // neutrals come from CSS vars so they follow light/dark (globals.css)
+  muted: "var(--chart-muted)",
+  grid: "var(--chart-grid)",
+  text: "var(--chart-text)",
+  text2: "var(--chart-text2)",
+  text3: "var(--chart-text3)",
   good: "#0ca30c",
   warning: "#fab219",
   critical: "#d03b3b",
@@ -320,13 +321,13 @@ export function PaceChart({ now, prev, labels, nowLabel, prevLabel }: {
               <path d={areaA} fill={`url(#fill-${gid})`} />
               <path d={smooth(ptsB)} fill="none" stroke={C.muted} strokeWidth={2} strokeLinecap="round" />
               <path d={lineA} fill="none" stroke={`url(#stroke-${gid})`} strokeWidth={2.5} strokeLinecap="round" />
-              {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={padT} y2={y(0)} stroke="rgba(24,29,39,0.15)" />}
+              {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={padT} y2={y(0)} stroke="var(--chart-grid-strong)" />}
               {[{ s: b, c: C.muted }, { s: a, c: C.v }].map(({ s, c }) => {
                 const i = hover !== null ? Math.min(hover, s.length - 1) : s.length - 1
                 return (
                   <g key={c}>
                     <circle cx={x(i)} cy={y(s[i])} r={9} fill={c} opacity={0.15} />
-                    <circle cx={x(i)} cy={y(s[i])} r={4} fill={c} stroke="#fff" strokeWidth={2} />
+                    <circle cx={x(i)} cy={y(s[i])} r={4} fill={c} stroke="var(--chart-surface)" strokeWidth={2} />
                   </g>
                 )
               })}
@@ -542,7 +543,7 @@ export function BusyCalendar({ year, month, counts }: { year: number; month: num
                   width: d,
                   height: d,
                   transform: active ? "scale(1.15)" : undefined,
-                  background: c === 0 ? "#E4E7EC" : `radial-gradient(circle at 35% 30%, ${C.s1Top}, ${C.s1})`,
+                  background: c === 0 ? "var(--chart-empty)" : `radial-gradient(circle at 35% 30%, ${C.s1Top}, ${C.s1})`,
                   opacity: c === 0 ? 1 : 0.45 + 0.55 * (c / max),
                 }}
               />
@@ -561,7 +562,7 @@ export function BusyCalendar({ year, month, counts }: { year: number; month: num
         Sepi
         {[0, 0.34, 0.67, 1].map((t) => {
           const d = t === 0 ? 5 : Math.max(8, Math.sqrt(t) * 16)
-          return <span key={t} className="rounded-full" style={{ width: d, height: d, background: t === 0 ? "#E4E7EC" : C.s1, opacity: t === 0 ? 1 : 0.45 + 0.55 * t }} />
+          return <span key={t} className="rounded-full" style={{ width: d, height: d, background: t === 0 ? "var(--chart-empty)" : C.s1, opacity: t === 0 ? 1 : 0.45 + 0.55 * t }} />
         })}
         Ramai
       </div>
