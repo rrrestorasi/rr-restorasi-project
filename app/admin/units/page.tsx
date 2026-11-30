@@ -4,6 +4,8 @@ import { getUnits } from "@/lib/db/units"
 import { UnitTable } from "@/components/admin/unit-table"
 import Link from "next/link"
 import { SearchInput } from "@/components/admin/search-input"
+import { UnitListControls } from "@/components/admin/unit-list-controls"
+import { monthRange, parseUnitSort } from "@/lib/db/unit-sort"
 import type { Regional } from "@prisma/client"
 
 const REGIONAL_FILTERS = [
@@ -19,11 +21,13 @@ const STATUS_FILTERS = [
   { label: "Selesai", value: "completed" },
 ]
 
-function buildUnitsHref(params: { regional?: string; status?: string; q?: string; page?: number }) {
+function buildUnitsHref(params: { regional?: string; status?: string; q?: string; month?: string; sort?: string; page?: number }) {
   const qs = new URLSearchParams()
   if (params.regional) qs.set("regional", params.regional)
   if (params.status) qs.set("status", params.status)
   if (params.q) qs.set("q", params.q)
+  if (params.month) qs.set("month", params.month)
+  if (params.sort && params.sort !== "recent") qs.set("sort", params.sort)
   if (params.page && params.page > 1) qs.set("page", String(params.page))
   const str = qs.toString()
   return str ? `/admin/units?${str}` : "/admin/units"
@@ -32,7 +36,7 @@ function buildUnitsHref(params: { regional?: string; status?: string; q?: string
 export default async function UnitsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string; regional?: string; status?: string; q?: string }>
+  searchParams: Promise<{ page?: string; regional?: string; status?: string; q?: string; month?: string; sort?: string }>
 }) {
   const session = await requireAuth()
   const params = await searchParams
@@ -49,7 +53,11 @@ export default async function UnitsPage({
     activeStatus === "completed" ? "COMPLETED" : activeStatus === "pending" ? "PENDING" : undefined
 
   const q = params.q?.trim() || undefined
-  const result = await getUnits({ regional: filterRegional, status: filterStatus, q, page })
+  const month = monthRange(params.month) ? params.month! : ""
+  const sort = parseUnitSort(params.sort)
+  const result = await getUnits({ regional: filterRegional, status: filterStatus, q, month, sort, page })
+  const keep = { q, month: month || undefined, sort }
+  const thisMonth = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 7)
   const activeRegional = params.regional ?? ""
 
   return (
@@ -80,7 +88,7 @@ export default async function UnitsPage({
               return (
                 <Link
                   key={f.value}
-                  href={buildUnitsHref({ regional: activeRegional || undefined, status: f.value || undefined, q })}
+                  href={buildUnitsHref({ regional: activeRegional || undefined, status: f.value || undefined, ...keep })}
                   className={`flex-1 whitespace-nowrap rounded-full px-3 py-1.5 text-center text-sm font-semibold transition duration-200 sm:flex-none ${
                     isActive ? "bg-[#181D27] text-white" : "text-[#717680] hover:bg-white/60 hover:text-[#414651]"
                   }`}
@@ -99,7 +107,7 @@ export default async function UnitsPage({
                   return (
                     <Link
                       key={f.value}
-                      href={buildUnitsHref({ regional: f.value || undefined, status: activeStatus || undefined, q })}
+                      href={buildUnitsHref({ regional: f.value || undefined, status: activeStatus || undefined, ...keep })}
                       className={`whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-semibold transition duration-200 ${
                         isActive ? "bg-white text-[#181D27] ring-1 ring-black/5" : "text-[#717680] hover:bg-white/60 hover:text-[#414651]"
                       }`}
@@ -115,10 +123,13 @@ export default async function UnitsPage({
         <SearchInput placeholder="Cari nopol, pemilik, atau merek" />
       </div>
 
+      <UnitListControls month={month} sort={sort} max={thisMonth} />
+
       <UnitTable
         data={result.data}
         showRegional={isSuperAdmin}
-        searching={!!q}
+        searching={!!q || !!month}
+        sort={sort}
         page={result.page}
         totalPages={result.totalPages}
       />

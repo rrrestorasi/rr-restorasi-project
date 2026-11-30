@@ -1,7 +1,9 @@
 "use client"
 
 import { EmptyState } from "@/components/admin/empty-state"
-import { SearchX, Car } from "lucide-react"
+import { SearchX, Car, ArrowDown, ArrowUp, ArrowDownUp } from "lucide-react"
+import { useSetParam } from "@/components/admin/unit-list-controls"
+import type { UnitSort } from "@/lib/db/unit-sort"
 
 import { useState, useTransition } from "react"
 import Link from "next/link"
@@ -24,9 +26,24 @@ interface UnitTableProps {
   totalPages: number
   showRegional: boolean
   searching?: boolean
+  sort?: UnitSort
 }
 
-export function UnitTable({ data, page, totalPages, showRegional, searching }: UnitTableProps) {
+export function UnitTable({ data, page, totalPages, showRegional, searching, sort = "recent" }: UnitTableProps) {
+  const setParam = useSetParam()
+  // Click a date header: newest/nearest first, click again to flip.
+  const SortTh = ({ label, desc, asc }: { label: string; desc: UnitSort; asc: UnitSort }) => {
+    const on = sort === desc || sort === asc
+    const next = sort === desc ? asc : desc
+    return (
+      <th className="px-4 py-2.5 text-left text-xs font-medium text-[#717680]" aria-sort={on ? (sort === asc ? "ascending" : "descending") : undefined}>
+        <button type="button" onClick={() => setParam("sort", next)} className={`inline-flex items-center gap-1 rounded-full hover:text-[#181D27] ${on ? "text-[#181D27]" : ""}`}>
+          {label}
+          {on ? (sort === asc ? <ArrowUp size={12} /> : <ArrowDown size={12} />) : <ArrowDownUp size={12} className="opacity-40" />}
+        </button>
+      </th>
+    )
+  }
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
   const [deleteTarget, setDeleteTarget] = useState<AdminUnit | null>(null)
@@ -60,9 +77,10 @@ export function UnitTable({ data, page, totalPages, showRegional, searching }: U
             <tr className="border-b border-black/5 bg-white/50">
               <th className="px-4 py-2.5 text-left text-xs font-medium text-[#717680]">Kendaraan</th>
               <th className="px-4 py-2.5 text-left text-xs font-medium text-[#717680]">Pemilik</th>
-              <th className="px-4 py-2.5 text-left text-xs font-medium text-[#717680]">Nomor Polisi</th>
+              <th className="whitespace-nowrap px-4 py-2.5 text-left text-xs font-medium text-[#717680]">Nomor Polisi</th>
               {showRegional && <th className="px-4 py-2.5 text-left text-xs font-medium text-[#717680]">Cabang</th>}
-              <th className="px-4 py-2.5 text-left text-xs font-medium text-[#717680]">Est. Keluar</th>
+              <SortTh label="Tgl. Masuk" desc="entry_desc" asc="entry_asc" />
+              <SortTh label="Est. Keluar" desc="exit_desc" asc="exit_asc" />
               <th className="px-4 py-2.5 text-left text-xs font-medium text-[#717680]">Status</th>
               <th className="px-4 py-2.5 text-left text-xs font-medium text-[#717680]">Task</th>
               <th className="px-4 py-2.5" />
@@ -71,7 +89,7 @@ export function UnitTable({ data, page, totalPages, showRegional, searching }: U
           <tbody>
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={showRegional ? 8 : 7}>{empty}</td>
+                <td colSpan={showRegional ? 9 : 8}>{empty}</td>
               </tr>
             )}
             {filtered.map((unit) => (
@@ -83,13 +101,16 @@ export function UnitTable({ data, page, totalPages, showRegional, searching }: U
                   {unit.unitBrand} {unit.unitModel}
                 </td>
                 <td className="px-4 py-3 text-sm text-[#414651]">{unit.ownerName}</td>
-                <td className="px-4 py-3 text-sm text-[#414651]">{unit.plateNumber}</td>
+                <td className="whitespace-nowrap px-4 py-3 text-sm text-[#414651]">{unit.plateNumber}</td>
                 {showRegional && (
                   <td className="px-4 py-3 text-sm text-[#414651]">
                     {REGIONAL_LABEL[unit.regional] ?? unit.regional}
                   </td>
                 )}
-                <td className="px-4 py-3 text-sm text-[#414651]">
+                <td className="whitespace-nowrap px-4 py-3 text-sm text-[#414651]">
+                  {format(new Date(unit.entryDate), "d MMM yyyy", { locale: id })}
+                </td>
+                <td className="whitespace-nowrap px-4 py-3 text-sm text-[#414651]">
                   {format(new Date(unit.estimatedExit), "d MMM yyyy", { locale: id })}
                 </td>
                 <td className="px-4 py-3">
@@ -169,6 +190,10 @@ export function UnitTable({ data, page, totalPages, showRegional, searching }: U
                   <p className="text-[#414651]">{REGIONAL_LABEL[unit.regional] ?? unit.regional}</p>
                 </div>
               )}
+              <div>
+                <p className="text-xs text-[#717680]">Tgl. Masuk</p>
+                <p className="text-[#414651]">{format(new Date(unit.entryDate), "d MMM yyyy", { locale: id })}</p>
+              </div>
               <div>
                 <p className="text-xs text-[#717680]">Est. Keluar</p>
                 <p className="text-[#414651]">{format(new Date(unit.estimatedExit), "d MMM yyyy", { locale: id })}</p>

@@ -1,3 +1,4 @@
+import { monthRange, type UnitSort } from "@/lib/db/unit-sort"
 import { prisma } from "@/lib/prisma"
 import { tokenWhere } from "@/lib/utils/search"
 import { computeOverallStatus } from "@/lib/utils/status"
@@ -66,15 +67,20 @@ export async function getUnits({
   regional,
   status,
   q,
+  month,
+  sort = "recent",
   page = 1,
   pageSize = 10,
 }: {
   regional?: Regional
   status?: "PENDING" | "COMPLETED"
   q?: string
+  month?: string
+  sort?: UnitSort
   page?: number
   pageSize?: number
 }): Promise<PaginatedResult<AdminUnit>> {
+  const range = monthRange(month)
   const statusWhere =
     status === "COMPLETED"
       ? { AND: [{ tasks: { some: {} } }, { NOT: { tasks: { some: { taskStatus: "PENDING" as const } } } }] }
@@ -87,14 +93,23 @@ export async function getUnits({
       regional ? { regional } : {},
       statusWhere,
       tokenWhere(q, ["plateNumber", "ownerName", "unitBrand", "unitModel", "phone"], "plateNumber"),
+      range ? { entryDate: { gte: range[0], lt: range[1] } } : {},
     ],
   }
+  const orderBy = [
+    sort === "entry_desc" ? { entryDate: "desc" as const }
+    : sort === "entry_asc" ? { entryDate: "asc" as const }
+    : sort === "exit_asc" ? { estimatedExit: "asc" as const }
+    : sort === "exit_desc" ? { estimatedExit: "desc" as const }
+    : {},
+    { createdAt: "desc" as const },
+  ].filter((o) => Object.keys(o).length)
 
   const [raw, total] = await Promise.all([
     prisma.workshopUnit.findMany({
       where,
       select: ADMIN_UNIT_SELECT,
-      orderBy: { createdAt: "desc" },
+      orderBy,
       skip: (page - 1) * pageSize,
       take: pageSize,
     }),
