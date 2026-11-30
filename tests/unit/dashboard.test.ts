@@ -8,6 +8,7 @@ const NOW = new Date("2026-11-30T03:00:00Z")
 const at = (iso: string) => new Date(new Date(iso + "+07:00").getTime())
 const unit = (iso: string, o: Partial<DashUnit> = {}): DashUnit => ({
   entryDate: at(iso),
+  estimatedExit: new Date(at(iso).getTime() + 3 * 86_400_000), // leaves 3 days later
   paidAmount: 0,
   paymentStatus: "UNPAID",
   unitBrand: "Toyota",
@@ -101,5 +102,19 @@ describe("picked month", () => {
   it("future / bad month falls back to now", () => {
     expect(endOfMonth("2027-02", NOW)).toEqual(NOW)
     expect(endOfMonth("x", NOW)).toEqual(NOW)
+  })
+})
+
+describe("revenue follows the exit date", () => {
+  it("counts paid amounts of cars leaving in the period, up to today", () => {
+    const d = buildDashboard([
+      unit("2026-10-20T09:00:00", { paidAmount: 700_000, estimatedExit: at("2026-11-02T09:00:00") }), // entered Oct, leaves Nov → Nov revenue
+      unit("2026-11-20T09:00:00", { paidAmount: 500_000, estimatedExit: at("2026-12-05T09:00:00") }), // leaves in Dec → not yet
+      unit("2026-11-10T09:00:00", { paidAmount: 5_000_000 }), // paid more than the bill → capped at 1M
+    ], "month", NOW)
+    expect(d.revenue.now).toBe(1_700_000)
+    expect(d.omset.now).toBe(2_000_000) // omset still by entry date (2 units in Nov)
+    expect(d.outstanding.now).toBe(500_000) // 2M billed − 1.5M paid on Nov entries
+    expect(d.series.at(-1)).toMatchObject({ omset: 2_000_000, paid: 1_500_000, revenue: 1_700_000 })
   })
 })

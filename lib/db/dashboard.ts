@@ -40,6 +40,7 @@ export function endOfMonth(v: string | undefined, now: Date) {
 
 export type DashUnit = {
   entryDate: Date
+  estimatedExit: Date
   paidAmount: number
   paymentStatus: PaymentStatus
   unitBrand: string
@@ -54,13 +55,14 @@ export function unitTotal(u: Pick<DashUnit, "tasks" | "adjustments">) {
   return Math.max(0, sub + adj)
 }
 
-type Agg = { cars: number; omset: number; revenue: number; orders: number }
-const zero = (): Agg => ({ cars: 0, omset: 0, revenue: 0, orders: 0 })
+// Omset/paid/orders follow the entry date; revenue follows the (estimated) exit date.
+type Agg = { cars: number; omset: number; paid: number; orders: number; revenue: number }
+const zero = (): Agg => ({ cars: 0, omset: 0, paid: 0, orders: 0, revenue: 0 })
+const received = (u: DashUnit) => Math.min(u.paidAmount, unitTotal(u))
 function add(a: Agg, u: DashUnit) {
-  const total = unitTotal(u)
   a.cars += 1
-  a.omset += total
-  a.revenue += Math.min(u.paidAmount, total)
+  a.omset += unitTotal(u)
+  a.paid += received(u)
   a.orders += u.tasks.length
 }
 
@@ -126,6 +128,13 @@ export function buildDashboard(units: DashUnit[], period: Period, now: Date) {
   const brandCount = new Map<string, { name: string; count: number }>()
 
   for (const { u, p } of rows) {
+    // revenue: cars that (are estimated to) leave in the period, up to today
+    const x = wib(u.estimatedExit)
+    if (dayNo(x) <= todayNo) {
+      series.forEach((s, i) => { if (s.match(x)) buckets[i].revenue += received(u) })
+      if (inNow(x)) cur.revenue += received(u)
+      if (inPrevToDate(x)) prev.revenue += received(u)
+    }
     if (dayNo(p) > todayNo) continue // future-dated entries don't count yet
     series.forEach((s, i) => s.match(p) && add(buckets[i], u))
     if (inNow(p)) {
@@ -156,12 +165,12 @@ export function buildDashboard(units: DashUnit[], period: Period, now: Date) {
 
   return {
     periodLabel, compareLabel, nowLabel, prevLabel, seriesTitle,
-    series: series.map((s, i) => ({ label: s.label, omset: buckets[i].omset, revenue: buckets[i].revenue })),
+    series: series.map((s, i) => ({ label: s.label, omset: buckets[i].omset, paid: buckets[i].paid, revenue: buckets[i].revenue })),
     paceNow, pacePrev, paceLabels,
     carsIn: { now: cur.cars, prev: prev.cars },
     omset: { now: cur.omset, prev: prev.omset },
     revenue: { now: cur.revenue, prev: prev.revenue },
-    outstanding: { now: cur.omset - cur.revenue, prev: prev.omset - prev.revenue },
+    outstanding: { now: cur.omset - cur.paid, prev: prev.omset - prev.paid },
     ordersKpi: { now: cur.orders, prev: prev.orders },
     orderSpark: buckets.map((b) => b.orders),
     paymentStatus: (["PAID", "PARTIAL", "UNPAID"] as const).map((k) => ({ label: PAY_LABEL[k], value: pay[k] })),
@@ -195,9 +204,10 @@ export async function getDashboardData(period: Period, regional?: Regional, asOf
   // ponytail: loads every unit in range into memory (≈ hundreds/yr today); switch to SQL GROUP BY if it reaches tens of thousands
   const [units, recent] = await Promise.all([
     prisma.workshopUnit.findMany({
-      where: { ...where, entryDate: { gte: wibMidnightUtc(start) } },
+      // entered in range, or (for revenue) leaving in range after entering earlier
+      where: { ...where, OR: [{ entryDate: { gte: wibMidnightUtc(start) } }, { estimatedExit: { gte: wibMidnightUtc(start) } }] },
       select: {
-        entryDate: true, paidAmount: true, paymentStatus: true, unitBrand: true, unitModel: true,
+        entryDate: true, estimatedExit: true, paidAmount: true, paymentStatus: true, unitBrand: true, unitModel: true,
         tasks: { select: { price: true, taskStatus: true } },
         adjustments: { select: { type: true, value: true } },
       },

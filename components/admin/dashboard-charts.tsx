@@ -128,7 +128,7 @@ export function OmsetChart({ data }: { data: { label: string; omset: number; rev
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-4">
-          <LegendItem color={C.s1} label="Revenue (terbayar)" />
+          <LegendItem color={C.s1} label="Terbayar" />
           <LegendItem color={C.s2} label="Outstanding" />
         </div>
         <TableToggle on={table} set={setTable} />
@@ -140,7 +140,7 @@ export function OmsetChart({ data }: { data: { label: string; omset: number; rev
             <tr className="border-b border-[#E9EAEB] text-left text-xs text-[#717680]">
               <th className="py-2 font-medium">Periode</th>
               <th className="py-2 text-right font-medium">Omset</th>
-              <th className="py-2 text-right font-medium">Revenue</th>
+              <th className="py-2 text-right font-medium">Terbayar</th>
               <th className="py-2 text-right font-medium">Outstanding</th>
             </tr>
           </thead>
@@ -174,7 +174,7 @@ export function OmsetChart({ data }: { data: { label: string; omset: number; rev
                 <button
                   key={d.label}
                   type="button"
-                  aria-label={`${d.label}: omset ${rupiah(d.omset)}, revenue ${rupiah(d.revenue)}, outstanding ${rupiah(out)}`}
+                  aria-label={`${d.label}: omset ${rupiah(d.omset)}, terbayar ${rupiah(d.revenue)}, outstanding ${rupiah(out)}`}
                   className="relative flex h-full flex-1 flex-col items-center justify-end outline-none"
                   onMouseEnter={() => setHover(i)}
                   onFocus={() => setHover(i)}
@@ -218,7 +218,7 @@ export function OmsetChart({ data }: { data: { label: string; omset: number; rev
               y={H - (data[hover].omset / max) * H}
               title={`${data[hover].label} · Omset Rp ${money(data[hover].omset)}`}
               rows={[
-                { color: C.s1, label: "Revenue", value: rupiah(data[hover].revenue) },
+                { color: C.s1, label: "Terbayar", value: rupiah(data[hover].revenue) },
                 { color: C.s2, label: "Outstanding", value: rupiah(data[hover].omset - data[hover].revenue) },
               ]}
             />

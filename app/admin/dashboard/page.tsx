@@ -1,6 +1,6 @@
 import { EmptyState } from "@/components/admin/empty-state"
 import Link from "next/link"
-import { Car, Wallet, Banknote, Clock, ClipboardList, ArrowUpRight, ArrowDownRight, type LucideIcon } from "lucide-react"
+import { Car, Wallet, Banknote, Clock, ClipboardList, ArrowUpRight, ArrowDownRight, Info, type LucideIcon } from "lucide-react"
 import { requireAuth } from "@/lib/session"
 import { scopedRegional } from "@/lib/permissions"
 import { getDashboardData, endOfMonth, type Period } from "@/lib/db/dashboard"
@@ -36,18 +36,18 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
       {/* KPI row */}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
-        <Kpi tone="violet" label="Mobil Masuk" icon={Car} value={d.carsIn.now.toLocaleString("id-ID")} unit="unit" now={d.carsIn.now} prev={d.carsIn.prev} compare={d.compareLabel} spark={cum(d.paceNow)} />
-        <Kpi tone="orange" label="Omset" icon={Wallet} value={rupiahShort(d.omset.now)} now={d.omset.now} prev={d.omset.prev} compare={d.compareLabel} spark={d.series.map((s) => s.omset)} />
-        <Kpi tone="rose" label="Revenue" icon={Banknote} value={rupiahShort(d.revenue.now)} now={d.revenue.now} prev={d.revenue.prev} compare={d.compareLabel} spark={d.series.map((s) => s.revenue)} />
-        <Kpi tone="amber" label="Outstanding" icon={Clock} value={rupiahShort(d.outstanding.now)} now={d.outstanding.now} prev={d.outstanding.prev} compare={d.compareLabel} spark={d.series.map((s) => s.omset - s.revenue)} upIsBad />
-        <Kpi tone="slate" label="Orders" icon={ClipboardList} value={d.ordersKpi.now.toLocaleString("id-ID")} unit="pengerjaan" now={d.ordersKpi.now} prev={d.ordersKpi.prev} compare={d.compareLabel} spark={d.orderSpark} />
+        <Kpi tone="violet" label="Mobil Masuk" hint="Jumlah unit yang masuk bengkel (berdasarkan tanggal masuk) di periode ini." icon={Car} value={d.carsIn.now.toLocaleString("id-ID")} unit="unit" now={d.carsIn.now} prev={d.carsIn.prev} compare={d.compareLabel} spark={cum(d.paceNow)} />
+        <Kpi tone="orange" label="Omset" hint="Total nilai tagihan (harga pengerjaan ± penyesuaian) dari unit yang masuk di periode ini." icon={Wallet} value={rupiahShort(d.omset.now)} now={d.omset.now} prev={d.omset.prev} compare={d.compareLabel} spark={d.series.map((s) => s.omset)} />
+        <Kpi tone="rose" label="Revenue" hint="Uang yang sudah diterima dari unit dengan tanggal keluar (estimasi) di periode ini, sampai hari ini." icon={Banknote} value={rupiahShort(d.revenue.now)} now={d.revenue.now} prev={d.revenue.prev} compare={d.compareLabel} spark={d.series.map((s) => s.revenue)} />
+        <Kpi tone="amber" label="Outstanding" hint="Sisa tagihan yang belum dibayar dari unit yang masuk di periode ini (omset − sudah dibayar)." icon={Clock} value={rupiahShort(d.outstanding.now)} now={d.outstanding.now} prev={d.outstanding.prev} compare={d.compareLabel} spark={d.series.map((s) => s.omset - s.paid)} upIsBad />
+        <Kpi tone="slate" label="Orders" hint="Jumlah pengerjaan (task) dari unit yang masuk di periode ini." icon={ClipboardList} value={d.ordersKpi.now.toLocaleString("id-ID")} unit="pengerjaan" now={d.ordersKpi.now} prev={d.ordersKpi.prev} compare={d.compareLabel} spark={d.orderSpark} />
       </div>
 
       {/* Charts */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-5">
         <Card className="xl:col-span-3">
           <CardHeader title={d.seriesTitle} />
-          <div className="mt-3"><OmsetChart data={d.series} /></div>
+          <div className="mt-3"><OmsetChart data={d.series.map((x) => ({ label: x.label, omset: x.omset, revenue: x.paid }))} /></div>
         </Card>
         <Card className="xl:col-span-2">
           <CardHeader title="Mobil Masuk" />
@@ -154,19 +154,28 @@ const TONES = {
   slate: { fg: "#667085" },
 }
 
-function Kpi({ tone, label, icon: Icon, value, unit, now, prev, compare, spark, upIsBad }: {
-  tone: keyof typeof TONES; label: string; icon: LucideIcon; value: string; unit?: string; now: number; prev: number; compare: string; spark: number[]; upIsBad?: boolean
+function Kpi({ tone, label, hint, icon: Icon, value, unit, now, prev, compare, spark, upIsBad }: {
+  tone: keyof typeof TONES; label: string; hint: string; icon: LucideIcon; value: string; unit?: string; now: number; prev: number; compare: string; spark: number[]; upIsBad?: boolean
 }) {
   const change = pct(now, prev)
   const up = change >= 0
   const good = upIsBad ? !up : up
   return (
-    <Card>
+    <Card className="relative hover:z-30 focus-within:z-30">
       <div className="flex items-center gap-2">
         <span className="kpi-icon flex h-7 w-7 items-center justify-center rounded-full" style={{ background: `color-mix(in srgb, ${TONES[tone].fg} 13%, transparent)`, color: TONES[tone].fg }}>
           <Icon size={15} />
         </span>
         <p className="text-xs font-medium text-[#535862]">{label}</p>
+        <span className="group relative ml-auto">
+          <button type="button" aria-label={`Info ${label}`} className="rounded-full p-0.5 text-[#A4A7AE] hover:text-[#414651] focus:text-[#414651] focus:outline-none">
+            <Info size={14} />
+          </button>
+          <span role="tooltip" className="pointer-events-none absolute right-0 top-full z-20 mt-1.5 w-56 rounded-lg border border-[#E9EAEB] bg-white px-3 py-2 text-xs leading-relaxed text-[#414651] opacity-0 transition duration-150 group-focus-within:opacity-100 group-hover:opacity-100">
+            {hint}
+            <span className="mt-1 block text-[#98A2B3]">Dibanding periode lalu sampai tanggal yang sama.</span>
+          </span>
+        </span>
       </div>
       <div className="mt-3 flex items-end justify-between gap-2">
         <p className="text-2xl font-semibold tracking-tight text-[#181D27]">
