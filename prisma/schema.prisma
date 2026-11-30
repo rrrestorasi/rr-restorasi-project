@@ -70,6 +70,29 @@ model UnitTask {
   @@map("unit_tasks")
 }
 
+model Receipt {
+  id           String      @id @default(uuid())
+  number       Int         @default(autoincrement())
+  type         ReceiptType
+  regional     Regional
+  customerName String
+  phone        String
+  plateNumber  String?
+  vehicleType  String
+  itemDesc     String?
+  notes        String?
+  photoUrls    String[]
+  receivedDate DateTime
+  createdAt    DateTime    @default(now())
+
+  @@map("receipts")
+}
+
+enum ReceiptType {
+  UNIT
+  BARANG
+}
+
 enum Regional {
   JKT
   SBY

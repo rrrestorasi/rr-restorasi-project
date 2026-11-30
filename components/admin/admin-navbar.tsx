@@ -17,6 +17,7 @@ export function AdminNavbar({ userName, isSuperAdmin }: AdminNavbarProps) {
   const navLinks = [
     { href: "/admin/dashboard", label: "Dashboard" },
     { href: "/admin/units", label: "Unit Kendaraan" },
+    { href: "/admin/receipts", label: "Tanda Terima" },
     ...(isSuperAdmin
       ? [
           { href: "/admin/users", label: "Kelola Admin" },
