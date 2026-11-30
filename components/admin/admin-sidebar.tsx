@@ -1,10 +1,10 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
-import { LayoutDashboard, Car, ClipboardCheck, Users, Download, Menu, X, ChevronRight, type LucideIcon } from "lucide-react"
+import { LayoutDashboard, Car, ClipboardCheck, Users, Download, Menu, X, ChevronRight, ChevronDown, Check, Palette, type LucideIcon } from "lucide-react"
 
 interface AdminSidebarProps {
   userName: string
@@ -107,24 +107,7 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin }: AdminSidebar
       </nav>
 
       <div className="space-y-2 p-3">
-        <div className="px-4 pb-1">
-          <p className="mb-2 text-xs font-semibold text-[#717680]">Tema</p>
-          <div className="flex items-center gap-1.5" role="radiogroup" aria-label="Tema">
-            {THEMES.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                role="radio"
-                aria-checked={theme === t.id}
-                aria-label={t.label}
-                title={t.label}
-                onClick={() => pickTheme(t.id)}
-                className={`h-6 w-6 rounded-full border border-black/10 ring-offset-2 ring-offset-transparent ${theme === t.id ? "ring-2 ring-[#A4A7AE]" : ""}`}
-                style={{ background: t.swatch }}
-              />
-            ))}
-          </div>
-        </div>
+        <ThemeMenu theme={theme} onPick={pickTheme} />
         <Link
           href="/admin/profile"
           onClick={() => setOpen(false)}
@@ -179,5 +162,64 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin }: AdminSidebar
         </div>
       )}
     </>
+  )
+}
+
+/** Compact theme dropdown; opens upward from the sidebar footer. */
+function ThemeMenu({ theme, onPick }: { theme: ThemeId; onPick: (t: ThemeId) => void }) {
+  const [open, setOpen] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+  const current = THEMES.find((t) => t.id === theme) ?? THEMES[0]
+
+  useEffect(() => {
+    if (!open) return
+    const close = (e: MouseEvent | KeyboardEvent) => {
+      if (e instanceof KeyboardEvent ? e.key === "Escape" : !box.current?.contains(e.target as Node)) setOpen(false)
+    }
+    document.addEventListener("mousedown", close)
+    document.addEventListener("keydown", close)
+    return () => {
+      document.removeEventListener("mousedown", close)
+      document.removeEventListener("keydown", close)
+    }
+  }, [open])
+
+  return (
+    <div ref={box} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        className="flex w-full items-center gap-3 rounded-full px-4 py-3 text-sm font-semibold text-[#535862] hover:bg-[#F5F5F7] hover:text-[#181D27]"
+      >
+        <Palette size={18} />
+        <span className="flex-1 text-left">Tema</span>
+        <span className="flex items-center gap-1.5 text-xs font-medium text-[#717680]">
+          <span className="h-3.5 w-3.5 rounded-full border border-black/10" style={{ background: current.swatch }} />
+          {current.label}
+        </span>
+        <ChevronDown size={14} className={`text-[#A4A7AE] transition duration-200 ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <ul role="listbox" aria-label="Tema" className="glass-strong absolute bottom-full left-0 right-0 z-30 mb-2 rounded-lg border border-white/80 p-1.5">
+          {THEMES.map((t) => (
+            <li key={t.id}>
+              <button
+                type="button"
+                role="option"
+                aria-selected={t.id === theme}
+                onClick={() => { onPick(t.id); setOpen(false) }}
+                className="flex w-full items-center gap-2.5 rounded-full px-3 py-2 text-sm font-medium text-[#414651] hover:bg-[#F5F5F7]"
+              >
+                <span className="h-4 w-4 rounded-full border border-black/10" style={{ background: t.swatch }} />
+                <span className="flex-1 text-left">{t.label}</span>
+                {t.id === theme && <Check size={14} className="text-[#181D27]" />}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   )
 }
