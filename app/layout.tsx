@@ -38,7 +38,7 @@ export default function RootLayout({
     <html lang="id" suppressHydrationWarning>
       <head>
         {/* apply saved theme before paint (no flash) */}
-        <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}` }} />
+        <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem("theme"),e=document.documentElement;if(t==="dark")e.classList.add("dark");else if(t&&t!=="light")e.setAttribute("data-accent",t)}catch(e){}` }} />
       </head>
       <body className={`${jakartaSans.variable} ${montserrat.variable} font-[family-name:var(--font-jakarta)] antialiased`}>
         <SessionProvider>{children}</SessionProvider>

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import { usePathname } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
-import { LayoutDashboard, Car, ClipboardCheck, Users, Download, Menu, X, ChevronRight, Moon, Sun, type LucideIcon } from "lucide-react"
+import { LayoutDashboard, Car, ClipboardCheck, Users, Download, Menu, X, ChevronRight, type LucideIcon } from "lucide-react"
 
 interface AdminSidebarProps {
   userName: string
@@ -12,17 +12,36 @@ interface AdminSidebarProps {
   isSuperAdmin: boolean
 }
 
+type ThemeId = "light" | "dark" | "blue" | "pink" | "green" | "yellow" | "orange"
+const THEMES: { id: ThemeId; label: string; swatch: string }[] = [
+  { id: "light", label: "Terang", swatch: "linear-gradient(135deg, #ffffff 50%, #E9EAEB 50%)" },
+  { id: "dark", label: "Gelap", swatch: "#0a0a0a" },
+  { id: "blue", label: "Biru", swatch: "#2563eb" },
+  { id: "pink", label: "Pink", swatch: "#db2777" },
+  { id: "green", label: "Hijau", swatch: "#16a34a" },
+  { id: "yellow", label: "Kuning", swatch: "#eab308" },
+  { id: "orange", label: "Oren", swatch: "#ea580c" },
+]
+/** Same logic as the pre-paint script in app/layout.tsx. */
+function applyTheme(t: ThemeId) {
+  const el = document.documentElement
+  el.classList.toggle("dark", t === "dark")
+  if (t === "light" || t === "dark") el.removeAttribute("data-accent")
+  else el.setAttribute("data-accent", t)
+}
+
 type NavLink = { href: string; label: string; icon: LucideIcon }
 
 export function AdminSidebar({ userName, roleLabel, isSuperAdmin }: AdminSidebarProps) {
   const [open, setOpen] = useState(false)
-  const [dark, setDark] = useState(false)
-  useEffect(() => setDark(document.documentElement.classList.contains("dark")), [])
-  function toggleDark() {
-    const next = !dark
-    setDark(next)
-    document.documentElement.classList.toggle("dark", next)
-    try { localStorage.setItem("theme", next ? "dark" : "light") } catch {}
+  const [theme, setTheme] = useState<ThemeId>("light")
+  useEffect(() => {
+    try { setTheme((localStorage.getItem("theme") as ThemeId) || "light") } catch {}
+  }, [])
+  function pickTheme(t: ThemeId) {
+    setTheme(t)
+    applyTheme(t)
+    try { localStorage.setItem("theme", t) } catch {}
   }
   const pathname = usePathname()
 
@@ -88,19 +107,24 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin }: AdminSidebar
       </nav>
 
       <div className="space-y-2 p-3">
-        <button
-          type="button"
-          onClick={toggleDark}
-          role="switch"
-          aria-checked={dark}
-          className="flex w-full items-center gap-3 rounded-full px-4 py-4 text-sm font-semibold text-[#535862] hover:bg-[#F5F5F7] hover:text-[#181D27]"
-        >
-          {dark ? <Sun size={18} /> : <Moon size={18} />}
-          <span className="flex-1 text-left">Mode gelap</span>
-          <span className={`relative h-5 w-9 rounded-full transition duration-200 ${dark ? "bg-[#2563eb]" : "bg-[#D5D7DA]"}`}>
-            <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-[#fff] transition-all duration-200 ${dark ? "left-[18px]" : "left-0.5"}`} />
-          </span>
-        </button>
+        <div className="px-4 pb-1">
+          <p className="mb-2 text-xs font-semibold text-[#717680]">Tema</p>
+          <div className="flex items-center gap-1.5" role="radiogroup" aria-label="Tema">
+            {THEMES.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                role="radio"
+                aria-checked={theme === t.id}
+                aria-label={t.label}
+                title={t.label}
+                onClick={() => pickTheme(t.id)}
+                className={`h-6 w-6 rounded-full border border-black/10 ring-offset-2 ring-offset-transparent ${theme === t.id ? "ring-2 ring-[#A4A7AE]" : ""}`}
+                style={{ background: t.swatch }}
+              />
+            ))}
+          </div>
+        </div>
         <Link
           href="/admin/profile"
           onClick={() => setOpen(false)}
