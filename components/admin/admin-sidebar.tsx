@@ -71,7 +71,7 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin }: AdminSidebar
                     key={href}
                     href={href}
                     onClick={() => setOpen(false)}
-                    className={`flex items-center gap-2.5 rounded-full px-3 py-2 text-sm font-semibold transition duration-200 ${
+                    className={`flex items-center gap-3 rounded-full px-4 py-3 text-sm font-semibold transition duration-200 ${
                       active
                         ? "bg-[#181D27] text-white"
                         : "text-[#535862] hover:bg-[#F5F5F7] hover:text-[#181D27]"
@@ -93,7 +93,7 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin }: AdminSidebar
           onClick={toggleDark}
           role="switch"
           aria-checked={dark}
-          className="flex w-full items-center gap-2.5 rounded-full px-3 py-2 text-sm font-semibold text-[#535862] hover:bg-[#F5F5F7] hover:text-[#181D27]"
+          className="flex w-full items-center gap-3 rounded-full px-4 py-3 text-sm font-semibold text-[#535862] hover:bg-[#F5F5F7] hover:text-[#181D27]"
         >
           {dark ? <Sun size={18} /> : <Moon size={18} />}
           <span className="flex-1 text-left">Mode gelap</span>
