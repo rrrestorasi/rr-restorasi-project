@@ -111,7 +111,7 @@ export function OmsetChart({ data }: { data: { label: string; omset: number; rev
   const [table, setTable] = useState(false)
   const [hover, setHover] = useState<number | null>(null)
   const [ref, width] = useWidth<HTMLDivElement>()
-  const peak = Math.max(...data.map((d) => d.omset))
+  const peak = Math.max(10_000_000, ...data.map((d) => d.omset))
   const step = niceStep(peak)
   const max = Math.ceil(peak / step) * step
   const ticks = Array.from({ length: Math.round(max / step) + 1 }, (_, i) => i * step)
@@ -239,7 +239,7 @@ export function PaceChart({ now, prev, labels, nowLabel, prevLabel }: {
   const a = cum(now)
   const b = cum(prev)
   const n = Math.max(a.length, b.length, labels.length)
-  const peak = Math.max(a.at(-1)!, b.at(-1)!)
+  const peak = Math.max(3, a.at(-1) ?? 0, b.at(-1) ?? 0)
   const step = niceStep(peak, 3)
   const max = Math.ceil(peak / step) * step
   const ticks = Array.from({ length: Math.round(max / step) + 1 }, (_, i) => i * step)
@@ -359,6 +359,7 @@ export function PaceChart({ now, prev, labels, nowLabel, prevLabel }: {
 
 export function Sparkline({ values, color = C.s1 }: { values: number[]; color?: string }) {
   const gid = useId().replace(/:/g, "")
+  if (values.length < 2) return null
   const w = 96, h = 32
   const min = Math.min(...values), max = Math.max(...values)
   const pts = values.map((v, i) => [(i / (values.length - 1)) * (w - 4) + 2, h - 3 - ((v - min) / (max - min || 1)) * (h - 8)] as [number, number])
@@ -390,6 +391,7 @@ const STATUS: Record<string, { bg: string; top: string; fg: string }> = {
 export function PaymentSegmentBar({ parts }: { parts: { label: string; value: number }[] }) {
   const [hover, setHover] = useState<string | null>(null)
   const total = parts.reduce((s, p) => s + p.value, 0)
+  if (total === 0) return <p className="py-6 text-center text-sm text-[#98A2B3]">Belum ada unit di periode ini</p>
   return (
     <div>
       <div className="flex h-7 gap-[2px]" role="img" aria-label={parts.map((p) => `${p.label} ${p.value}`).join(", ")}>
@@ -452,6 +454,7 @@ function BrandLogo({ brand }: { brand: string }) {
 }
 
 export function BrandBars({ data }: { data: { brand: string; count: number }[] }) {
+  if (data.length === 0) return <p className="py-6 text-center text-sm text-[#98A2B3]">Belum ada unit di periode ini</p>
   const max = Math.max(...data.map((b) => b.count))
   const total = data.reduce((s, b) => s + b.count, 0)
   return (

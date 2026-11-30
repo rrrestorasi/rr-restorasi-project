@@ -1,7 +1,8 @@
 import Link from "next/link"
 import { Car, Wallet, Banknote, Clock, ClipboardList, ArrowUpRight, ArrowDownRight, CalendarDays, type LucideIcon } from "lucide-react"
 import { requireAuth } from "@/lib/session"
-import { getDashboardDummy, PERIODS, type Period } from "@/lib/dashboard-dummy"
+import { scopedRegional } from "@/lib/permissions"
+import { getDashboardData, PERIODS, type Period } from "@/lib/db/dashboard"
 import { OmsetChart, PaceChart, PaymentSegmentBar, BrandBars, Sparkline, BusyCalendar } from "@/components/admin/dashboard-charts"
 
 const rupiah = (n: number) => "Rp " + n.toLocaleString("id-ID")
@@ -14,10 +15,10 @@ const pct = (now: number, prev: number) => (prev === 0 ? 0 : ((now - prev) / pre
 const cum = (a: number[]) => a.reduce<number[]>((acc, v) => [...acc, (acc.at(-1) ?? 0) + v], [])
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
-  await requireAuth()
+  const session = await requireAuth()
   const { period: p } = await searchParams
   const period: Period = p === "week" || p === "year" ? p : "month"
-  const d = getDashboardDummy(period)
+  const d = await getDashboardData(period, scopedRegional(session))
 
   return (
     <div className="space-y-5">
@@ -26,7 +27,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-xl font-semibold text-[#181D27]">Dashboard</h1>
-            <span className="rounded-full bg-amber-100/70 px-1.5 py-0.5 text-[11px] font-semibold text-amber-800">Data contoh</span>
           </div>
           <p className="mt-0.5 flex items-center gap-1.5 text-sm text-[#717680]">
             <CalendarDays size={14} /> {d.periodLabel} · {d.compareLabel}
@@ -92,15 +92,18 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 </tr>
               </thead>
               <tbody className="divide-y divide-black/5">
+                {d.recentOrders.length === 0 && (
+                  <tr><td colSpan={5} className="px-5 py-8 text-center text-sm text-[#98A2B3]">Belum ada unit</td></tr>
+                )}
                 {d.recentOrders.map((o) => (
-                  <tr key={o.plate} className="hover:bg-white/50">
+                  <tr key={o.id} className="hover:bg-white/50">
                     <td className="px-5 py-3.5">
                       <div className="flex items-center gap-3">
                         <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F2F4F7] text-[11px] font-bold text-[#475467]">
                           {o.owner.split(" ").map((w) => w[0]).join("").slice(0, 2)}
                         </div>
                         <div>
-                          <p className="font-medium text-[#181D27]">{o.owner}</p>
+                          <Link href={`/admin/units/${o.id}`} className="font-medium text-[#181D27] hover:underline">{o.owner}</Link>
                           <p className="text-xs text-[#717680]">{o.car} · <span className="font-mono">{o.plate}</span></p>
                         </div>
                       </div>
@@ -184,10 +187,14 @@ function Kpi({ tone, label, icon: Icon, value, unit, now, prev, compare, spark, 
         <div className="hidden shrink-0 2xl:block"><Sparkline values={spark} color={TONES[tone].fg} /></div>
       </div>
       <p className="mt-1.5 flex items-center gap-1.5 text-xs">
-        <span className={`inline-flex items-center rounded-md px-1 py-0.5 font-semibold ${good ? "bg-emerald-100/70 text-[#067647]" : "bg-red-100/70 text-[#B42318]"}`}>
-          {up ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}
-          {Math.abs(change).toFixed(1)}%
-        </span>
+        {prev === 0 ? (
+          <span className="rounded-full bg-[#F2F4F7] px-1.5 py-0.5 font-semibold text-[#475467]">{now === 0 ? "—" : "baru"}</span>
+        ) : (
+          <span className={`inline-flex items-center rounded-full px-1.5 py-0.5 font-semibold ${good ? "bg-emerald-100/70 text-[#067647]" : "bg-red-100/70 text-[#B42318]"}`}>
+            {up ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}
+            {Math.abs(change).toFixed(1)}%
+          </span>
+        )}
         <span className="text-[#98A2B3]">{compare}</span>
       </p>
     </Card>
