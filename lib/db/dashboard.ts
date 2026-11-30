@@ -27,15 +27,6 @@ const fromDayNo = (n: number): Ymd => {
 const weekday = (p: Ymd) => (new Date(Date.UTC(p.y, p.m, p.d)).getUTCDay() + 6) % 7 // Mon=0
 const daysIn = (y: number, m: number) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate()
 const wibMidnightUtc = (p: Ymd) => new Date(Date.UTC(p.y, p.m, p.d) - WIB)
-const shortYmd = (p: Ymd) => `${p.d} ${MONTHS[p.m]}`
-
-/** "2026-10-05" → day number (WIB calendar), or null if malformed. */
-export function parseDay(v?: string) {
-  const m = v?.match(/^(\d{4})-(\d{2})-(\d{2})$/)
-  if (!m) return null
-  const n = dayNo({ y: +m[1], m: +m[2] - 1, d: +m[3] })
-  return Number.isNaN(n) ? null : n
-}
 /** "2026-10" → instant at the end of that month (WIB), capped at `now`. */
 export function endOfMonth(v: string | undefined, now: Date) {
   const m = v?.match(/^(\d{4})-(\d{2})$/)
@@ -43,8 +34,6 @@ export function endOfMonth(v: string | undefined, now: Date) {
   const end = new Date(wibMidnightUtc({ y: +m[1], m: +m[2], d: 1 }).getTime() - 1)
   return end < now ? end : now
 }
-export type DayRange = { from: number; to: number } // inclusive WIB day numbers
-const MAX_RANGE_DAYS = 3 * 366
 
 /* ---------- input row & per-unit money ---------- */
 
@@ -75,8 +64,7 @@ function add(a: Agg, u: DashUnit) {
 
 /* ---------- pure bucketing (unit-tested) ---------- */
 
-export function buildDashboard(units: DashUnit[], period: Period, now: Date, range?: DayRange) {
-  if (period === "range" && range) now = new Date(Math.min(now.getTime(), wibMidnightUtc(fromDayNo(range.to)).getTime() + DAY - 1))
+export function buildDashboard(units: DashUnit[], period: Period, now: Date) {
   const today = wib(now)
   const todayNo = dayNo(today)
   const rows = units.map((u) => ({ u, p: wib(u.entryDate) }))
@@ -114,37 +102,6 @@ export function buildDashboard(units: DashUnit[], period: Period, now: Date, ran
     pacePrevIdx = (p) => (p.y === py && p.m === pm ? p.d - 1 : -1)
     paceNowLen = today.d; pacePrevLen = daysIn(py, pm)
     paceLabels = Array.from({ length: Math.max(paceNowLen, pacePrevLen) }, (_, i) => `${i + 1}`)
-  } else if (period === "range" && range) {
-    const from = Math.max(Math.min(range.from, todayNo), todayNo - MAX_RANGE_DAYS)
-    const len = todayNo - from + 1
-    const pFrom = from - len
-    const a = fromDayNo(from)
-    periodLabel = `${shortYmd(a)}${a.y !== today.y ? " " + a.y : ""} – ${shortYmd(today)} ${today.y}`
-    compareLabel = "vs periode lalu"; nowLabel = "Rentang ini"; prevLabel = "Sebelumnya"
-    const inRange = (p: Ymd) => dayNo(p) >= from && dayNo(p) <= todayNo
-    if (len <= 31) {
-      seriesTitle = "Omset Harian"
-      series = Array.from({ length: len }, (_, i) => ({ label: `${fromDayNo(from + i).d}`, match: (p: Ymd) => dayNo(p) === from + i }))
-    } else if (len <= 183) {
-      seriesTitle = "Omset Mingguan"
-      series = Array.from({ length: Math.ceil(len / 7) }, (_, i) => ({
-        label: shortYmd(fromDayNo(from + i * 7)),
-        match: (p: Ymd) => inRange(p) && Math.floor((dayNo(p) - from) / 7) === i,
-      }))
-    } else {
-      seriesTitle = "Omset Bulanan"
-      series = []
-      for (let y = a.y, m = a.m; y < today.y || (y === today.y && m <= today.m); m === 11 ? (y++, m = 0) : m++) {
-        const yy = y, mm = m
-        series.push({ label: `${MONTHS[mm]}${a.y !== today.y ? " " + String(yy).slice(2) : ""}`, match: (p) => inRange(p) && p.y === yy && p.m === mm })
-      }
-    }
-    inNow = inRange
-    inPrevToDate = (p) => dayNo(p) >= pFrom && dayNo(p) < from
-    paceNowIdx = (p) => (inRange(p) ? dayNo(p) - from : -1)
-    pacePrevIdx = (p) => (dayNo(p) >= pFrom && dayNo(p) < from ? dayNo(p) - pFrom : -1)
-    paceNowLen = len; pacePrevLen = len
-    paceLabels = Array.from({ length: len }, (_, i) => shortYmd(fromDayNo(from + i)))
   } else {
     periodLabel = `Tahun ${today.y}`
     compareLabel = "vs tahun lalu"; nowLabel = "Tahun ini"; prevLabel = "Tahun lalu"; seriesTitle = "Omset Tahunan"
@@ -218,14 +175,12 @@ export function shortDate(d: Date) {
 
 /* ---------- query ---------- */
 
-export async function getDashboardData(period: Period, regional?: Regional, opts: { asOf?: Date; range?: DayRange } = {}) {
-  const now = opts.asOf ?? new Date()
-  const range = opts.range
-  const t = range ? fromDayNo(Math.min(range.to, dayNo(wib(now)))) : wib(now)
+export async function getDashboardData(period: Period, regional?: Regional, asOf = new Date()) {
+  const now = asOf
+  const t = wib(now)
   // earliest date any section needs: 5y series (year) / 12m series (month) / last week (week)
   const from =
-    period === "range" && range ? fromDayNo(Math.max(range.from, dayNo(t) - MAX_RANGE_DAYS) * 2 - dayNo(t) - 1)
-    : period === "year" ? { y: t.y - 4, m: 0, d: 1 }
+    period === "year" ? { y: t.y - 4, m: 0, d: 1 }
     : period === "month" ? { y: t.m >= 11 ? t.y : t.y - 1, m: (t.m + 1) % 12, d: 1 }
     : fromDayNo(dayNo(t) - weekday(t) - 7)
   // the busy calendar also needs this month
@@ -257,7 +212,7 @@ export async function getDashboardData(period: Period, regional?: Regional, opts
   ])
 
   return {
-    ...buildDashboard(units, period, now, range),
+    ...buildDashboard(units, period, now),
     recentOrders: recent.map((u) => ({
       id: u.id,
       owner: u.ownerName,

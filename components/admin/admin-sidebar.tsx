@@ -97,7 +97,7 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin }: AdminSidebar
         >
           {dark ? <Sun size={18} /> : <Moon size={18} />}
           <span className="flex-1 text-left">Mode gelap</span>
-          <span className={`relative h-5 w-9 rounded-full transition duration-200 ${dark ? "bg-[#6250d6]" : "bg-[#D5D7DA]"}`}>
+          <span className={`relative h-5 w-9 rounded-full transition duration-200 ${dark ? "bg-[#2563eb]" : "bg-[#D5D7DA]"}`}>
             <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-[#fff] transition-all duration-200 ${dark ? "left-[18px]" : "left-0.5"}`} />
           </span>
         </button>

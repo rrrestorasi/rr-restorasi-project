@@ -1,8 +1,8 @@
 import Link from "next/link"
-import { Car, Wallet, Banknote, Clock, ClipboardList, ArrowUpRight, ArrowDownRight, CalendarDays, type LucideIcon } from "lucide-react"
+import { Car, Wallet, Banknote, Clock, ClipboardList, ArrowUpRight, ArrowDownRight, type LucideIcon } from "lucide-react"
 import { requireAuth } from "@/lib/session"
 import { scopedRegional } from "@/lib/permissions"
-import { getDashboardData, parseDay, endOfMonth, type Period } from "@/lib/db/dashboard"
+import { getDashboardData, endOfMonth, type Period } from "@/lib/db/dashboard"
 import { PeriodPicker } from "@/components/admin/period-picker"
 import { OmsetChart, PaceChart, PaymentSegmentBar, BrandBars, Sparkline, BusyCalendar } from "@/components/admin/dashboard-charts"
 
@@ -16,38 +16,21 @@ const pct = (now: number, prev: number) => (prev === 0 ? 0 : ((now - prev) / pre
 const cum = (a: number[]) => a.reduce<number[]>((acc, v) => [...acc, (acc.at(-1) ?? 0) + v], [])
 
 const ymd = (t: Date) => new Date(t.getTime() + 7 * 3600_000).toISOString().slice(0, 10) // WIB date
-const fromDay = (n: number) => new Date(n * 86_400_000).toISOString().slice(0, 10)
 
-export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ period?: string; m?: string; from?: string; to?: string }> }) {
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ period?: string; m?: string }> }) {
   const session = await requireAuth()
   const sp = await searchParams
   const now = new Date()
-  const today = ymd(now)
-  const rFrom = parseDay(sp.from), rTo = parseDay(sp.to)
-  const period: Period = sp.period === "week" || sp.period === "year" ? sp.period : sp.period === "range" && rFrom !== null && rTo !== null ? "range" : "month"
-  const range = period === "range" ? { from: Math.min(rFrom!, rTo!), to: Math.max(rFrom!, rTo!) } : undefined
+  const period: Period = sp.period === "week" || sp.period === "year" ? sp.period : "month"
   const asOf = period === "month" ? endOfMonth(sp.m, now) : now
-  const d = await getDashboardData(period, scopedRegional(session), { asOf, range })
+  const d = await getDashboardData(period, scopedRegional(session), asOf)
 
   return (
     <div className="space-y-5">
       {/* Header + period filter */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-semibold text-[#181D27]">Dashboard</h1>
-          </div>
-          <p className="mt-0.5 flex items-center gap-1.5 text-sm text-[#717680]">
-            <CalendarDays size={14} /> {d.periodLabel} · {d.compareLabel}
-          </p>
-        </div>
-        <PeriodPicker
-          period={period}
-          month={ymd(asOf).slice(0, 7)}
-          from={range ? fromDay(range.from) : today.slice(0, 8) + "01"}
-          to={range ? fromDay(range.to) : today}
-          max={today}
-        />
+        <h1 className="text-xl font-semibold text-[#181D27]">Dashboard</h1>
+        <PeriodPicker period={period} month={ymd(asOf).slice(0, 7)} max={ymd(now).slice(0, 7)} />
       </div>
 
       {/* KPI row */}
@@ -178,7 +161,7 @@ function Kpi({ tone, label, icon: Icon, value, unit, now, prev, compare, spark, 
   return (
     <Card>
       <div className="flex items-center gap-2">
-        <span className="flex h-7 w-7 items-center justify-center rounded-full" style={{ background: `color-mix(in srgb, ${TONES[tone].fg} 13%, transparent)`, color: TONES[tone].fg }}>
+        <span className="kpi-icon flex h-7 w-7 items-center justify-center rounded-full" style={{ background: `color-mix(in srgb, ${TONES[tone].fg} 13%, transparent)`, color: TONES[tone].fg }}>
           <Icon size={15} />
         </span>
         <p className="text-xs font-medium text-[#535862]">{label}</p>
