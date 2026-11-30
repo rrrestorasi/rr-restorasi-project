@@ -2,11 +2,15 @@
 
 import { useEffect, useId, useRef, useState } from "react"
 
-// Chart tokens. Hues validated (blue/orange pass all categorical checks on white);
-// gradients only lighten toward the top, the base stop is the validated hue.
+// Chart tokens. Hues validated together (teal/violet/orange pass all categorical
+// checks on white; teal < 3:1 contrast, so every chart keeps a legend + table view).
+// Gradients only lighten toward the top; the base stop is the validated hue.
+// Blue is reserved for primary actions, never data.
 const C = {
-  s1: "#2a78d6",
-  s1Top: "#6aa8f2",
+  s1: "#1baf7a",
+  s1Top: "#6fd4ab",
+  v: "#6250d6",
+  vTop: "#9b90ea",
   s2: "#eb6834",
   s2Top: "#f6a37f",
   muted: "#B4B8C0",
@@ -174,7 +178,7 @@ export function OmsetChart({ data }: { data: { label: string; omset: number; rev
                   onFocus={() => setHover(i)}
                   onBlur={() => setHover(null)}
                 >
-                  {hover === i && <span className="absolute inset-x-1 inset-y-0 rounded-md bg-[#2a78d6]/[0.06]" />}
+                  {hover === i && <span className="absolute inset-x-1 inset-y-0 rounded-md bg-[#1baf7a]/[0.07]" />}
                   {i === last && hover === null && (
                     <span
                       className="absolute rounded-md bg-[#181D27] px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-white"
@@ -255,7 +259,7 @@ export function PaceChart({ now, prev, labels, nowLabel, prevLabel }: {
     <div>
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-4">
-          <LegendItem color={C.s1} label={nowLabel} line />
+          <LegendItem color={C.v} label={nowLabel} line />
           <LegendItem color={C.muted} label={prevLabel} line />
         </div>
         <TableToggle on={table} set={setTable} />
@@ -297,12 +301,12 @@ export function PaceChart({ now, prev, labels, nowLabel, prevLabel }: {
             <svg width={W} height={H + 24} className="block overflow-visible">
               <defs>
                 <linearGradient id={`fill-${gid}`} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor={C.s1} stopOpacity="0.22" />
-                  <stop offset="100%" stopColor={C.s1} stopOpacity="0" />
+                  <stop offset="0%" stopColor={C.v} stopOpacity="0.22" />
+                  <stop offset="100%" stopColor={C.v} stopOpacity="0" />
                 </linearGradient>
                 <linearGradient id={`stroke-${gid}`} x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stopColor={C.s1Top} />
-                  <stop offset="100%" stopColor={C.s1} />
+                  <stop offset="0%" stopColor={C.vTop} />
+                  <stop offset="100%" stopColor={C.v} />
                 </linearGradient>
               </defs>
               {ticks.map((t) => (
@@ -318,7 +322,7 @@ export function PaceChart({ now, prev, labels, nowLabel, prevLabel }: {
               <path d={smooth(ptsB)} fill="none" stroke={C.muted} strokeWidth={2} strokeLinecap="round" />
               <path d={lineA} fill="none" stroke={`url(#stroke-${gid})`} strokeWidth={2.5} strokeLinecap="round" />
               {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={padT} y2={y(0)} stroke="rgba(24,29,39,0.15)" />}
-              {[{ s: b, c: C.muted }, { s: a, c: C.s1 }].map(({ s, c }) => {
+              {[{ s: b, c: C.muted }, { s: a, c: C.v }].map(({ s, c }) => {
                 const i = hover !== null ? Math.min(hover, s.length - 1) : s.length - 1
                 return (
                   <g key={c}>
@@ -341,7 +345,7 @@ export function PaceChart({ now, prev, labels, nowLabel, prevLabel }: {
               y={y(Math.max(at(a, hover), at(b, hover)))}
               title={`s/d ${labels[hover]} (kumulatif)`}
               rows={[
-                { color: C.s1, label: nowLabel, value: hover < a.length ? `${a[hover]} unit` : "—" },
+                { color: C.v, label: nowLabel, value: hover < a.length ? `${a[hover]} unit` : "—" },
                 { color: C.muted, label: prevLabel, value: `${at(b, hover)} unit` },
               ]}
             />
@@ -463,7 +467,7 @@ export function BrandBars({ data }: { data: { brand: string; count: number }[] }
                 <span className="font-semibold text-[#181D27]">{b.count.toLocaleString("id-ID")}</span> · {Math.round((b.count / total) * 100)}%
               </span>
             </div>
-            <div className="mt-1.5 h-1.5 rounded-full bg-[#2a78d6]/[0.08]">
+            <div className="mt-1.5 h-1.5 rounded-full bg-[#1baf7a]/[0.10]">
               <div className="h-full rounded-full" style={{ width: `${(b.count / max) * 100}%`, background: `linear-gradient(90deg, ${C.s1Top}, ${C.s1})` }} />
             </div>
           </div>
@@ -498,10 +502,10 @@ export function BusyCalendar({ year, month, counts }: { year: number; month: num
   return (
     <div>
       <div className="flex flex-wrap gap-2 text-xs">
-        <span className="rounded-full bg-[#2a78d6]/[0.08] px-2.5 py-1 text-[#1d4ed8]">
+        <span className="rounded-full bg-[#1baf7a]/[0.10] px-2.5 py-1 text-[#0f6b4a]">
           Hari tersibuk: <b className="font-semibold">{WEEKDAYS_LONG[topWeekday]}</b>
         </span>
-        <span className="rounded-full bg-[#2a78d6]/[0.08] px-2.5 py-1 text-[#1d4ed8]">
+        <span className="rounded-full bg-[#1baf7a]/[0.10] px-2.5 py-1 text-[#0f6b4a]">
           Tanggal teramai: <b className="font-semibold">{topDate} {MONTHS_ID[month]}</b> ({max} mobil)
         </span>
       </div>

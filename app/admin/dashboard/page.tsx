@@ -39,7 +39,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               href={`?period=${o.value}`}
               aria-current={o.value === period ? "page" : undefined}
               className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors ${
-                o.value === period ? "btn-gradient" : "text-[#535862] hover:bg-white/70 hover:text-[#181D27]"
+                o.value === period ? "bg-[#181D27] text-white" : "text-[#535862] hover:bg-white/70 hover:text-[#181D27]"
               }`}
             >
               {o.label}
@@ -50,11 +50,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
       {/* KPI row */}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
-        <Kpi label="Mobil masuk" icon={Car} value={d.carsIn.now.toLocaleString("id-ID")} unit="unit" now={d.carsIn.now} prev={d.carsIn.prev} compare={d.compareLabel} spark={cum(d.paceNow)} />
-        <Kpi label="Omset" icon={Wallet} value={rupiahShort(d.omset.now)} now={d.omset.now} prev={d.omset.prev} compare={d.compareLabel} spark={d.series.map((s) => s.omset)} />
-        <Kpi label="Revenue" icon={Banknote} value={rupiahShort(d.revenue.now)} now={d.revenue.now} prev={d.revenue.prev} compare={d.compareLabel} spark={d.series.map((s) => s.revenue)} />
-        <Kpi label="Outstanding" icon={Clock} value={rupiahShort(d.outstanding.now)} now={d.outstanding.now} prev={d.outstanding.prev} compare={d.compareLabel} spark={d.series.map((s) => s.omset - s.revenue)} upIsBad />
-        <Kpi label="Orders" icon={ClipboardList} value={d.ordersKpi.now.toLocaleString("id-ID")} unit="pengerjaan" now={d.ordersKpi.now} prev={d.ordersKpi.prev} compare={d.compareLabel} spark={d.orderSpark} />
+        <Kpi tone="violet" label="Mobil masuk" icon={Car} value={d.carsIn.now.toLocaleString("id-ID")} unit="unit" now={d.carsIn.now} prev={d.carsIn.prev} compare={d.compareLabel} spark={cum(d.paceNow)} />
+        <Kpi tone="teal" label="Omset" icon={Wallet} value={rupiahShort(d.omset.now)} now={d.omset.now} prev={d.omset.prev} compare={d.compareLabel} spark={d.series.map((s) => s.omset)} />
+        <Kpi tone="green" label="Revenue" icon={Banknote} value={rupiahShort(d.revenue.now)} now={d.revenue.now} prev={d.revenue.prev} compare={d.compareLabel} spark={d.series.map((s) => s.revenue)} />
+        <Kpi tone="amber" label="Outstanding" icon={Clock} value={rupiahShort(d.outstanding.now)} now={d.outstanding.now} prev={d.outstanding.prev} compare={d.compareLabel} spark={d.series.map((s) => s.omset - s.revenue)} upIsBad />
+        <Kpi tone="slate" label="Orders" icon={ClipboardList} value={d.ordersKpi.now.toLocaleString("id-ID")} unit="pengerjaan" now={d.ordersKpi.now} prev={d.ordersKpi.prev} compare={d.compareLabel} spark={d.orderSpark} />
       </div>
 
       {/* Charts */}
@@ -77,7 +77,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <div className="px-5 pt-5">
             <CardHeader
               title="Order terbaru"
-              action={<Link href="/admin/units" className="text-sm font-semibold text-[#2563EB] hover:underline">Lihat semua</Link>}
+              action={<Link href="/admin/units" className="text-sm font-semibold text-[#181D27] underline-offset-4 hover:underline">Lihat semua</Link>}
             />
           </div>
           <div className="mt-4 overflow-x-auto">
@@ -96,7 +96,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                   <tr key={o.plate} className="hover:bg-white/50">
                     <td className="px-5 py-3.5">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-linear-to-br from-[#dbeafe] to-[#ede9fe] text-[11px] font-bold text-[#1d4ed8]">
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F2F4F7] text-[11px] font-bold text-[#475467]">
                           {o.owner.split(" ").map((w) => w[0]).join("").slice(0, 2)}
                         </div>
                         <div>
@@ -154,8 +154,16 @@ function CardHeader({ title, subtitle, action }: { title: string; subtitle?: str
   )
 }
 
-function Kpi({ label, icon: Icon, value, unit, now, prev, compare, spark, upIsBad }: {
-  label: string; icon: LucideIcon; value: string; unit?: string; now: number; prev: number; compare: string; spark: number[]; upIsBad?: boolean
+const TONES = {
+  violet: { bg: "#EEEBFC", fg: "#6250d6" },
+  teal: { bg: "#E3F6EF", fg: "#12835b" },
+  green: { bg: "#E6F6E6", fg: "#087a08" },
+  amber: { bg: "#FDF3DC", fg: "#a36b00" },
+  slate: { bg: "#F2F4F7", fg: "#475467" },
+}
+
+function Kpi({ tone, label, icon: Icon, value, unit, now, prev, compare, spark, upIsBad }: {
+  tone: keyof typeof TONES; label: string; icon: LucideIcon; value: string; unit?: string; now: number; prev: number; compare: string; spark: number[]; upIsBad?: boolean
 }) {
   const change = pct(now, prev)
   const up = change >= 0
@@ -163,7 +171,7 @@ function Kpi({ label, icon: Icon, value, unit, now, prev, compare, spark, upIsBa
   return (
     <Card>
       <div className="flex items-center gap-2">
-        <span className="flex h-7 w-7 items-center justify-center rounded-md bg-linear-to-br from-[#dbeafe] to-[#ede9fe] text-[#2563eb]">
+        <span className="flex h-7 w-7 items-center justify-center rounded-full" style={{ background: TONES[tone].bg, color: TONES[tone].fg }}>
           <Icon size={15} />
         </span>
         <p className="text-xs font-medium text-[#535862]">{label}</p>
@@ -173,7 +181,7 @@ function Kpi({ label, icon: Icon, value, unit, now, prev, compare, spark, upIsBa
           {value}
           {unit && <span className="ml-1 text-xs font-normal text-[#717680]">{unit}</span>}
         </p>
-        <div className="hidden shrink-0 2xl:block"><Sparkline values={spark} /></div>
+        <div className="hidden shrink-0 2xl:block"><Sparkline values={spark} color={TONES[tone].fg} /></div>
       </div>
       <p className="mt-1.5 flex items-center gap-1.5 text-xs">
         <span className={`inline-flex items-center rounded-md px-1 py-0.5 font-semibold ${good ? "bg-emerald-100/70 text-[#067647]" : "bg-red-100/70 text-[#B42318]"}`}>

@@ -82,7 +82,7 @@ export default async function UnitsPage({
                   key={f.value}
                   href={buildUnitsHref({ regional: activeRegional || undefined, status: f.value || undefined, q })}
                   className={`flex-1 whitespace-nowrap rounded-full px-3 py-1.5 text-center text-sm font-semibold transition-colors sm:flex-none ${
-                    isActive ? "btn-gradient" : "text-[#717680] hover:bg-white/60 hover:text-[#414651]"
+                    isActive ? "bg-[#181D27] text-white" : "text-[#717680] hover:bg-white/60 hover:text-[#414651]"
                   }`}
                 >
                   {f.label}

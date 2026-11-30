@@ -65,7 +65,7 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin }: AdminSidebar
                     onClick={() => setOpen(false)}
                     className={`flex items-center gap-2.5 rounded-full px-3 py-2 text-sm font-semibold transition-colors ${
                       active
-                        ? "btn-gradient"
+                        ? "bg-[#181D27] text-white"
                         : "text-[#535862] hover:bg-[#F5F5F7] hover:text-[#181D27]"
                     }`}
                   >
@@ -85,7 +85,7 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin }: AdminSidebar
           onClick={() => setOpen(false)}
           className="flex items-center gap-3 rounded-lg border border-[#E9EAEB] bg-[#FAFAFA] p-3 hover:bg-[#F5F5F7]"
         >
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#DBEAFE] text-sm font-bold text-[#2563EB]">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#F2F4F7] text-sm font-bold text-[#344054]">
             {userName.slice(0, 1).toUpperCase()}
           </div>
           <div className="min-w-0 flex-1">

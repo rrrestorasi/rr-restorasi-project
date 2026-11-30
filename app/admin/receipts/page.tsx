@@ -92,8 +92,8 @@ export default async function ReceiptsPage({
                   <td className={`${td} font-medium text-[#181D27]`}>{receiptNumber(r)}</td>
                   <td className={td}>{format(r.receivedDate, "d MMM yyyy", { locale: idLocale })}</td>
                   <td className={td}>
-                    <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${r.type === "UNIT" ? "text-[#1d4ed8]" : "text-[#b54708]"}`}>
-                      <span className={`h-2 w-2 rounded-full ${r.type === "UNIT" ? "bg-[#2a78d6]" : "bg-[#eb6834]"}`} />
+                    <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${r.type === "UNIT" ? "text-[#12835b]" : "text-[#b54708]"}`}>
+                      <span className={`h-2 w-2 rounded-full ${r.type === "UNIT" ? "bg-[#1baf7a]" : "bg-[#eb6834]"}`} />
                       {r.type === "UNIT" ? "Unit Mobil" : "Barang"}
                     </span>
                   </td>

@@ -18,8 +18,8 @@ const XIcon = () => (
 
 const InfoIcon = () => (
   <svg width="14" height="14" viewBox="0 0 14 14" fill="none" className="shrink-0 mt-0.5">
-    <circle cx="7" cy="7" r="7" fill="#DBEAFE" />
-    <path d="M7 6v4M7 4.5v.5" stroke="#2563EB" strokeWidth="1.5" strokeLinecap="round" />
+    <circle cx="7" cy="7" r="7" fill="#F2F4F7" />
+    <path d="M7 6v4M7 4.5v.5" stroke="#475467" strokeWidth="1.5" strokeLinecap="round" />
   </svg>
 )
 

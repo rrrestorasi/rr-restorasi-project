@@ -34,7 +34,7 @@ export function SearchInput({ placeholder }: { placeholder: string }) {
         onChange={(e) => setValue(e.target.value)}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="w-full rounded-full border border-[#E9EAEB] bg-white/80 py-2 pl-9 pr-8 text-sm text-[#181D27] placeholder:text-[#98A2B3] focus:border-[#93C5FD] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15 [&::-webkit-search-cancel-button]:hidden"
+        className="w-full rounded-full border border-[#E9EAEB] bg-white/80 py-2 pl-9 pr-8 text-sm text-[#181D27] placeholder:text-[#98A2B3] focus:border-[#D0D5DD] focus:outline-none focus:ring-2 focus:ring-[#181D27]/10 [&::-webkit-search-cancel-button]:hidden"
       />
       {value && (
         <button
