@@ -1,3 +1,5 @@
+import { EmptyState } from "@/components/admin/empty-state"
+import { SearchX, ClipboardCheck } from "lucide-react"
 import Link from "next/link"
 import { format } from "date-fns"
 import { id as idLocale } from "date-fns/locale"
@@ -69,9 +71,7 @@ export default async function ReceiptsPage({
       {/* Mobile/tablet cards */}
       <div className="space-y-3 md:hidden">
         {receipts.length === 0 && (
-          <p className="py-10 text-center text-sm text-[#717680]">
-            {q ? "Tidak ada tanda terima yang cocok dengan pencarian" : "Belum ada tanda terima"}
-          </p>
+          <ReceiptsEmpty searching={!!q} />
         )}
         {receipts.map((r) => (
           <div key={r.id} className="glass rounded-lg border border-[#E9EAEB] p-4">
@@ -124,9 +124,7 @@ export default async function ReceiptsPage({
           <tbody>
             {receipts.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-4 py-10 text-center text-sm text-[#717680]">
-                  {q ? "Tidak ada tanda terima yang cocok dengan pencarian" : "Belum ada tanda terima"}
-                </td>
+                <td colSpan={7}><ReceiptsEmpty searching={!!q} /></td>
               </tr>
             ) : (
               receipts.map((r) => (
@@ -171,4 +169,10 @@ function TypeBadge({ type }: { type: "UNIT" | "BARANG" }) {
       {type === "UNIT" ? "Unit Mobil" : "Barang"}
     </span>
   )
+}
+
+function ReceiptsEmpty({ searching }: { searching: boolean }) {
+  return searching
+    ? <EmptyState icon={SearchX} title="Tidak ditemukan" hint="Coba kata kunci lain: nama, nopol, atau mobil" />
+    : <EmptyState icon={ClipboardCheck} title="Belum ada tanda terima" hint="Buat tanda terima saat customer mengantar mobil atau barang" />
 }

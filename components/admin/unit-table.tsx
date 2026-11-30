@@ -1,5 +1,8 @@
 "use client"
 
+import { EmptyState } from "@/components/admin/empty-state"
+import { SearchX, Car } from "lucide-react"
+
 import { useState, useTransition } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -43,7 +46,9 @@ export function UnitTable({ data, page, totalPages, showRegional, searching }: U
   }
 
   const filtered = data
-  const emptyText = searching ? "Tidak ada unit yang cocok dengan pencarian" : "Belum ada unit terdaftar"
+  const empty = searching
+    ? <EmptyState icon={SearchX} title="Tidak ada unit yang cocok" hint="Coba nopol, nama pemilik, atau merek lain" />
+    : <EmptyState icon={Car} title="Belum ada unit" hint="Unit yang ditambahkan akan muncul di sini" />
 
 
   return (
@@ -66,9 +71,7 @@ export function UnitTable({ data, page, totalPages, showRegional, searching }: U
           <tbody>
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={showRegional ? 8 : 7} className="px-6 py-10 text-center text-sm text-[#717680]">
-                  {emptyText}
-                </td>
+                <td colSpan={showRegional ? 8 : 7}>{empty}</td>
               </tr>
             )}
             {filtered.map((unit) => (
@@ -145,7 +148,7 @@ export function UnitTable({ data, page, totalPages, showRegional, searching }: U
       {/* Mobile/tablet cards */}
       <div className="space-y-3 md:hidden">
         {filtered.length === 0 && (
-          <p className="py-10 text-center text-sm text-[#717680]">{emptyText}</p>
+          empty
         )}
         {filtered.map((unit) => (
           <div key={unit.id} className="rounded-lg border border-[#E9EAEB] glass p-4 ">

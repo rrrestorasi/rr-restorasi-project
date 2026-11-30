@@ -1,5 +1,8 @@
 "use client"
 
+import { EmptyState } from "@/components/admin/empty-state"
+import { Wrench } from "lucide-react"
+
 import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { deleteTaskAction, markTaskCompleteAction } from "@/app/actions/tasks"
@@ -121,8 +124,8 @@ export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperN
 
         {/* Empty state */}
         {tasks.length === 0 && !showForm && (
-          <div className="border-t border-[#E9EAEB] py-12 text-center text-sm text-[#717680]">
-            Belum ada pengerjaan. Klik &ldquo;+ Tambah&rdquo; untuk menambahkan.
+          <div className="border-t border-[#E9EAEB]">
+            <EmptyState icon={Wrench} title="Belum ada pengerjaan" hint="Klik “+ Tambah” untuk menambahkan" className="py-12" />
           </div>
         )}
 

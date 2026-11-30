@@ -200,7 +200,6 @@ html.dark .admin-shell img[src*="logo.png"]:not(.paper *) { filter: invert(1) hu
 @media print { html.dark { color-scheme: light; } }
 html.dark .admin-shell :is(.bg-emerald-100\/70) { background-color: rgba(23, 178, 106, 0.14); }
 html.dark .admin-shell :is(.bg-red-100\/70) { background-color: rgba(240, 68, 56, 0.14); }
-html.dark .admin-shell img[src*="simpleicons"] { filter: invert(1) brightness(0.85); }
 /* no violet chrome in dark: neutral chips & KPI icons (chart marks keep their colors) */
 html.dark .admin-shell .bg-\[\#6250d6\]\/\[0\.09\] { background-color: #1a1a1a; }
 html.dark .admin-shell .bg-\[\#6250d6\]\/\[0\.06\] { background-color: rgba(255, 255, 255, 0.04); }

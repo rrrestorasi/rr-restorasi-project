@@ -1,5 +1,7 @@
 "use client"
 
+import { EmptyState } from "@/components/admin/empty-state"
+import { Car, Wallet } from "lucide-react"
 import { useEffect, useId, useRef, useState } from "react"
 
 // Chart tokens. Violet + orange validated together (all categorical checks pass on white).
@@ -89,7 +91,7 @@ function Tooltip({ x, y, title, rows }: { x: number; y: number; title: string; r
 export function LegendItem({ color, label, line }: { color: string; label: string; line?: boolean }) {
   return (
     <span className="inline-flex items-center gap-1.5 text-xs text-[#535862]">
-      <span className={line ? "h-0.5 w-3.5 rounded-full" : "h-2.5 w-2.5 rounded-[3px]"} style={{ background: color }} />
+      <span className={line ? "h-0.5 w-3.5 rounded-full" : "h-2.5 w-2.5 rounded-full"} style={{ background: color }} />
       {label}
     </span>
   )
@@ -392,7 +394,7 @@ const STATUS: Record<string, { bg: string; top: string; fg: string }> = {
 export function PaymentSegmentBar({ parts }: { parts: { label: string; value: number }[] }) {
   const [hover, setHover] = useState<string | null>(null)
   const total = parts.reduce((s, p) => s + p.value, 0)
-  if (total === 0) return <p className="py-6 text-center text-sm text-[#98A2B3]">Belum ada unit di periode ini</p>
+  if (total === 0) return <EmptyState icon={Wallet} title="Belum ada unit" hint="Tidak ada unit masuk di periode ini" className="py-6" />
   return (
     <div>
       <div className="flex h-7 gap-[2px]" role="img" aria-label={parts.map((p) => `${p.label} ${p.value}`).join(", ")}>
@@ -402,7 +404,7 @@ export function PaymentSegmentBar({ parts }: { parts: { label: string; value: nu
           return (
             <div
               key={p.label}
-              className="flex items-center rounded-[4px] px-2 text-[11px] font-semibold transition-opacity"
+              className="flex items-center rounded-full px-2.5 text-[11px] font-semibold transition-opacity"
               style={{ width: `${share * 100}%`, background: `linear-gradient(180deg, ${s.top}, ${s.bg})`, color: s.fg, opacity: hover && hover !== p.label ? 0.4 : 1 }}
               onMouseEnter={() => setHover(p.label)}
               onMouseLeave={() => setHover(null)}
@@ -429,24 +431,17 @@ export function PaymentSegmentBar({ parts }: { parts: { label: string; value: nu
 
 /* ---------- Merek mobil: ranked bars with brand logo ---------- */
 
-// Simple Icons slugs (cdn.simpleicons.org). Unknown brands fall back to an initial.
-const BRAND_SLUG: Record<string, string> = {
-  toyota: "toyota", honda: "honda", bmw: "bmw",
-  mitsubishi: "mitsubishi", suzuki: "suzuki", nissan: "nissan", chevrolet: "chevrolet",
-  mazda: "mazda", hyundai: "hyundai", kia: "kia", ford: "ford", volkswagen: "volkswagen",
-  vw: "volkswagen", porsche: "porsche", audi: "audi", volvo: "volvo", jeep: "jeep", subaru: "subaru",
-
-  mini: "mini", peugeot: "peugeot", tesla: "tesla",
-}
+// Full-colour logos for every brand carBrand() can return (car-logos-dataset on jsDelivr).
+const logoUrl = (brand: string) =>
+  `https://cdn.jsdelivr.net/gh/filippofilip95/car-logos-dataset@master/logos/thumb/${brand.toLowerCase().replace(/\s+/g, "-")}.png`
 
 function BrandLogo({ brand }: { brand: string }) {
-  const slug = BRAND_SLUG[brand.toLowerCase()]
   const [failed, setFailed] = useState(false)
   return (
-    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-black/5 bg-white">
-      {slug && !failed ? (
+    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-black/5 bg-[#fff]">
+      {brand !== "Lainnya" && !failed ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={`https://cdn.simpleicons.org/${slug}/414651`} alt={`Logo ${brand}`} width={18} height={18} onError={() => setFailed(true)} />
+        <img src={logoUrl(brand)} alt={`Logo ${brand}`} width={20} height={20} className="h-5 w-5 object-contain" loading="lazy" onError={() => setFailed(true)} />
       ) : (
         <span className="text-xs font-bold text-[#717680]">{brand === "Lainnya" ? "•••" : brand.slice(0, 1)}</span>
       )}
@@ -455,7 +450,7 @@ function BrandLogo({ brand }: { brand: string }) {
 }
 
 export function BrandBars({ data }: { data: { brand: string; count: number }[] }) {
-  if (data.length === 0) return <p className="py-6 text-center text-sm text-[#98A2B3]">Belum ada unit di periode ini</p>
+  if (data.length === 0) return <EmptyState icon={Car} title="Belum ada unit" hint="Tidak ada unit masuk di periode ini" className="py-6" />
   const max = Math.max(...data.map((b) => b.count))
   const total = data.reduce((s, b) => s + b.count, 0)
   return (

@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/admin/empty-state"
 import Link from "next/link"
 import { Car, Wallet, Banknote, Clock, ClipboardList, ArrowUpRight, ArrowDownRight, type LucideIcon } from "lucide-react"
 import { requireAuth } from "@/lib/session"
@@ -80,7 +81,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               </thead>
               <tbody className="divide-y divide-black/5">
                 {d.recentOrders.length === 0 && (
-                  <tr><td colSpan={7} className="px-5 py-8 text-center text-sm text-[#98A2B3]">Belum ada unit</td></tr>
+                  <tr><td colSpan={7}><EmptyState icon={ClipboardList} title="Belum ada order" hint="Unit yang baru masuk akan muncul di sini" /></td></tr>
                 )}
                 {d.recentOrders.map((o) => (
                   <tr key={o.id} className="hover:bg-white/50">
