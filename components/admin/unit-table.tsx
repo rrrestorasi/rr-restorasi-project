@@ -74,7 +74,7 @@ export function UnitTable({ data, page, totalPages, showRegional, searching }: U
             {filtered.map((unit) => (
               <tr
                 key={unit.id}
-                className="border-b border-black/5 transition-colors last:border-0 hover:bg-white/60"
+                className="border-b border-black/5 transition duration-200 last:border-0 hover:bg-white/60"
               >
                 <td className="px-4 py-3 text-sm font-medium text-[#181D27]">
                   {unit.unitBrand} {unit.unitModel}

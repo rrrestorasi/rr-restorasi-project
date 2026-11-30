@@ -259,7 +259,7 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
                 const file = e.dataTransfer.files?.[0]
                 if (file) uploadFile(file, "before")
               }}
-              className={`flex w-full cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-dashed px-4 py-6 text-center transition-colors ${
+              className={`flex w-full cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-dashed px-4 py-6 text-center transition duration-200 ${
                 errors.photoUrl ? "border-red-300 bg-red-50" : isDraggingBefore ? "border-[#414651] bg-zinc-50" : "border-[#D5D7DA] hover:border-[#A4A7AE] hover:bg-zinc-50"
               }`}
             >
@@ -325,7 +325,7 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
                 const file = e.dataTransfer.files?.[0]
                 if (file) uploadFile(file, "after")
               }}
-              className={`flex w-full cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-dashed px-4 py-6 text-center transition-colors ${
+              className={`flex w-full cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-dashed px-4 py-6 text-center transition duration-200 ${
                 errors.photoAfterUrl ? "border-red-300 bg-red-50" : isDraggingAfter ? "border-[#414651] bg-zinc-50" : "border-[#D5D7DA] hover:border-[#A4A7AE] hover:bg-zinc-50"
               }`}
             >

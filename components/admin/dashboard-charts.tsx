@@ -2,13 +2,12 @@
 
 import { useEffect, useId, useRef, useState } from "react"
 
-// Chart tokens. Hues validated together (teal/violet/orange pass all categorical
-// checks on white; teal < 3:1 contrast, so every chart keeps a legend + table view).
+// Chart tokens. Violet + orange validated together (all categorical checks pass on white).
 // Gradients only lighten toward the top; the base stop is the validated hue.
-// Blue is reserved for primary actions, never data.
+// Brand blue is reserved for primary actions; green only for "good" status.
 const C = {
-  s1: "#1baf7a",
-  s1Top: "#6fd4ab",
+  s1: "#6250d6",
+  s1Top: "#9b90ea",
   v: "#6250d6",
   vTop: "#9b90ea",
   s2: "#eb6834",
@@ -178,7 +177,7 @@ export function OmsetChart({ data }: { data: { label: string; omset: number; rev
                   onFocus={() => setHover(i)}
                   onBlur={() => setHover(null)}
                 >
-                  {hover === i && <span className="absolute inset-x-1 inset-y-0 rounded-md bg-[#1baf7a]/[0.07]" />}
+                  {hover === i && <span className="absolute inset-x-1 inset-y-0 rounded-md bg-[#6250d6]/[0.06]" />}
                   {i === last && hover === null && (
                     <span
                       className="absolute rounded-md bg-[#181D27] px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-white"
@@ -467,7 +466,7 @@ export function BrandBars({ data }: { data: { brand: string; count: number }[] }
                 <span className="font-semibold text-[#181D27]">{b.count.toLocaleString("id-ID")}</span> · {Math.round((b.count / total) * 100)}%
               </span>
             </div>
-            <div className="mt-1.5 h-1.5 rounded-full bg-[#1baf7a]/[0.10]">
+            <div className="mt-1.5 h-1.5 rounded-full bg-[#6250d6]/[0.09]">
               <div className="h-full rounded-full" style={{ width: `${(b.count / max) * 100}%`, background: `linear-gradient(90deg, ${C.s1Top}, ${C.s1})` }} />
             </div>
           </div>
@@ -502,10 +501,10 @@ export function BusyCalendar({ year, month, counts }: { year: number; month: num
   return (
     <div>
       <div className="flex flex-wrap gap-2 text-xs">
-        <span className="rounded-full bg-[#1baf7a]/[0.10] px-2.5 py-1 text-[#0f6b4a]">
+        <span className="rounded-full bg-[#6250d6]/[0.09] px-2.5 py-1 text-[#4b3bb5]">
           Hari tersibuk: <b className="font-semibold">{WEEKDAYS_LONG[topWeekday]}</b>
         </span>
-        <span className="rounded-full bg-[#1baf7a]/[0.10] px-2.5 py-1 text-[#0f6b4a]">
+        <span className="rounded-full bg-[#6250d6]/[0.09] px-2.5 py-1 text-[#4b3bb5]">
           Tanggal teramai: <b className="font-semibold">{topDate} {MONTHS_ID[month]}</b> ({max} mobil)
         </span>
       </div>

@@ -88,15 +88,47 @@
     -webkit-backdrop-filter: blur(20px) saturate(160%);
     backdrop-filter: blur(20px) saturate(160%);
   }
+  /* Gradients can't tween, so slide a taller gradient instead — smooth hover. */
   .btn-gradient {
-    background-image: linear-gradient(180deg, #4f8ff7 0%, #2563eb 100%);
+    background-image: linear-gradient(180deg, #4f8ff7 0%, #2563eb 50%, #1d4ed8 100%);
+    background-size: 100% 200%;
+    background-position: 0 0;
     color: #fff;
+    transition: background-position 0.35s ease, transform 0.15s ease, opacity 0.2s ease;
   }
   .btn-gradient:hover {
-    background-image: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+    background-position: 0 100%;
   }
   @media print {
     .app-bg { background: #fff !important; }
     .glass, .glass-strong { background: #fff !important; backdrop-filter: none !important; }
+  }
+}
+
+/* ---------- Motion: smooth interactive states ---------- */
+@layer base {
+  a, button, [role="button"], [role="tab"], input, select, textarea, summary, label {
+    transition-property: color, background-color, border-color, outline-color, text-decoration-color, opacity, transform;
+    transition-duration: 0.2s;
+    transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  }
+  button:not(:disabled):active, a[class*="rounded-full"]:active {
+    transform: scale(0.97);
+  }
+  @keyframes page-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+  main > * {
+    animation: page-in 0.32s cubic-bezier(0.2, 0, 0, 1) both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+  @media print {
+    main > * { animation: none !important; }
   }
 }

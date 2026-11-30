@@ -38,7 +38,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               key={o.value}
               href={`?period=${o.value}`}
               aria-current={o.value === period ? "page" : undefined}
-              className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors ${
+              className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition duration-200 ${
                 o.value === period ? "bg-[#181D27] text-white" : "text-[#535862] hover:bg-white/70 hover:text-[#181D27]"
               }`}
             >
@@ -51,8 +51,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       {/* KPI row */}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
         <Kpi tone="violet" label="Mobil masuk" icon={Car} value={d.carsIn.now.toLocaleString("id-ID")} unit="unit" now={d.carsIn.now} prev={d.carsIn.prev} compare={d.compareLabel} spark={cum(d.paceNow)} />
-        <Kpi tone="teal" label="Omset" icon={Wallet} value={rupiahShort(d.omset.now)} now={d.omset.now} prev={d.omset.prev} compare={d.compareLabel} spark={d.series.map((s) => s.omset)} />
-        <Kpi tone="green" label="Revenue" icon={Banknote} value={rupiahShort(d.revenue.now)} now={d.revenue.now} prev={d.revenue.prev} compare={d.compareLabel} spark={d.series.map((s) => s.revenue)} />
+        <Kpi tone="orange" label="Omset" icon={Wallet} value={rupiahShort(d.omset.now)} now={d.omset.now} prev={d.omset.prev} compare={d.compareLabel} spark={d.series.map((s) => s.omset)} />
+        <Kpi tone="rose" label="Revenue" icon={Banknote} value={rupiahShort(d.revenue.now)} now={d.revenue.now} prev={d.revenue.prev} compare={d.compareLabel} spark={d.series.map((s) => s.revenue)} />
         <Kpi tone="amber" label="Outstanding" icon={Clock} value={rupiahShort(d.outstanding.now)} now={d.outstanding.now} prev={d.outstanding.prev} compare={d.compareLabel} spark={d.series.map((s) => s.omset - s.revenue)} upIsBad />
         <Kpi tone="slate" label="Orders" icon={ClipboardList} value={d.ordersKpi.now.toLocaleString("id-ID")} unit="pengerjaan" now={d.ordersKpi.now} prev={d.ordersKpi.prev} compare={d.compareLabel} spark={d.orderSpark} />
       </div>
@@ -156,8 +156,8 @@ function CardHeader({ title, subtitle, action }: { title: string; subtitle?: str
 
 const TONES = {
   violet: { bg: "#EEEBFC", fg: "#6250d6" },
-  teal: { bg: "#E3F6EF", fg: "#12835b" },
-  green: { bg: "#E6F6E6", fg: "#087a08" },
+  orange: { bg: "#FDEDE6", fg: "#c2501f" },
+  rose: { bg: "#FCEAF1", fg: "#c0436f" },
   amber: { bg: "#FDF3DC", fg: "#a36b00" },
   slate: { bg: "#F2F4F7", fg: "#475467" },
 }

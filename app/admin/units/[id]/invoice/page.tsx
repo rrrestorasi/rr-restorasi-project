@@ -156,11 +156,11 @@ export default async function InvoicePage({
       {/* Invoice root — scrollable on mobile so layout tetap utuh */}
       <div className="print:contents overflow-x-auto print:overflow-visible">
       <div id="invoice-root" className="relative mx-auto max-w-3xl min-w-[600px] print:min-w-0">
-        <DocWatermark src={unit.regional === "BALI" ? "/logo-bali.png" : "/logo.png"} print />
+        <DocWatermark src={unit.regional === "BALI" ? "/logo-bali.png" : undefined} print />
 
         {/* ===== PAGE 1: Detail & Payment ===== */}
         <div className="page-break relative rounded-lg border border-[#E9EAEB] bg-white p-10 print:rounded-none print:border-0 ">
-          <DocWatermark src={unit.regional === "BALI" ? "/logo-bali.png" : "/logo.png"} />
+          <DocWatermark src={unit.regional === "BALI" ? "/logo-bali.png" : undefined} />
           {/* Header — logo left, invoice copy right */}
           <div className="flex items-start justify-between gap-6">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -310,7 +310,7 @@ export default async function InvoicePage({
         {/* ===== PAGE 2+: Task Details + Photos ===== */}
         {unit.tasks.length > 0 && (
           <div className="relative mt-6 rounded-lg border border-[#E9EAEB] bg-white p-10 print:mt-0 print:rounded-none print:border-0 ">
-            <DocWatermark src={unit.regional === "BALI" ? "/logo-bali.png" : "/logo.png"} />
+            <DocWatermark src={unit.regional === "BALI" ? "/logo-bali.png" : undefined} />
             {/* table so thead repeats on every printed page */}
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead className="doc-thead">

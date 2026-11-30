@@ -88,12 +88,12 @@ export default async function ReceiptsPage({
               </tr>
             ) : (
               receipts.map((r) => (
-                <tr key={r.id} className="border-b border-black/5 transition-colors last:border-0 hover:bg-white/60">
+                <tr key={r.id} className="border-b border-black/5 transition duration-200 last:border-0 hover:bg-white/60">
                   <td className={`${td} font-medium text-[#181D27]`}>{receiptNumber(r)}</td>
                   <td className={td}>{format(r.receivedDate, "d MMM yyyy", { locale: idLocale })}</td>
                   <td className={td}>
-                    <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${r.type === "UNIT" ? "text-[#12835b]" : "text-[#b54708]"}`}>
-                      <span className={`h-2 w-2 rounded-full ${r.type === "UNIT" ? "bg-[#1baf7a]" : "bg-[#eb6834]"}`} />
+                    <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${r.type === "UNIT" ? "text-[#4b3bb5]" : "text-[#b54708]"}`}>
+                      <span className={`h-2 w-2 rounded-full ${r.type === "UNIT" ? "bg-[#6250d6]" : "bg-[#eb6834]"}`} />
                       {r.type === "UNIT" ? "Unit Mobil" : "Barang"}
                     </span>
                   </td>

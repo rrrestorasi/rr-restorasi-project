@@ -63,7 +63,7 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin }: AdminSidebar
                     key={href}
                     href={href}
                     onClick={() => setOpen(false)}
-                    className={`flex items-center gap-2.5 rounded-full px-3 py-2 text-sm font-semibold transition-colors ${
+                    className={`flex items-center gap-2.5 rounded-full px-3 py-2 text-sm font-semibold transition duration-200 ${
                       active
                         ? "bg-[#181D27] text-white"
                         : "text-[#535862] hover:bg-[#F5F5F7] hover:text-[#181D27]"

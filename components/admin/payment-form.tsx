@@ -201,7 +201,7 @@ export function PaymentForm({ unit, onBack, stepperMode }: PaymentFormProps) {
                         <button
                           type="button"
                           onClick={() => updateAdjustmentField(a.id, "type", "ADD")}
-                          className={`px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                          className={`px-2.5 py-1.5 text-xs font-semibold transition duration-200 ${
                             a.type === "ADD"
                               ? "bg-[#ECFDF3] text-[#067647]"
                               : "bg-white text-[#A4A7AE] hover:bg-zinc-50"
@@ -212,7 +212,7 @@ export function PaymentForm({ unit, onBack, stepperMode }: PaymentFormProps) {
                         <button
                           type="button"
                           onClick={() => updateAdjustmentField(a.id, "type", "DEDUCT")}
-                          className={`border-l border-[#D5D7DA] px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                          className={`border-l border-[#D5D7DA] px-2.5 py-1.5 text-xs font-semibold transition duration-200 ${
                             a.type === "DEDUCT"
                               ? "bg-red-50 text-red-600"
                               : "bg-white text-[#A4A7AE] hover:bg-zinc-50"
