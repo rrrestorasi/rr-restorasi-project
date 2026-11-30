@@ -70,7 +70,7 @@ export async function getUnits({
   month,
   sort = "recent",
   page = 1,
-  pageSize = 10,
+  pageSize = 15,
 }: {
   regional?: Regional
   status?: "PENDING" | "COMPLETED"
