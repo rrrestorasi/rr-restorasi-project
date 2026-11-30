@@ -354,7 +354,7 @@ export function UnitTable({ data, page, totalPages, showRegional, searching, sor
             <div className="mt-4 space-y-1.5 rounded-lg bg-zinc-50 px-4 py-3 text-sm">
               <Row label="Kendaraan" value={`${deleteTarget.unitBrand} ${deleteTarget.unitModel}`} />
               <Row label="Pemilik" value={deleteTarget.ownerName} />
-              <Row label="Nopol" value={deleteTarget.plateNumber} mono />
+              <Row label="Nopol" value={deleteTarget.plateNumber} />
               <Row label="Cabang" value={REGIONAL_LABEL[deleteTarget.regional] ?? deleteTarget.regional} />
               <Row label="Task" value={`${deleteTarget.tasks.length} pengerjaan`} />
             </div>
@@ -381,11 +381,11 @@ export function UnitTable({ data, page, totalPages, showRegional, searching, sor
   )
 }
 
-function Row({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
+function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between gap-4">
       <span className="text-[#717680]">{label}</span>
-      <span className={`font-medium text-[#414651] ${mono ? "font-mono" : ""}`}>{value}</span>
+      <span className={`font-medium text-[#414651]`}>{value}</span>
     </div>
   )
 }

@@ -96,7 +96,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                       </div>
                     </td>
                     <td className="px-3 py-3.5 text-[#414651]">{o.car}</td>
-                    <td className="px-3 py-3.5 font-mono text-[#414651]">{o.plate}</td>
+                    <td className="px-3 py-3.5 text-[#414651]">{o.plate}</td>
                     <td className="px-3 py-3.5"><Status tone={o.status === "Selesai" ? "good" : "warning"}>{o.status}</Status></td>
                     <td className="px-3 py-3.5"><Status tone={o.paid === "Lunas" ? "good" : o.paid === "Sebagian" ? "warning" : "critical"}>{o.paid}</Status></td>
                     <td className="px-3 py-3.5 text-right tabular-nums text-[#181D27]">{rupiah(o.amount)}</td>
