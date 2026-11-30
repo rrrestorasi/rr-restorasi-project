@@ -106,9 +106,7 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin }: AdminSidebar
           onClick={() => setOpen(false)}
           className="flex items-center gap-3 rounded-full border border-[#E9EAEB] bg-[#FAFAFA] py-2 pl-2 pr-3 hover:bg-[#F5F5F7]"
         >
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E9EAEB] text-sm font-bold text-[#344054]">
-            {userName.slice(0, 1).toUpperCase()}
-          </div>
+          <Image src="/avatar-admin.webp" alt="" width={36} height={36} className="h-9 w-9 shrink-0 rounded-full object-cover" />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold text-[#181D27]">{userName}</p>
             <p className="truncate text-xs text-[#717680]">{roleLabel}</p>

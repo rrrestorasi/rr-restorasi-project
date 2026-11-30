@@ -66,10 +66,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             />
           </div>
           <div className="mt-4 overflow-x-auto">
-            <table className="w-full min-w-[720px] whitespace-nowrap text-sm">
+            <table className="w-full min-w-[820px] whitespace-nowrap text-sm">
               <thead>
                 <tr className="border-y border-black/5 bg-white/40 text-left text-xs text-[#717680]">
                   <th className="px-5 py-2.5 font-medium">Customer</th>
+                  <th className="px-3 py-2.5 font-medium">Kendaraan</th>
                   <th className="px-3 py-2.5 font-medium">Nomor Polisi</th>
                   <th className="px-3 py-2.5 font-medium">Status</th>
                   <th className="px-3 py-2.5 font-medium">Pembayaran</th>
@@ -79,7 +80,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               </thead>
               <tbody className="divide-y divide-black/5">
                 {d.recentOrders.length === 0 && (
-                  <tr><td colSpan={6} className="px-5 py-8 text-center text-sm text-[#98A2B3]">Belum ada unit</td></tr>
+                  <tr><td colSpan={7} className="px-5 py-8 text-center text-sm text-[#98A2B3]">Belum ada unit</td></tr>
                 )}
                 {d.recentOrders.map((o) => (
                   <tr key={o.id} className="hover:bg-white/50">
@@ -90,10 +91,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                         </div>
                         <div>
                           <Link href={`/admin/units/${o.id}`} className="font-medium text-[#181D27] hover:underline">{o.owner}</Link>
-                          <p className="text-xs text-[#717680]">{o.car}</p>
                         </div>
                       </div>
                     </td>
+                    <td className="px-3 py-3.5 text-[#414651]">{o.car}</td>
                     <td className="px-3 py-3.5 font-mono text-[#414651]">{o.plate}</td>
                     <td className="px-3 py-3.5"><Status tone={o.status === "Selesai" ? "good" : "warning"}>{o.status}</Status></td>
                     <td className="px-3 py-3.5"><Status tone={o.paid === "Lunas" ? "good" : o.paid === "Sebagian" ? "warning" : "critical"}>{o.paid}</Status></td>
