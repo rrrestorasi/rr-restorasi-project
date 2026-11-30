@@ -59,7 +59,7 @@ export function UserList({ users, currentUserId }: UserListProps) {
   return (
     <div className="space-y-3">
       {/* Desktop table */}
-      <div className="hidden overflow-hidden rounded-xl border border-[#E9EAEB] bg-white shadow-sm md:block">
+      <div className="hidden overflow-hidden rounded-lg border border-[#E9EAEB] glass md:block">
         <table className="w-full">
           <thead>
             <tr className="border-b border-[#E9EAEB] bg-white">
@@ -111,7 +111,7 @@ export function UserList({ users, currentUserId }: UserListProps) {
       {/* Mobile cards */}
       <div className="space-y-3 md:hidden">
         {users.map((user) => (
-          <div key={user.id} className="rounded-xl border border-[#E9EAEB] bg-white p-4 shadow-sm">
+          <div key={user.id} className="rounded-lg border border-[#E9EAEB] glass p-4 ">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <p className="font-semibold text-[#181D27]">
@@ -182,7 +182,7 @@ function ResetCell({
           value={newPassword}
           onChange={(e) => onPasswordChange(e.target.value)}
           placeholder="Password baru (min. 8)"
-          className="w-48 rounded-lg border border-[#D5D7DA] bg-white px-3 py-1.5 text-sm text-[#181D27] shadow-[0px_1px_2px_rgba(10,13,18,0.05)] outline-none placeholder:text-[#717680] focus:border-[#414651] focus:ring-2 focus:ring-[#181D27]/10"
+          className="w-48 rounded-lg border border-[#D5D7DA] bg-white px-3 py-1.5 text-sm text-[#181D27] outline-none placeholder:text-[#717680] focus:border-[#414651] focus:ring-2 focus:ring-[#181D27]/10"
           autoFocus
         />
         <button
@@ -206,7 +206,7 @@ function ResetCell({
     <div className="flex flex-wrap items-center gap-2">
       <button
         onClick={() => onOpen(userId)}
-        className="rounded-lg border border-[#D5D7DA] bg-white px-3 py-1.5 text-sm font-medium text-[#414651] shadow-xs hover:bg-zinc-50"
+        className="rounded-lg border border-[#D5D7DA] bg-white px-3 py-1.5 text-sm font-medium text-[#414651] hover:bg-zinc-50"
       >
         Reset Password
       </button>

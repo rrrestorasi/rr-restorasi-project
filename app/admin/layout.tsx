@@ -14,7 +14,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     : `Admin ${REGIONAL_LABEL[session.user.regional ?? ""] ?? ""}`.trim()
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] lg:flex">
+    <div className="app-bg min-h-screen lg:flex">
       <AdminSidebar userName={session.user.name} roleLabel={roleLabel} isSuperAdmin={isSuperAdmin} />
       <main className="w-full min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 print:p-0">
         {children}

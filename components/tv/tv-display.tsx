@@ -121,7 +121,7 @@ export function TVDisplay({ units, regional, regionalLabel }: TVDisplayProps) {
               return (
                 <div
                   key={unit.id}
-                  className="flex min-h-0 flex-col overflow-hidden rounded-2xl"
+                  className="flex min-h-0 flex-col overflow-hidden rounded-lg"
                   style={{ background: "#13161B", border: "1px solid #22262F" }}
                 >
                   {/* ── Zone 1: Header (shrink-0) ── */}
@@ -157,7 +157,7 @@ export function TVDisplay({ units, regional, regionalLabel }: TVDisplayProps) {
 
                   {/* ── Content section (fills remaining card height) ── */}
                   <div
-                    className="flex min-h-0 flex-1 flex-col rounded-2xl"
+                    className="flex min-h-0 flex-1 flex-col rounded-lg"
                     style={{
                       background: "#0C0E12",
                       border: "1px solid #22262F",

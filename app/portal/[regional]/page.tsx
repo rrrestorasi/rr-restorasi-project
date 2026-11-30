@@ -106,7 +106,7 @@ export default async function PortalPage({
           {/* Ganti Cabang button */}
           <Link
             href="/"
-            className="flex items-center gap-3 rounded-[6px] px-3 py-2 transition-opacity hover:opacity-80"
+            className="flex items-center gap-3 rounded-md px-3 py-2 transition-opacity hover:opacity-80"
             style={{ background: "#22262F" }}
           >
             <ArrowWhiteLeft />
@@ -150,7 +150,7 @@ export default async function PortalPage({
         {/* Grid */}
         {units.length === 0 ? (
           <div
-            className="rounded-xl border py-20 text-center text-base font-medium"
+            className="rounded-lg border py-20 text-center text-base font-medium"
             style={{ borderColor: "#22262F", color: "#5F5F5F" }}
           >
             Tidak ada kendaraan yang perlu ditampilkan hari ini.
@@ -243,7 +243,7 @@ function PageNumbers({
           <Link
             key={p}
             href={`/portal/${regional}?page=${p}`}
-            className="flex h-8 w-8 items-center justify-center rounded text-sm font-semibold transition"
+            className="flex h-8 w-8 items-center justify-center rounded-md text-sm font-semibold transition"
             style={
               p === current
                 ? { background: "#FFFFFF", color: "#0C0E12" }

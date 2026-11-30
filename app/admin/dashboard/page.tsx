@@ -1,69 +1,78 @@
 import Link from "next/link"
-import { Car, Wallet, Banknote, Clock, ClipboardList, ArrowUpRight, ArrowDownRight, type LucideIcon } from "lucide-react"
+import { Car, Wallet, Banknote, Clock, ClipboardList, ArrowUpRight, ArrowDownRight, CalendarDays, type LucideIcon } from "lucide-react"
 import { requireAuth } from "@/lib/session"
-import { dashboardDummy as d } from "@/lib/dashboard-dummy"
-import { MonthlyOmsetChart, CarsInPaceChart, PaymentSegmentBar, BrandBars } from "@/components/admin/dashboard-charts"
+import { getDashboardDummy, PERIODS, type Period } from "@/lib/dashboard-dummy"
+import { OmsetChart, PaceChart, PaymentSegmentBar, BrandBars, Sparkline } from "@/components/admin/dashboard-charts"
 
 const rupiah = (n: number) => "Rp " + n.toLocaleString("id-ID")
 const rupiahShort = (n: number) =>
   n >= 1_000_000_000
-    ? `Rp ${(n / 1_000_000_000).toLocaleString("id-ID", { maximumFractionDigits: 1 })} M`
+    ? `Rp ${(n / 1_000_000_000).toLocaleString("id-ID", { maximumFractionDigits: 2 })} M`
     : `Rp ${Math.round(n / 1_000_000).toLocaleString("id-ID")} jt`
 const pct = (now: number, prev: number) => (prev === 0 ? 0 : ((now - prev) / prev) * 100)
+const cum = (a: number[]) => a.reduce<number[]>((acc, v) => [...acc, (acc.at(-1) ?? 0) + v], [])
 
-export default async function DashboardPage() {
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
   await requireAuth()
+  const { period: p } = await searchParams
+  const period: Period = p === "week" || p === "year" ? p : "month"
+  const d = getDashboardDummy(period)
 
   return (
     <div className="space-y-4">
-      {/* Header */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      {/* Header + period filter */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-xl font-semibold text-[#181D27]">Dashboard</h1>
-            <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[11px] font-semibold text-amber-700 ring-1 ring-amber-200">
-              Data contoh
-            </span>
+            <span className="rounded-md bg-amber-100/70 px-1.5 py-0.5 text-[11px] font-semibold text-amber-800">Data contoh</span>
           </div>
-          <p className="text-sm text-[#717680]">Ringkasan performa bengkel · {d.periodLabel}</p>
+          <p className="mt-0.5 flex items-center gap-1.5 text-sm text-[#717680]">
+            <CalendarDays size={14} /> {d.periodLabel} · {d.compareLabel}
+          </p>
         </div>
-        <div className="inline-flex items-center gap-2 self-start rounded-md border border-[#E9EAEB] bg-white px-3 py-1.5 text-sm text-[#414651] sm:self-auto">
-          <Clock size={14} className="text-[#A4A7AE]" />
-          Bulan ini vs bulan lalu
-        </div>
+        <nav className="glass inline-flex self-start rounded-lg border border-white/70 p-1 sm:self-auto" aria-label="Periode">
+          {PERIODS.map((o) => (
+            <Link
+              key={o.value}
+              href={`?period=${o.value}`}
+              aria-current={o.value === period ? "page" : undefined}
+              className={`rounded-md px-3.5 py-1.5 text-sm font-semibold transition-colors ${
+                o.value === period ? "btn-gradient" : "text-[#535862] hover:bg-white/70 hover:text-[#181D27]"
+              }`}
+            >
+              {o.label}
+            </Link>
+          ))}
+        </nav>
       </div>
 
       {/* KPI row */}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
-        <Kpi label="Mobil masuk" icon={Car} value={`${d.carsIn.thisMonth}`} unit="unit" now={d.carsIn.thisMonth} prev={d.carsIn.lastMonth} />
-        <Kpi label="Omset" icon={Wallet} value={rupiahShort(d.omset.thisMonth)} now={d.omset.thisMonth} prev={d.omset.lastMonth} />
-        <Kpi label="Revenue" icon={Banknote} value={rupiahShort(d.revenue.thisMonth)} now={d.revenue.thisMonth} prev={d.revenue.lastMonth} />
-        <Kpi label="Outstanding" icon={Clock} value={rupiahShort(d.outstanding.thisMonth)} now={d.outstanding.thisMonth} prev={d.outstanding.lastMonth} upIsBad />
-        <Kpi label="Orders" icon={ClipboardList} value={`${d.orders.thisMonth}`} unit="pengerjaan" now={d.orders.thisMonth} prev={d.orders.lastMonth} />
+        <Kpi label="Mobil masuk" icon={Car} value={d.carsIn.now.toLocaleString("id-ID")} unit="unit" now={d.carsIn.now} prev={d.carsIn.prev} compare={d.compareLabel} spark={cum(d.paceNow)} />
+        <Kpi label="Omset" icon={Wallet} value={rupiahShort(d.omset.now)} now={d.omset.now} prev={d.omset.prev} compare={d.compareLabel} spark={d.series.map((s) => s.omset)} />
+        <Kpi label="Revenue" icon={Banknote} value={rupiahShort(d.revenue.now)} now={d.revenue.now} prev={d.revenue.prev} compare={d.compareLabel} spark={d.series.map((s) => s.revenue)} />
+        <Kpi label="Outstanding" icon={Clock} value={rupiahShort(d.outstanding.now)} now={d.outstanding.now} prev={d.outstanding.prev} compare={d.compareLabel} spark={d.series.map((s) => s.omset - s.revenue)} upIsBad />
+        <Kpi label="Orders" icon={ClipboardList} value={d.ordersKpi.now.toLocaleString("id-ID")} unit="pengerjaan" now={d.ordersKpi.now} prev={d.ordersKpi.prev} compare={d.compareLabel} spark={d.orderSpark} />
       </div>
 
       {/* Charts */}
-      <div className="grid grid-cols-1 gap-3 xl:grid-cols-3">
-        <Card className="xl:col-span-2">
-          <CardHeader title="Omset per bulan" subtitle="12 bulan terakhir · omset = revenue + outstanding" />
-          <div className="mt-3">
-            <MonthlyOmsetChart data={d.monthly} />
-          </div>
+      <div className="grid grid-cols-1 gap-3 xl:grid-cols-5">
+        <Card className="xl:col-span-3">
+          <CardHeader title={d.seriesTitle} subtitle={`${d.seriesSubtitle} · omset = revenue + outstanding`} />
+          <div className="mt-3"><OmsetChart data={d.series} /></div>
         </Card>
-        <Card>
-          <CardHeader
-            title="Mobil masuk"
-            subtitle="Kumulatif per hari, bulan ini vs bulan lalu"
-          />
+        <Card className="xl:col-span-2">
+          <CardHeader title="Mobil masuk" subtitle={d.paceSubtitle} />
           <div className="mt-3">
-            <CarsInPaceChart thisMonth={d.carsInDaily.thisMonth} lastMonth={d.carsInDaily.lastMonth} />
+            <PaceChart now={d.paceNow} prev={d.pacePrev} labels={d.paceLabels} nowLabel={d.nowLabel} prevLabel={d.prevLabel} />
           </div>
         </Card>
       </div>
 
       {/* Orders + breakdowns */}
-      <div className="grid grid-cols-1 gap-3 xl:grid-cols-3">
-        <Card className="xl:col-span-2" flush>
+      <div className="grid grid-cols-1 gap-3 xl:grid-cols-5">
+        <Card className="xl:col-span-3" flush>
           <div className="px-4 pt-4">
             <CardHeader
               title="Order terbaru"
@@ -74,7 +83,7 @@ export default async function DashboardPage() {
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[600px] text-sm">
               <thead>
-                <tr className="border-y border-[#F0F0F0] bg-[#FAFAFA] text-left text-xs font-medium text-[#717680]">
+                <tr className="border-y border-black/5 bg-white/40 text-left text-xs text-[#717680]">
                   <th className="px-4 py-2 font-medium">Customer</th>
                   <th className="py-2 font-medium">Status</th>
                   <th className="py-2 font-medium">Pembayaran</th>
@@ -82,12 +91,19 @@ export default async function DashboardPage() {
                   <th className="px-4 py-2 text-right font-medium">Waktu</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F0F0F0]">
+              <tbody className="divide-y divide-black/5">
                 {d.recentOrders.map((o) => (
-                  <tr key={o.plate} className="hover:bg-[#FAFAFA]">
+                  <tr key={o.plate} className="hover:bg-white/50">
                     <td className="px-4 py-2.5">
-                      <p className="font-medium text-[#181D27]">{o.owner}</p>
-                      <p className="text-xs text-[#717680]">{o.car} · <span className="font-mono">{o.plate}</span></p>
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-linear-to-br from-[#dbeafe] to-[#ede9fe] text-[11px] font-bold text-[#1d4ed8]">
+                          {o.owner.split(" ").map((w) => w[0]).join("").slice(0, 2)}
+                        </div>
+                        <div>
+                          <p className="font-medium text-[#181D27]">{o.owner}</p>
+                          <p className="text-xs text-[#717680]">{o.car} · <span className="font-mono">{o.plate}</span></p>
+                        </div>
+                      </div>
                     </td>
                     <td className="py-2.5"><Status tone={o.status === "Selesai" ? "good" : "warning"}>{o.status}</Status></td>
                     <td className="py-2.5"><Status tone={o.paid === "Lunas" ? "good" : o.paid === "Sebagian" ? "warning" : "critical"}>{o.paid}</Status></td>
@@ -100,18 +116,14 @@ export default async function DashboardPage() {
           </div>
         </Card>
 
-        <div className="grid gap-3">
+        <div className="grid gap-3 xl:col-span-2">
           <Card>
-            <CardHeader title="Status pembayaran" subtitle={`${d.carsIn.thisMonth} unit bulan ini`} />
-            <div className="mt-3">
-              <PaymentSegmentBar parts={d.paymentStatus} />
-            </div>
+            <CardHeader title="Status pembayaran" subtitle={`${d.carsIn.now.toLocaleString("id-ID")} unit · ${d.periodLabel}`} />
+            <div className="mt-3"><PaymentSegmentBar parts={d.paymentStatus} /></div>
           </Card>
           <Card>
-            <CardHeader title="Merek mobil" subtitle="Unit masuk bulan ini" />
-            <div className="mt-3">
-              <BrandBars data={d.brands} />
-            </div>
+            <CardHeader title="Merek mobil" subtitle={`Unit masuk · ${d.periodLabel}`} />
+            <div className="mt-3"><BrandBars data={d.brands} /></div>
           </Card>
         </div>
       </div>
@@ -122,7 +134,7 @@ export default async function DashboardPage() {
 /* ---------- building blocks ---------- */
 
 function Card({ children, className = "", flush }: { children: React.ReactNode; className?: string; flush?: boolean }) {
-  return <div className={`rounded-lg border border-[#E9EAEB] bg-white ${flush ? "pb-1" : "p-4"} ${className}`}>{children}</div>
+  return <div className={`glass rounded-lg border border-white/70 ${flush ? "pb-1" : "p-4"} ${className}`}>{children}</div>
 }
 
 function CardHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: React.ReactNode }) {
@@ -137,28 +149,33 @@ function CardHeader({ title, subtitle, action }: { title: string; subtitle?: str
   )
 }
 
-function Kpi({ label, icon: Icon, value, unit, now, prev, upIsBad }: {
-  label: string; icon: LucideIcon; value: string; unit?: string; now: number; prev: number; upIsBad?: boolean
+function Kpi({ label, icon: Icon, value, unit, now, prev, compare, spark, upIsBad }: {
+  label: string; icon: LucideIcon; value: string; unit?: string; now: number; prev: number; compare: string; spark: number[]; upIsBad?: boolean
 }) {
   const change = pct(now, prev)
   const up = change >= 0
   const good = upIsBad ? !up : up
   return (
     <Card>
-      <div className="flex items-center justify-between">
-        <p className="text-xs font-medium text-[#717680]">{label}</p>
-        <Icon size={15} className="text-[#A4A7AE]" />
+      <div className="flex items-center gap-2">
+        <span className="flex h-7 w-7 items-center justify-center rounded-md bg-linear-to-br from-[#dbeafe] to-[#ede9fe] text-[#2563eb]">
+          <Icon size={15} />
+        </span>
+        <p className="text-xs font-medium text-[#535862]">{label}</p>
       </div>
-      <p className="mt-2 text-2xl font-semibold tracking-tight text-[#181D27]">
-        {value}
-        {unit && <span className="ml-1 text-sm font-normal text-[#717680]">{unit}</span>}
-      </p>
-      <p className="mt-1 flex items-center gap-1 text-xs">
-        <span className={`inline-flex items-center font-semibold ${good ? "text-[#067647]" : "text-[#B42318]"}`}>
-          {up ? <ArrowUpRight size={13} /> : <ArrowDownRight size={13} />}
+      <div className="mt-3 flex items-end justify-between gap-2">
+        <p className="text-2xl font-semibold tracking-tight text-[#181D27]">
+          {value}
+          {unit && <span className="ml-1 text-xs font-normal text-[#717680]">{unit}</span>}
+        </p>
+        <div className="hidden shrink-0 2xl:block"><Sparkline values={spark} /></div>
+      </div>
+      <p className="mt-1.5 flex items-center gap-1.5 text-xs">
+        <span className={`inline-flex items-center rounded-md px-1 py-0.5 font-semibold ${good ? "bg-emerald-100/70 text-[#067647]" : "bg-red-100/70 text-[#B42318]"}`}>
+          {up ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}
           {Math.abs(change).toFixed(1)}%
         </span>
-        <span className="text-[#A4A7AE]">vs bulan lalu</span>
+        <span className="text-[#98A2B3]">{compare}</span>
       </p>
     </Card>
   )

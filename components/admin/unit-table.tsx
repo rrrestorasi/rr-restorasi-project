@@ -75,24 +75,24 @@ export function UnitTable({ data, page, totalPages }: UnitTableProps) {
             placeholder="Cari kendaraan..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded-lg border border-[#D5D7DA] bg-white py-2 pl-9 pr-3 text-sm text-[#181D27] shadow-xs placeholder:text-[#717680] focus:outline-none focus:ring-2 focus:ring-[#181D27]/10"
+            className="w-full rounded-lg border border-[#D5D7DA] bg-white py-2 pl-9 pr-3 text-sm text-[#181D27] placeholder:text-[#717680] focus:outline-none focus:ring-2 focus:ring-[#181D27]/10"
           />
         </div>
       </div>
 
       {/* Desktop table */}
-      <div className="hidden overflow-hidden rounded-xl border border-[#E9EAEB] bg-white shadow-sm md:block">
+      <div className="hidden overflow-hidden rounded-lg border border-[#E9EAEB] glass md:block">
         <table className="w-full">
           <thead>
-            <tr className="border-b border-[#E9EAEB] bg-white">
-              <th className="px-6 py-3 text-left text-xs font-semibold text-[#717680]">Kendaraan</th>
-              <th className="px-6 py-3 text-left text-xs font-semibold text-[#717680]">Pemilik</th>
-              <th className="px-6 py-3 text-left text-xs font-semibold text-[#717680]">Nomor Polisi</th>
-              <th className="px-6 py-3 text-left text-xs font-semibold text-[#717680]">Regional</th>
-              <th className="px-6 py-3 text-left text-xs font-semibold text-[#717680]">Est. Keluar</th>
-              <th className="px-6 py-3 text-left text-xs font-semibold text-[#717680]">Status</th>
-              <th className="px-6 py-3 text-left text-xs font-semibold text-[#717680]">Task</th>
-              <th className="px-6 py-3" />
+            <tr className="border-b border-black/5 bg-white/50">
+              <th className="px-4 py-2.5 text-left text-xs font-medium text-[#717680]">Kendaraan</th>
+              <th className="px-4 py-2.5 text-left text-xs font-medium text-[#717680]">Pemilik</th>
+              <th className="px-4 py-2.5 text-left text-xs font-medium text-[#717680]">Nomor Polisi</th>
+              <th className="px-4 py-2.5 text-left text-xs font-medium text-[#717680]">Regional</th>
+              <th className="px-4 py-2.5 text-left text-xs font-medium text-[#717680]">Est. Keluar</th>
+              <th className="px-4 py-2.5 text-left text-xs font-medium text-[#717680]">Status</th>
+              <th className="px-4 py-2.5 text-left text-xs font-medium text-[#717680]">Task</th>
+              <th className="px-4 py-2.5" />
             </tr>
           </thead>
           <tbody>
@@ -103,26 +103,26 @@ export function UnitTable({ data, page, totalPages }: UnitTableProps) {
                 </td>
               </tr>
             )}
-            {filtered.map((unit, i) => (
+            {filtered.map((unit) => (
               <tr
                 key={unit.id}
-                className={`border-b border-[#E9EAEB] ${i % 2 === 0 ? "bg-[#FDFDFD]" : "bg-white"}`}
+                className="border-b border-black/5 transition-colors last:border-0 hover:bg-white/60"
               >
-                <td className="px-6 py-4 text-sm font-medium text-[#181D27]">
+                <td className="px-4 py-3 text-sm font-medium text-[#181D27]">
                   {unit.unitBrand} {unit.unitModel}
                 </td>
-                <td className="px-6 py-4 text-sm text-[#414651]">{unit.ownerName}</td>
-                <td className="px-6 py-4 text-sm text-[#414651]">{unit.plateNumber}</td>
-                <td className="px-6 py-4 text-sm text-[#414651]">
+                <td className="px-4 py-3 text-sm text-[#414651]">{unit.ownerName}</td>
+                <td className="px-4 py-3 text-sm text-[#414651]">{unit.plateNumber}</td>
+                <td className="px-4 py-3 text-sm text-[#414651]">
                   {REGIONAL_LABEL[unit.regional] ?? unit.regional}
                 </td>
-                <td className="px-6 py-4 text-sm text-[#414651]">
+                <td className="px-4 py-3 text-sm text-[#414651]">
                   {format(new Date(unit.estimatedExit), "d MMM yyyy", { locale: id })}
                 </td>
-                <td className="px-6 py-4">
+                <td className="px-4 py-3">
                   <StatusBadge status={unit.overallStatus} />
                 </td>
-                <td className="px-6 py-4">
+                <td className="px-4 py-3">
                   <button
                     onClick={() => setPreviewUnit(unit)}
                     className="text-sm font-medium text-[#414651] hover:text-[#181D27] hover:underline"
@@ -132,13 +132,13 @@ export function UnitTable({ data, page, totalPages }: UnitTableProps) {
                     {unit.tasks.length}
                   </button>
                 </td>
-                <td className="px-6 py-4">
+                <td className="px-4 py-3">
                   <div className="flex items-center justify-end gap-2">
                     <Link
                       href={`/admin/units/${unit.id}/work-order`}
                       target="_blank"
                       title="Work Order Teknisi"
-                      className="rounded p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
+                      className="rounded-md p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
                     >
                       <IconWorkOrder />
                     </Link>
@@ -146,21 +146,21 @@ export function UnitTable({ data, page, totalPages }: UnitTableProps) {
                       href={`/admin/units/${unit.id}/invoice`}
                       target="_blank"
                       title="Download Invoice"
-                      className="rounded p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
+                      className="rounded-md p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
                     >
                       <IconInvoice />
                     </Link>
                     <Link
                       href={`/admin/units/${unit.id}/edit`}
                       title="Edit unit"
-                      className="rounded p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
+                      className="rounded-md p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
                     >
                       <IconEdit />
                     </Link>
                     <button
                       onClick={() => setDeleteTarget(unit)}
                       title="Hapus unit"
-                      className="rounded p-1.5 text-[#717680] hover:bg-red-50 hover:text-red-500"
+                      className="rounded-md p-1.5 text-[#717680] hover:bg-red-50 hover:text-red-500"
                     >
                       <IconTrash />
                     </button>
@@ -178,7 +178,7 @@ export function UnitTable({ data, page, totalPages }: UnitTableProps) {
           <p className="py-10 text-center text-sm text-[#717680]">Belum ada unit terdaftar</p>
         )}
         {filtered.map((unit) => (
-          <div key={unit.id} className="rounded-xl border border-[#E9EAEB] bg-white p-4 shadow-sm">
+          <div key={unit.id} className="rounded-lg border border-[#E9EAEB] glass p-4 ">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <p className="font-semibold text-[#181D27]">
@@ -223,7 +223,7 @@ export function UnitTable({ data, page, totalPages }: UnitTableProps) {
             <div className="mt-3 flex items-center justify-between border-t border-[#E9EAEB] pt-3">
               <Link
                 href={`/admin/units/${unit.id}/edit`}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#171717] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#2a2a2a]"
+                className="inline-flex items-center gap-1.5 rounded-lg btn-gradient px-3 py-1.5 text-xs font-semibold text-white"
               >
                 Kelola
               </Link>
@@ -232,7 +232,7 @@ export function UnitTable({ data, page, totalPages }: UnitTableProps) {
                   href={`/admin/units/${unit.id}/work-order`}
                   target="_blank"
                   title="Work Order Teknisi"
-                  className="rounded p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
+                  className="rounded-md p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
                 >
                   <IconWorkOrder />
                 </Link>
@@ -240,14 +240,14 @@ export function UnitTable({ data, page, totalPages }: UnitTableProps) {
                   href={`/admin/units/${unit.id}/invoice`}
                   target="_blank"
                   title="Download Invoice"
-                  className="rounded p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
+                  className="rounded-md p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
                 >
                   <IconInvoice />
                 </Link>
                 <button
                   onClick={() => setDeleteTarget(unit)}
                   title="Hapus unit"
-                  className="rounded p-1.5 text-[#717680] hover:bg-red-50 hover:text-red-500"
+                  className="rounded-md p-1.5 text-[#717680] hover:bg-red-50 hover:text-red-500"
                 >
                   <IconTrash />
                 </button>
@@ -266,7 +266,7 @@ export function UnitTable({ data, page, totalPages }: UnitTableProps) {
           onClick={() => setPreviewUnit(null)}
         >
           <div
-            className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl"
+            className="w-full max-w-sm rounded-lg border border-white/70 glass-strong p-6 "
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
@@ -278,7 +278,7 @@ export function UnitTable({ data, page, totalPages }: UnitTableProps) {
               </div>
               <button
                 onClick={() => setPreviewUnit(null)}
-                className="shrink-0 rounded p-1 text-[#717680] hover:bg-zinc-100"
+                className="shrink-0 rounded-md p-1 text-[#717680] hover:bg-zinc-100"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
@@ -324,7 +324,7 @@ export function UnitTable({ data, page, totalPages }: UnitTableProps) {
               <Link
                 href={`/admin/units/${previewUnit.id}/edit?tab=pengerjaan`}
                 onClick={() => setPreviewUnit(null)}
-                className="rounded-lg bg-[#171717] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#2a2a2a]"
+                className="rounded-lg btn-gradient px-3 py-1.5 text-xs font-semibold text-white"
               >
                 Kelola Pengerjaan →
               </Link>
@@ -340,14 +340,14 @@ export function UnitTable({ data, page, totalPages }: UnitTableProps) {
           onClick={() => !isPending && setDeleteTarget(null)}
         >
           <div
-            className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl"
+            className="w-full max-w-sm rounded-lg border border-white/70 glass-strong p-6 "
             onClick={(e) => e.stopPropagation()}
           >
             <h2 className="text-base font-semibold text-[#181D27]">Hapus Unit Ini?</h2>
             <p className="mt-1 text-sm text-[#535862]">
               Semua data pengerjaan akan ikut terhapus secara permanen.
             </p>
-            <div className="mt-4 space-y-1.5 rounded-xl bg-zinc-50 px-4 py-3 text-sm">
+            <div className="mt-4 space-y-1.5 rounded-lg bg-zinc-50 px-4 py-3 text-sm">
               <Row label="Kendaraan" value={`${deleteTarget.unitBrand} ${deleteTarget.unitModel}`} />
               <Row label="Pemilik" value={deleteTarget.ownerName} />
               <Row label="Nopol" value={deleteTarget.plateNumber} mono />
@@ -433,7 +433,7 @@ function StatusBadge({ status }: { status: "PENDING" | "COMPLETED" }) {
   const dot = status === "COMPLETED" ? "#17B26A" : "#F79009"
   const label = status === "COMPLETED" ? "Selesai" : "Proses"
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#D5D7DA] bg-white px-2.5 py-1 text-sm font-medium text-[#414651] shadow-xs">
+    <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#D5D7DA] bg-white px-2.5 py-1 text-sm font-medium text-[#414651] ">
       <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ backgroundColor: dot }} />
       {label}
     </span>

@@ -107,7 +107,7 @@ export function UnitForm({ unit, isSuperAdmin, defaultRegional, stepperMode, onS
           onClick={() => setShowCancelConfirm(false)}
         >
           <div
-            className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl"
+            className="w-full max-w-sm rounded-lg border border-white/70 glass-strong p-6 "
             onClick={(e) => e.stopPropagation()}
           >
             <h2 className="text-base font-semibold text-[#181D27]">Batalkan Penambahan Unit?</h2>
@@ -134,7 +134,7 @@ export function UnitForm({ unit, isSuperAdmin, defaultRegional, stepperMode, onS
 
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="overflow-hidden rounded-xl border border-[#E9EAEB] bg-white shadow-sm"
+        className="overflow-hidden rounded-lg border border-[#E9EAEB] glass "
       >
         <div className="space-y-8 p-6">
           {/* Section: Data Pemilik */}
@@ -197,14 +197,14 @@ export function UnitForm({ unit, isSuperAdmin, defaultRegional, stepperMode, onS
             <button
               type="button"
               onClick={handleCancel}
-              className="rounded-lg border border-[#D5D7DA] bg-white px-4 py-2 text-sm font-semibold text-[#414651] shadow-xs hover:bg-zinc-50"
+              className="rounded-lg border border-[#D5D7DA] bg-white px-4 py-2 text-sm font-semibold text-[#414651] hover:bg-zinc-50"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={isPending}
-              className="rounded-lg bg-[#171717] px-5 py-2 text-sm font-semibold text-white shadow-[0px_1px_2px_rgba(10,13,18,0.05),inset_0px_0px_0px_1px_rgba(10,13,18,0.18),inset_0px_-2px_0px_rgba(10,13,18,0.05)] hover:bg-[#2a2a2a] disabled:opacity-50"
+              className="rounded-lg btn-gradient px-5 py-2 text-sm font-semibold text-white disabled:opacity-50"
             >
               {submitLabel}
             </button>
@@ -234,4 +234,4 @@ function Field({
 }
 
 const inputClass =
-  "w-full appearance-none rounded-lg border border-[#D5D7DA] bg-white px-3.5 py-2.5 text-base text-[#181D27] shadow-[0px_1px_2px_rgba(10,13,18,0.05)] outline-none placeholder:text-[#717680] focus:border-[#414651] focus:ring-2 focus:ring-[#181D27]/10 disabled:bg-zinc-50 disabled:text-[#A4A7AE]"
+  "w-full appearance-none rounded-lg border border-[#D5D7DA] bg-white px-3.5 py-2.5 text-base text-[#181D27] outline-none placeholder:text-[#717680] focus:border-[#414651] focus:ring-2 focus:ring-[#181D27]/10 disabled:bg-zinc-50 disabled:text-[#A4A7AE]"

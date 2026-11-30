@@ -33,7 +33,7 @@ export function ExportForm() {
   }
 
   return (
-    <div className="space-y-5 rounded-xl border border-[#E9EAEB] bg-white p-6 shadow-sm">
+    <div className="space-y-5 rounded-lg border border-[#E9EAEB] glass p-6 ">
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label className="mb-1.5 block text-sm font-medium text-[#414651]">Tahun</label>
@@ -92,7 +92,7 @@ export function ExportForm() {
 
       <button
         onClick={handleDownload}
-        className="w-full rounded-lg bg-[#171717] py-2.5 text-sm font-semibold text-white shadow-[0px_1px_2px_rgba(10,13,18,0.05),inset_0px_0px_0px_1px_rgba(10,13,18,0.18),inset_0px_-2px_0px_rgba(10,13,18,0.05)] hover:bg-[#2a2a2a]"
+        className="w-full rounded-lg btn-gradient py-2.5 text-sm font-semibold text-white"
       >
         Download CSV
       </button>
@@ -112,4 +112,4 @@ function Chevron() {
 }
 
 const selectClass =
-  "w-full appearance-none rounded-lg border border-[#D5D7DA] bg-white px-3.5 py-2.5 text-base text-[#181D27] shadow-[0px_1px_2px_rgba(10,13,18,0.05)] outline-none placeholder:text-[#717680] focus:border-[#414651] focus:ring-2 focus:ring-[#181D27]/10"
+  "w-full appearance-none rounded-lg border border-[#D5D7DA] bg-white px-3.5 py-2.5 text-base text-[#181D27] outline-none placeholder:text-[#717680] focus:border-[#414651] focus:ring-2 focus:ring-[#181D27]/10"

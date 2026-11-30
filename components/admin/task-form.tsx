@@ -115,7 +115,7 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="rounded-xl border border-[#E9EAEB] bg-white shadow-sm"
+      className="rounded-lg border border-[#E9EAEB] glass "
     >
       {/* Form header */}
       <div className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
@@ -124,7 +124,7 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
             {isEdit ? "Edit Pengerjaan" : "Tambah Pengerjaan"}
           </h3>
           {!isEdit && (
-            <span className="rounded-md border border-[#D5D7DA] bg-white px-2 py-0.5 text-xs font-medium text-[#414651] shadow-[0px_1px_2px_rgba(10,13,18,0.05)]">
+            <span className="rounded-md border border-[#D5D7DA] bg-white px-2 py-0.5 text-xs font-medium text-[#414651] ">
               {taskCount} Pengerjaan
             </span>
           )}
@@ -133,14 +133,14 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
           <button
             type="button"
             onClick={onDone}
-            className="rounded-lg border border-[#D5D7DA] bg-white px-3.5 py-2 text-sm font-semibold text-[#414651] shadow-[0px_1px_2px_rgba(10,13,18,0.05),inset_0px_0px_0px_1px_rgba(10,13,18,0.18),inset_0px_-2px_0px_rgba(10,13,18,0.05)] hover:bg-zinc-50"
+            className="rounded-lg border border-[#D5D7DA] bg-white px-3.5 py-2 text-sm font-semibold text-[#414651] hover:bg-zinc-50"
           >
             Batal
           </button>
           <button
             type="submit"
             disabled={isPending || isUploading}
-            className="rounded-lg bg-[#171717] px-3.5 py-2 text-sm font-semibold text-white shadow-[0px_1px_2px_rgba(10,13,18,0.05),inset_0px_0px_0px_1px_rgba(10,13,18,0.18),inset_0px_-2px_0px_rgba(10,13,18,0.05)] hover:bg-[#2a2a2a] disabled:opacity-50"
+            className="rounded-lg btn-gradient px-3.5 py-2 text-sm font-semibold text-white disabled:opacity-50"
           >
             {isPending
               ? "Menyimpan..."
@@ -362,7 +362,7 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
               </svg>
             </button>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={lightboxUrl} alt="Preview" className="max-h-[85vh] w-full object-contain rounded-xl" />
+            <img src={lightboxUrl} alt="Preview" className="max-h-[85vh] w-full object-contain rounded-lg" />
           </div>
         </div>
       )}
@@ -371,4 +371,4 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
 }
 
 const inputClass =
-  "w-full appearance-none rounded-lg border border-[#D5D7DA] bg-white px-3.5 py-2.5 text-base text-[#181D27] shadow-[0px_1px_2px_rgba(10,13,18,0.05)] outline-none placeholder:text-[#717680] focus:border-[#414651] focus:ring-2 focus:ring-[#181D27]/10"
+  "w-full appearance-none rounded-lg border border-[#D5D7DA] bg-white px-3.5 py-2.5 text-base text-[#181D27] outline-none placeholder:text-[#717680] focus:border-[#414651] focus:ring-2 focus:ring-[#181D27]/10"

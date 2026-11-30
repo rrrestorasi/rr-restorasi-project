@@ -50,7 +50,7 @@ export default async function ReceiptsPage({
         </div>
         <Link
           href="/admin/receipts/new"
-          className="flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#171717] px-3.5 py-2 text-sm font-semibold text-white shadow-[0px_1px_2px_rgba(10,13,18,0.05),inset_0px_0px_0px_1px_rgba(10,13,18,0.18),inset_0px_-2px_0px_rgba(10,13,18,0.05)] hover:bg-[#2a2a2a]"
+          className="flex shrink-0 items-center justify-center gap-1.5 rounded-lg btn-gradient px-3.5 py-2 text-sm font-semibold text-white"
         >
           <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
             <path d="M10 4v12M4 10h12" stroke="white" strokeWidth="1.8" strokeLinecap="round" />
@@ -71,7 +71,7 @@ export default async function ReceiptsPage({
         </button>
       </form>
 
-      <div className="overflow-x-auto rounded-xl border border-[#E9EAEB] bg-white shadow-sm">
+      <div className="overflow-x-auto rounded-lg border border-[#E9EAEB] glass ">
         <table className="w-full text-sm">
           <thead className="border-b border-[#E9EAEB] bg-[#FAFAFA] text-left text-xs font-medium text-[#535862]">
             <tr>

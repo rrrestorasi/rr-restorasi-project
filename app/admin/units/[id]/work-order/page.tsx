@@ -90,7 +90,7 @@ export default async function WorkOrderPage({
       </div>
 
       {/* Mobile preview notice */}
-      <div className="print-hide mb-4 flex items-start gap-2 rounded-xl bg-[#F6F6F6] px-4 py-3 text-xs text-[#717680] sm:hidden">
+      <div className="print-hide mb-4 flex items-start gap-2 rounded-lg bg-[#F6F6F6] px-4 py-3 text-xs text-[#717680] sm:hidden">
         <svg className="mt-0.5 shrink-0" width="14" height="14" viewBox="0 0 16 16" fill="none">
           <circle cx="8" cy="8" r="7" stroke="#A4A7AE" strokeWidth="1.3" />
           <path d="M8 7v4M8 5.5v.5" stroke="#A4A7AE" strokeWidth="1.3" strokeLinecap="round" />
@@ -112,7 +112,7 @@ export default async function WorkOrderPage({
         </div>
 
         {/* ===== PAGE 1: Work Order Detail ===== */}
-        <div className="page-break relative rounded-2xl border border-[#E9EAEB] bg-white p-10 shadow-sm print:rounded-none print:border-0 print:shadow-none">
+        <div className="page-break relative rounded-lg border border-[#E9EAEB] bg-white p-10 print:rounded-none print:border-0 ">
           {/* Header */}
           <div className="flex items-end justify-between gap-6">
             <div>
@@ -196,7 +196,7 @@ export default async function WorkOrderPage({
                         <div className="border-b border-dashed border-[#D5D7DA]" style={{ minHeight: 20 }} />
                       </td>
                       <td className="py-3 text-center">
-                        <div className="mx-auto h-5 w-5 rounded border-2 border-[#414651]" />
+                        <div className="mx-auto h-5 w-5 rounded-md border-2 border-[#414651]" />
                       </td>
                     </tr>
                   ))
@@ -231,7 +231,7 @@ export default async function WorkOrderPage({
 
         {/* ===== PAGE 2+: Task Photos ===== */}
         {unit.tasks.some((t) => t.photoUrl || t.photoAfterUrl) && (
-          <div className="relative mt-6 rounded-2xl border border-[#E9EAEB] bg-white p-10 shadow-sm print:mt-0 print:rounded-none print:border-0 print:shadow-none">
+          <div className="relative mt-6 rounded-lg border border-[#E9EAEB] bg-white p-10 print:mt-0 print:rounded-none print:border-0 ">
             {/* table so thead repeats on every printed page */}
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead className="doc-thead">
@@ -256,7 +256,7 @@ export default async function WorkOrderPage({
                       {unit.tasks
                         .filter((t) => t.photoUrl || t.photoAfterUrl)
                         .map((task, i) => (
-                          <div key={task.id} className="task-card rounded-xl border border-[#E9EAEB] p-5" style={{ breakInside: "avoid", pageBreakInside: "avoid" }}>
+                          <div key={task.id} className="task-card rounded-lg border border-[#E9EAEB] p-5" style={{ breakInside: "avoid", pageBreakInside: "avoid" }}>
                             <div className="flex items-start justify-between gap-4">
                               <div>
                                 <p className="task-label text-[10px] font-semibold uppercase tracking-widest text-[#A4A7AE]">

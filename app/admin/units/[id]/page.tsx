@@ -93,7 +93,7 @@ export default async function UnitDetailPage({
       </div>
 
       {/* Info card */}
-      <div className="grid grid-cols-2 gap-3 rounded-xl border border-zinc-200 bg-white p-4 text-sm sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 rounded-lg border border-zinc-200 bg-white p-4 text-sm sm:grid-cols-4">
         <InfoItem label="Pemilik" value={unit.ownerName} />
         <InfoItem label="No. HP" value={unit.phone} />
         <InfoItem label="Nopol" value={unit.plateNumber} />
@@ -105,7 +105,7 @@ export default async function UnitDetailPage({
 
       {/* Payment summary card */}
       {totalPrice > 0 && (
-        <div className="grid grid-cols-3 gap-3 rounded-xl border border-zinc-200 bg-white p-4 text-sm">
+        <div className="grid grid-cols-3 gap-3 rounded-lg border border-zinc-200 bg-white p-4 text-sm">
           <div>
             <p className="text-xs text-zinc-400">Total Tagihan</p>
             <p className="font-semibold text-zinc-800">{formatRp(totalPrice)}</p>

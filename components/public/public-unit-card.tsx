@@ -21,10 +21,9 @@ export function PublicUnitCard({ unit, regional }: PublicUnitCardProps) {
 
   return (
     <div
-      className="flex flex-col gap-0.5 overflow-hidden rounded-xl border border-[#22262F]"
+      className="flex flex-col gap-0.5 overflow-hidden rounded-lg border border-[#22262F]"
       style={{
         background: "#13161B",
-        boxShadow: "0px 1px 2px rgba(10,13,18,0.05)",
         fontFamily: "var(--font-montserrat)",
       }}
     >
@@ -53,8 +52,8 @@ export function PublicUnitCard({ unit, regional }: PublicUnitCardProps) {
 
       {/* Content section */}
       <div
-        className="flex flex-col gap-5 rounded-xl border border-[#22262F] px-5 py-4"
-        style={{ background: "#0C0E12", boxShadow: "0px 1px 2px rgba(10,13,18,0.05)" }}
+        className="flex flex-col gap-5 rounded-lg border border-[#22262F] px-5 py-4"
+        style={{ background: "#0C0E12" }}
       >
         {/* Progress bar + estimasi */}
         <div className="flex flex-col gap-2">

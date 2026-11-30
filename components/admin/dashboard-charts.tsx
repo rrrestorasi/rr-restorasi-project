@@ -1,23 +1,36 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 
-// Chart tokens (validated: blue/orange pass all categorical checks on white)
+// Chart tokens. Hues validated (blue/orange pass all categorical checks on white);
+// gradients only lighten toward the top, the base stop is the validated hue.
 const C = {
-  series1: "#2a78d6",
-  series2: "#eb6834",
-  muted: "#A4A7AE",
-  grid: "#EEEEEC",
+  s1: "#2a78d6",
+  s1Top: "#6aa8f2",
+  s2: "#eb6834",
+  s2Top: "#f6a37f",
+  muted: "#B4B8C0",
+  grid: "rgba(24,29,39,0.07)",
   text: "#181D27",
   text2: "#535862",
-  text3: "#A4A7AE",
+  text3: "#98A2B3",
   good: "#0ca30c",
   warning: "#fab219",
   critical: "#d03b3b",
 }
 
-const jt = (n: number) => `${Math.round(n / 1_000_000).toLocaleString("id-ID")} jt`
+const money = (n: number) =>
+  n >= 1_000_000_000
+    ? `${(n / 1_000_000_000).toLocaleString("id-ID", { maximumFractionDigits: 1 })} M`
+    : `${Math.round(n / 1_000_000).toLocaleString("id-ID")} jt`
 const rupiah = (n: number) => "Rp " + n.toLocaleString("id-ID")
+
+function niceStep(max: number, target = 4) {
+  const raw = max / target
+  const pow = 10 ** Math.floor(Math.log10(raw))
+  const n = raw / pow
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * pow
+}
 
 function useWidth<T extends HTMLElement>() {
   const ref = useRef<T>(null)
@@ -31,11 +44,29 @@ function useWidth<T extends HTMLElement>() {
   return [ref, w] as const
 }
 
+// Monotone-ish smooth path (Catmull-Rom → cubic Bézier, clamped tension)
+function smooth(pts: [number, number][]) {
+  if (pts.length < 2) return ""
+  let d = `M${pts[0][0]},${pts[0][1]}`
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] ?? pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] ?? p2
+    const t = 0.18
+    const c1 = [p1[0] + (p2[0] - p0[0]) * t, p1[1] + (p2[1] - p0[1]) * t]
+    const c2 = [p2[0] - (p3[0] - p1[0]) * t, p2[1] - (p3[1] - p1[1]) * t]
+    // clamp control y between segment ends so the curve never overshoots
+    const lo = Math.min(p1[1], p2[1]), hi = Math.max(p1[1], p2[1])
+    c1[1] = Math.min(hi, Math.max(lo, c1[1]))
+    c2[1] = Math.min(hi, Math.max(lo, c2[1]))
+    d += `C${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${p2[0]},${p2[1]}`
+  }
+  return d
+}
+
 function Tooltip({ x, y, title, rows }: { x: number; y: number; title: string; rows: { color: string; label: string; value: string }[] }) {
   return (
     <div
-      className="pointer-events-none absolute z-10 min-w-[150px] whitespace-nowrap -translate-x-1/2 -translate-y-full rounded-md border border-[#E9EAEB] bg-white px-3 py-2 text-xs"
-      style={{ left: x, top: y - 8 }}
+      className="glass-strong pointer-events-none absolute z-10 min-w-[160px] -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg border border-white/80 px-3 py-2 text-xs"
+      style={{ left: x, top: y - 10 }}
     >
       <p className="mb-1 font-medium text-[#717680]">{title}</p>
       {rows.map((r) => (
@@ -54,7 +85,7 @@ function Tooltip({ x, y, title, rows }: { x: number; y: number; title: string; r
 export function LegendItem({ color, label, line }: { color: string; label: string; line?: boolean }) {
   return (
     <span className="inline-flex items-center gap-1.5 text-xs text-[#535862]">
-      <span className={line ? "h-0.5 w-3.5 rounded-full" : "h-2.5 w-2.5 rounded-[2px]"} style={{ background: color }} />
+      <span className={line ? "h-0.5 w-3.5 rounded-full" : "h-2.5 w-2.5 rounded-[3px]"} style={{ background: color }} />
       {label}
     </span>
   )
@@ -64,32 +95,35 @@ function TableToggle({ on, set }: { on: boolean; set: (v: boolean) => void }) {
   return (
     <button
       onClick={() => set(!on)}
-      className="rounded-md border border-[#E9EAEB] px-2 py-1 text-xs font-medium text-[#535862] hover:bg-[#F5F5F7]"
+      className="rounded-md border border-[#E9EAEB] bg-white/60 px-2 py-1 text-xs font-medium text-[#535862] hover:bg-white"
     >
       {on ? "Grafik" : "Tabel"}
     </button>
   )
 }
 
-/* ---------- Omset per bulan: stacked columns (revenue + outstanding) ---------- */
+/* ---------- Omset: stacked gradient columns (revenue + outstanding) ---------- */
 
-export function MonthlyOmsetChart({ data }: { data: { month: string; omset: number; revenue: number }[] }) {
+export function OmsetChart({ data }: { data: { label: string; omset: number; revenue: number }[] }) {
   const [table, setTable] = useState(false)
   const [hover, setHover] = useState<number | null>(null)
   const [ref, width] = useWidth<HTMLDivElement>()
-  const step = 100_000_000
-  const max = Math.ceil(Math.max(...data.map((d) => d.omset)) / step) * step
-  const ticks = Array.from({ length: max / step + 1 }, (_, i) => i * step)
-  const plotH = 200
+  const peak = Math.max(...data.map((d) => d.omset))
+  const step = niceStep(peak)
+  const max = Math.ceil(peak / step) * step
+  const ticks = Array.from({ length: Math.round(max / step) + 1 }, (_, i) => i * step)
+  const H = 210
+  const axisW = 52
   const last = data.length - 1
-  const slot = width ? (width - 48) / data.length : 0
+  const slot = width ? (width - axisW) / data.length : 0
+  const colW = Math.min(28, Math.max(10, slot * 0.5))
 
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-4">
-          <LegendItem color={C.series1} label="Revenue (terbayar)" />
-          <LegendItem color={C.series2} label="Outstanding" />
+          <LegendItem color={C.s1} label="Revenue (terbayar)" />
+          <LegendItem color={C.s2} label="Outstanding" />
         </div>
         <TableToggle on={table} set={setTable} />
       </div>
@@ -98,7 +132,7 @@ export function MonthlyOmsetChart({ data }: { data: { month: string; omset: numb
         <table className="mt-4 w-full text-sm">
           <thead>
             <tr className="border-b border-[#E9EAEB] text-left text-xs text-[#717680]">
-              <th className="py-2 font-medium">Bulan</th>
+              <th className="py-2 font-medium">Periode</th>
               <th className="py-2 text-right font-medium">Omset</th>
               <th className="py-2 text-right font-medium">Revenue</th>
               <th className="py-2 text-right font-medium">Outstanding</th>
@@ -106,8 +140,8 @@ export function MonthlyOmsetChart({ data }: { data: { month: string; omset: numb
           </thead>
           <tbody className="tabular-nums">
             {data.map((d) => (
-              <tr key={d.month} className="border-b border-[#F3F3F1]">
-                <td className="py-1.5 text-[#414651]">{d.month}</td>
+              <tr key={d.label} className="border-b border-black/5">
+                <td className="py-1.5 text-[#414651]">{d.label}</td>
                 <td className="py-1.5 text-right text-[#181D27]">{rupiah(d.omset)}</td>
                 <td className="py-1.5 text-right text-[#414651]">{rupiah(d.revenue)}</td>
                 <td className="py-1.5 text-right text-[#414651]">{rupiah(d.omset - d.revenue)}</td>
@@ -116,61 +150,70 @@ export function MonthlyOmsetChart({ data }: { data: { month: string; omset: numb
           </tbody>
         </table>
       ) : (
-        <div ref={ref} className="relative mt-4" style={{ height: plotH + 28 }} onMouseLeave={() => setHover(null)}>
-          {/* gridlines + y ticks */}
+        <div ref={ref} className="relative mt-4" style={{ height: H + 28 }} onMouseLeave={() => setHover(null)}>
           {ticks.map((t) => (
-            <div key={t} className="absolute left-0 right-0 flex items-center" style={{ top: plotH - (t / max) * plotH }}>
-              <span className="w-12 -translate-y-1/2 pr-2 text-right text-[11px] tabular-nums text-[#A4A7AE]">{t === 0 ? "0" : jt(t)}</span>
+            <div key={t} className="absolute left-0 right-0 flex items-center" style={{ top: H - (t / max) * H }}>
+              <span className="-translate-y-1/2 pr-2 text-right text-[11px] tabular-nums text-[#98A2B3]" style={{ width: axisW }}>
+                {t === 0 ? "0" : money(t)}
+              </span>
               <div className="h-px flex-1" style={{ background: C.grid }} />
             </div>
           ))}
 
-          {/* columns */}
-          <div className="absolute bottom-7 left-12 right-0 flex items-end" style={{ height: plotH }}>
+          <div className="absolute bottom-7 right-0 flex items-end" style={{ left: axisW, height: H }}>
             {data.map((d, i) => {
               const out = d.omset - d.revenue
-              const dim = hover !== null && hover !== i
+              const active = hover === i || (hover === null && i === last)
               return (
                 <button
-                  key={d.month}
+                  key={d.label}
                   type="button"
-                  aria-label={`${d.month}: omset ${rupiah(d.omset)}, revenue ${rupiah(d.revenue)}, outstanding ${rupiah(out)}`}
+                  aria-label={`${d.label}: omset ${rupiah(d.omset)}, revenue ${rupiah(d.revenue)}, outstanding ${rupiah(out)}`}
                   className="relative flex h-full flex-1 flex-col items-center justify-end outline-none"
                   onMouseEnter={() => setHover(i)}
                   onFocus={() => setHover(i)}
                   onBlur={() => setHover(null)}
                 >
+                  {hover === i && <span className="absolute inset-x-1 inset-y-0 rounded-md bg-[#2a78d6]/[0.06]" />}
                   {i === last && hover === null && (
-                    <span className="absolute text-[11px] font-semibold tabular-nums text-[#181D27]" style={{ bottom: (d.omset / max) * plotH + 6 }}>
-                      {jt(d.omset)}
+                    <span
+                      className="absolute rounded-md bg-[#181D27] px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-white"
+                      style={{ bottom: (d.omset / max) * H + 8 }}
+                    >
+                      {money(d.omset)}
                     </span>
                   )}
-                  <div className="flex w-full max-w-[24px] flex-col transition-opacity" style={{ opacity: dim ? 0.35 : 1 }}>
-                    <div className="rounded-t-[4px]" style={{ height: (out / max) * plotH, background: C.series2 }} />
-                    <div className="mt-[2px]" style={{ height: Math.max(0, (d.revenue / max) * plotH - 2), background: C.series1 }} />
+                  <div className="relative flex flex-col transition-opacity" style={{ width: colW, opacity: hover !== null && !active ? 0.45 : 1 }}>
+                    <div
+                      className="rounded-t-[6px]"
+                      style={{ height: (out / max) * H, background: `linear-gradient(180deg, ${C.s2Top}, ${C.s2})` }}
+                    />
+                    <div
+                      className="mt-[2px]"
+                      style={{ height: Math.max(0, (d.revenue / max) * H - 2), background: `linear-gradient(180deg, ${C.s1Top}, ${C.s1})` }}
+                    />
                   </div>
                 </button>
               )
             })}
           </div>
 
-          {/* x labels */}
-          <div className="absolute bottom-0 left-12 right-0 flex">
+          <div className="absolute bottom-0 right-0 flex" style={{ left: axisW }}>
             {data.map((d, i) => (
-              <span key={d.month} className={`flex-1 text-center text-[11px] ${i === last ? "font-semibold text-[#181D27]" : "text-[#A4A7AE]"}`}>
-                {d.month}
+              <span key={d.label} className={`flex-1 text-center text-[11px] ${i === last ? "font-semibold text-[#181D27]" : "text-[#98A2B3]"}`}>
+                {d.label}
               </span>
             ))}
           </div>
 
           {hover !== null && slot > 0 && (
             <Tooltip
-              x={Math.min(Math.max(48 + slot * hover + slot / 2, 100), width - 100)}
-              y={plotH - (data[hover].omset / max) * plotH}
-              title={`${data[hover].month} · Omset ${jt(data[hover].omset)}`}
+              x={Math.min(Math.max(axisW + slot * hover + slot / 2, 100), width - 100)}
+              y={H - (data[hover].omset / max) * H}
+              title={`${data[hover].label} · Omset Rp ${money(data[hover].omset)}`}
               rows={[
-                { color: C.series1, label: "Revenue", value: rupiah(data[hover].revenue) },
-                { color: C.series2, label: "Outstanding", value: rupiah(data[hover].omset - data[hover].revenue) },
+                { color: C.s1, label: "Revenue", value: rupiah(data[hover].revenue) },
+                { color: C.s2, label: "Outstanding", value: rupiah(data[hover].omset - data[hover].revenue) },
               ]}
             />
           )}
@@ -180,32 +223,40 @@ export function MonthlyOmsetChart({ data }: { data: { month: string; omset: numb
   )
 }
 
-/* ---------- Mobil masuk: cumulative lines, this month vs last month ---------- */
+/* ---------- Mobil masuk: smooth cumulative lines with gradient area ---------- */
 
-export function CarsInPaceChart({ thisMonth, lastMonth }: { thisMonth: number[]; lastMonth: number[] }) {
+export function PaceChart({ now, prev, labels, nowLabel, prevLabel }: {
+  now: number[]; prev: number[]; labels: string[]; nowLabel: string; prevLabel: string
+}) {
   const [table, setTable] = useState(false)
   const [hover, setHover] = useState<number | null>(null)
-  const [ref, width] = useWidth<HTMLDivElement>()
+  const [ref, W] = useWidth<HTMLDivElement>()
+  const gid = useId().replace(/:/g, "")
   const cum = (a: number[]) => a.reduce<number[]>((acc, v) => [...acc, (acc.at(-1) ?? 0) + v], [])
-  const a = cum(thisMonth)
-  const b = cum(lastMonth)
-  const days = Math.max(a.length, b.length)
-  const max = Math.ceil(Math.max(a.at(-1)!, b.at(-1)!) / 10) * 10
-  const H = 180
-  const padL = 28, padR = 28, padT = 10
-  const W = width
-  const x = (i: number) => padL + (i / (days - 1)) * (W - padL - padR)
+  const a = cum(now)
+  const b = cum(prev)
+  const n = Math.max(a.length, b.length, labels.length)
+  const peak = Math.max(a.at(-1)!, b.at(-1)!)
+  const step = niceStep(peak, 3)
+  const max = Math.ceil(peak / step) * step
+  const ticks = Array.from({ length: Math.round(max / step) + 1 }, (_, i) => i * step)
+  const H = 190
+  const padL = 34, padR = 30, padT = 12
+  const x = (i: number) => padL + (i / (n - 1)) * (W - padL - padR)
   const y = (v: number) => padT + (1 - v / max) * (H - padT)
-  const path = (s: number[]) => s.map((v, i) => `${i ? "L" : "M"}${x(i)},${y(v)}`).join("")
-  const area = (s: number[]) => `${path(s)}L${x(s.length - 1)},${y(0)}L${x(0)},${y(0)}Z`
-  const ticks = [0, max / 2, max]
+  const ptsA = a.map((v, i) => [x(i), y(v)] as [number, number])
+  const ptsB = b.map((v, i) => [x(i), y(v)] as [number, number])
+  const lineA = smooth(ptsA)
+  const areaA = `${lineA}L${x(a.length - 1)},${y(0)}L${x(0)},${y(0)}Z`
+  const tickIdx = n <= 12 ? labels.map((_, i) => i) : [0, 9, 19, n - 1]
+  const at = (s: number[], i: number) => s[Math.min(i, s.length - 1)]
 
   return (
     <div>
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-4">
-          <LegendItem color={C.series1} label="Bulan ini" line />
-          <LegendItem color={C.muted} label="Bulan lalu" line />
+          <LegendItem color={C.s1} label={nowLabel} line />
+          <LegendItem color={C.muted} label={prevLabel} line />
         </div>
         <TableToggle on={table} set={setTable} />
       </div>
@@ -214,17 +265,17 @@ export function CarsInPaceChart({ thisMonth, lastMonth }: { thisMonth: number[];
         <table className="mt-4 w-full text-sm">
           <thead>
             <tr className="border-b border-[#E9EAEB] text-left text-xs text-[#717680]">
-              <th className="py-2 font-medium">Minggu</th>
-              <th className="py-2 text-right font-medium">Bulan ini</th>
-              <th className="py-2 text-right font-medium">Bulan lalu</th>
+              <th className="py-2 font-medium">s/d</th>
+              <th className="py-2 text-right font-medium">{nowLabel}</th>
+              <th className="py-2 text-right font-medium">{prevLabel}</th>
             </tr>
           </thead>
           <tbody className="tabular-nums">
-            {[7, 14, 21, days].map((d, i) => (
-              <tr key={d} className="border-b border-[#F3F3F1]">
-                <td className="py-1.5 text-[#414651]">s/d hari {Math.min(d, days)} {i === 3 ? "(akhir)" : ""}</td>
-                <td className="py-1.5 text-right text-[#181D27]">{a[Math.min(d, a.length) - 1]}</td>
-                <td className="py-1.5 text-right text-[#414651]">{b[Math.min(d, b.length) - 1]}</td>
+            {tickIdx.map((i) => (
+              <tr key={i} className="border-b border-black/5">
+                <td className="py-1.5 text-[#414651]">{labels[i]}</td>
+                <td className="py-1.5 text-right text-[#181D27]">{i < a.length ? a[i] : "—"}</td>
+                <td className="py-1.5 text-right text-[#414651]">{at(b, i)}</td>
               </tr>
             ))}
           </tbody>
@@ -237,46 +288,61 @@ export function CarsInPaceChart({ thisMonth, lastMonth }: { thisMonth: number[];
           onMouseMove={(e) => {
             if (!W) return
             const r = e.currentTarget.getBoundingClientRect()
-            const i = Math.round(((e.clientX - r.left - padL) / (W - padL - padR)) * (days - 1))
-            setHover(Math.max(0, Math.min(days - 1, i)))
+            const i = Math.round(((e.clientX - r.left - padL) / (W - padL - padR)) * (n - 1))
+            setHover(Math.max(0, Math.min(n - 1, i)))
           }}
           onMouseLeave={() => setHover(null)}
         >
           {W > 0 && (
-            <svg width={W} height={H + 24} className="block">
+            <svg width={W} height={H + 24} className="block overflow-visible">
+              <defs>
+                <linearGradient id={`fill-${gid}`} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor={C.s1} stopOpacity="0.22" />
+                  <stop offset="100%" stopColor={C.s1} stopOpacity="0" />
+                </linearGradient>
+                <linearGradient id={`stroke-${gid}`} x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor={C.s1Top} />
+                  <stop offset="100%" stopColor={C.s1} />
+                </linearGradient>
+              </defs>
               {ticks.map((t) => (
                 <g key={t}>
                   <line x1={padL} x2={W - padR} y1={y(t)} y2={y(t)} stroke={C.grid} />
-                  <text x={padL - 6} y={y(t)} textAnchor="end" dominantBaseline="middle" fontSize="11" fill={C.text3}>{t}</text>
+                  <text x={padL - 8} y={y(t)} textAnchor="end" dominantBaseline="middle" fontSize="11" fill={C.text3}>{t}</text>
                 </g>
               ))}
-              {[1, 10, 20, 30].filter((d) => d <= days).map((d) => (
-                <text key={d} x={x(d - 1)} y={H + 18} textAnchor="middle" fontSize="11" fill={C.text3}>{d}</text>
+              {tickIdx.map((i) => (
+                <text key={i} x={x(i)} y={H + 18} textAnchor="middle" fontSize="11" fill={C.text3}>{labels[i]}</text>
               ))}
-              <path d={area(a)} fill={C.series1} opacity={0.1} />
-              <path d={path(b)} fill="none" stroke={C.muted} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
-              <path d={path(a)} fill="none" stroke={C.series1} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
-              {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={padT} y2={y(0)} stroke="#D5D7DA" />}
-              {[{ s: b, c: C.muted }, { s: a, c: C.series1 }].map(({ s, c }) => {
+              <path d={areaA} fill={`url(#fill-${gid})`} />
+              <path d={smooth(ptsB)} fill="none" stroke={C.muted} strokeWidth={2} strokeLinecap="round" />
+              <path d={lineA} fill="none" stroke={`url(#stroke-${gid})`} strokeWidth={2.5} strokeLinecap="round" />
+              {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={padT} y2={y(0)} stroke="rgba(24,29,39,0.15)" />}
+              {[{ s: b, c: C.muted }, { s: a, c: C.s1 }].map(({ s, c }) => {
                 const i = hover !== null ? Math.min(hover, s.length - 1) : s.length - 1
-                return <circle key={c} cx={x(i)} cy={y(s[i])} r={4} fill={c} stroke="#fff" strokeWidth={2} />
+                return (
+                  <g key={c}>
+                    <circle cx={x(i)} cy={y(s[i])} r={9} fill={c} opacity={0.15} />
+                    <circle cx={x(i)} cy={y(s[i])} r={4} fill={c} stroke="#fff" strokeWidth={2} />
+                  </g>
+                )
               })}
               {hover === null && (
                 <>
-                  <text x={x(a.length - 1) + 8} y={y(a.at(-1)!)} dominantBaseline="middle" fontSize="12" fontWeight="600" fill={C.text}>{a.at(-1)}</text>
-                  <text x={x(b.length - 1) + 8} y={y(b.at(-1)!)} dominantBaseline="middle" fontSize="12" fill={C.text2}>{b.at(-1)}</text>
+                  <text x={x(a.length - 1) + 12} y={y(a.at(-1)!)} dominantBaseline="middle" fontSize="12" fontWeight="700" fill={C.text}>{a.at(-1)}</text>
+                  <text x={x(b.length - 1) + 12} y={y(b.at(-1)!)} dominantBaseline="middle" fontSize="12" fill={C.text2}>{b.at(-1)}</text>
                 </>
               )}
             </svg>
           )}
-          {hover !== null && (
+          {hover !== null && W > 0 && (
             <Tooltip
-              x={Math.min(Math.max(x(hover), 80), W - 80)}
-              y={y(Math.max(a[Math.min(hover, a.length - 1)], b[Math.min(hover, b.length - 1)]))}
-              title={`Hari ke-${hover + 1} (kumulatif)`}
+              x={Math.min(Math.max(x(hover), 90), W - 90)}
+              y={y(Math.max(at(a, hover), at(b, hover)))}
+              title={`s/d ${labels[hover]} (kumulatif)`}
               rows={[
-                { color: C.series1, label: "Bulan ini", value: `${a[Math.min(hover, a.length - 1)]} unit` },
-                { color: C.muted, label: "Bulan lalu", value: `${b[Math.min(hover, b.length - 1)]} unit` },
+                { color: C.s1, label: nowLabel, value: hover < a.length ? `${a[hover]} unit` : "—" },
+                { color: C.muted, label: prevLabel, value: `${at(b, hover)} unit` },
               ]}
             />
           )}
@@ -286,12 +352,36 @@ export function CarsInPaceChart({ thisMonth, lastMonth }: { thisMonth: number[];
   )
 }
 
+/* ---------- KPI sparkline ---------- */
+
+export function Sparkline({ values, color = C.s1 }: { values: number[]; color?: string }) {
+  const gid = useId().replace(/:/g, "")
+  const w = 96, h = 32
+  const min = Math.min(...values), max = Math.max(...values)
+  const pts = values.map((v, i) => [(i / (values.length - 1)) * (w - 4) + 2, h - 3 - ((v - min) / (max - min || 1)) * (h - 8)] as [number, number])
+  const line = smooth(pts)
+  const last = pts.at(-1)!
+  return (
+    <svg width={w} height={h} aria-hidden="true">
+      <defs>
+        <linearGradient id={`sp-${gid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={color} stopOpacity="0.25" />
+          <stop offset="100%" stopColor={color} stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path d={`${line}L${last[0]},${h}L${pts[0][0]},${h}Z`} fill={`url(#sp-${gid})`} />
+      <path d={line} fill="none" stroke={color} strokeWidth={1.75} strokeLinecap="round" />
+      <circle cx={last[0]} cy={last[1]} r={2.5} fill={color} />
+    </svg>
+  )
+}
+
 /* ---------- Status pembayaran: tall segmented bar ---------- */
 
-const STATUS_COLOR: Record<string, { bg: string; fg: string }> = {
-  Lunas: { bg: C.good, fg: "#ffffff" },
-  Sebagian: { bg: C.warning, fg: "#0b0b0b" },
-  "Belum bayar": { bg: C.critical, fg: "#ffffff" },
+const STATUS: Record<string, { bg: string; top: string; fg: string }> = {
+  Lunas: { bg: C.good, top: "#3fc23f", fg: "#ffffff" },
+  Sebagian: { bg: C.warning, top: "#fcc955", fg: "#0b0b0b" },
+  "Belum bayar": { bg: C.critical, top: "#e2706f", fg: "#ffffff" },
 }
 
 export function PaymentSegmentBar({ parts }: { parts: { label: string; value: number }[] }) {
@@ -302,12 +392,12 @@ export function PaymentSegmentBar({ parts }: { parts: { label: string; value: nu
       <div className="flex h-7 gap-[2px]" role="img" aria-label={parts.map((p) => `${p.label} ${p.value}`).join(", ")}>
         {parts.filter((p) => p.value > 0).map((p) => {
           const share = p.value / total
-          const col = STATUS_COLOR[p.label]
+          const s = STATUS[p.label]
           return (
             <div
               key={p.label}
               className="flex items-center rounded-[4px] px-2 text-[11px] font-semibold transition-opacity"
-              style={{ width: `${share * 100}%`, background: col.bg, color: col.fg, opacity: hover && hover !== p.label ? 0.4 : 1 }}
+              style={{ width: `${share * 100}%`, background: `linear-gradient(180deg, ${s.top}, ${s.bg})`, color: s.fg, opacity: hover && hover !== p.label ? 0.4 : 1 }}
               onMouseEnter={() => setHover(p.label)}
               onMouseLeave={() => setHover(null)}
               title={`${p.label}: ${p.value} unit (${Math.round(share * 100)}%)`}
@@ -320,9 +410,9 @@ export function PaymentSegmentBar({ parts }: { parts: { label: string; value: nu
       <div className="mt-3 space-y-2">
         {parts.map((p) => (
           <div key={p.label} className="flex items-center justify-between text-sm">
-            <LegendItem color={STATUS_COLOR[p.label].bg} label={p.label} />
+            <LegendItem color={STATUS[p.label].bg} label={p.label} />
             <span className="tabular-nums text-[#181D27]">
-              {p.value} <span className="text-[#A4A7AE]">unit · {Math.round((p.value / total) * 100)}%</span>
+              {p.value.toLocaleString("id-ID")} <span className="text-[#98A2B3]">unit · {Math.round((p.value / total) * 100)}%</span>
             </span>
           </div>
         ))}
@@ -331,18 +421,21 @@ export function PaymentSegmentBar({ parts }: { parts: { label: string; value: nu
   )
 }
 
-/* ---------- Merek mobil: ranked horizontal bars, one series ---------- */
+/* ---------- Merek mobil: ranked bars, one series ---------- */
 
 export function BrandBars({ data }: { data: { brand: string; count: number }[] }) {
   const max = Math.max(...data.map((b) => b.count))
   return (
     <div className="space-y-2.5">
-      {data.map((b) => (
-        <div key={b.brand} className="grid grid-cols-[96px_1fr] items-center gap-3">
+      {data.map((b, i) => (
+        <div key={b.brand} className="grid grid-cols-[18px_92px_1fr] items-center gap-2">
+          <span className="text-xs tabular-nums text-[#98A2B3]">{i + 1}</span>
           <span className="truncate text-sm text-[#414651]">{b.brand}</span>
           <div className="flex items-center gap-2">
-            <div className="h-2.5 rounded-r-[4px]" style={{ width: `${(b.count / max) * 85}%`, background: C.series1 }} />
-            <span className="text-xs font-semibold tabular-nums text-[#181D27]">{b.count}</span>
+            <div className="h-2 flex-1 rounded-full bg-[#2a78d6]/[0.08]">
+              <div className="h-full rounded-full" style={{ width: `${(b.count / max) * 100}%`, background: `linear-gradient(90deg, ${C.s1Top}, ${C.s1})` }} />
+            </div>
+            <span className="w-8 text-right text-xs font-semibold tabular-nums text-[#181D27]">{b.count}</span>
           </div>
         </div>
       ))}

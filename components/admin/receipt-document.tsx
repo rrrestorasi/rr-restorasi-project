@@ -32,7 +32,7 @@ export function ReceiptDocument({ r }: { r: Receipt }) {
         <InvoicePrintButton />
       </div>
 
-      <div className="print-hide mb-4 flex items-start gap-2 rounded-xl bg-[#F6F6F6] px-4 py-3 text-xs text-[#717680] sm:hidden">
+      <div className="print-hide mb-4 flex items-start gap-2 rounded-lg bg-[#F6F6F6] px-4 py-3 text-xs text-[#717680] sm:hidden">
         <span>
           Tampilan di layar kecil mungkin terlihat berbeda — ini hanya preview.
           File PDF yang dicetak atau diunduh akan tampil sempurna dalam format A4.
@@ -41,7 +41,7 @@ export function ReceiptDocument({ r }: { r: Receipt }) {
 
       <div className="print:contents overflow-x-auto print:overflow-visible">
         <div id="tt-root" className="relative mx-auto max-w-3xl min-w-[600px] print:min-w-0">
-          <div className="relative rounded-2xl border border-[#E9EAEB] bg-white p-10 shadow-sm print:rounded-none print:border-0 print:shadow-none">
+          <div className="relative rounded-lg border border-[#E9EAEB] bg-white p-10 print:rounded-none print:border-0 ">
             {/* Header — logo left, title right */}
             <div className="flex items-start justify-between gap-6">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -111,7 +111,7 @@ export function ReceiptDocument({ r }: { r: Receipt }) {
             </div>
 
             {/* Notes bar */}
-            <div className="avoid-break mt-6 flex items-start justify-between gap-6 rounded-xl bg-[#F6F6F6] px-5 py-4">
+            <div className="avoid-break mt-6 flex items-start justify-between gap-6 rounded-lg bg-[#F6F6F6] px-5 py-4">
               <div className="min-w-0">
                 <p className="text-xs text-[#A4A7AE]">Catatan</p>
                 <p className="mt-0.5 whitespace-pre-line text-sm font-semibold text-[#181D27]">{r.notes || "—"}</p>

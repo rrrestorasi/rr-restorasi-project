@@ -50,16 +50,16 @@ export default async function UnitsPage({
   const activeRegional = params.regional ?? ""
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Page header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold text-[#181D27]">Unit Kendaraan</h1>
-          <p className="mt-1 text-base text-[#535862]">{result.total} unit terdaftar</p>
+          <h1 className="text-xl font-semibold text-[#181D27]">Unit Kendaraan</h1>
+          <p className="mt-0.5 text-sm text-[#717680]">{result.total} unit terdaftar</p>
         </div>
         <Link
           href="/admin/units/new"
-          className="flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#171717] px-3.5 py-2 text-sm font-semibold text-white shadow-[0px_1px_2px_rgba(10,13,18,0.05),inset_0px_0px_0px_1px_rgba(10,13,18,0.18),inset_0px_-2px_0px_rgba(10,13,18,0.05)] hover:bg-[#2a2a2a] sm:inline-flex"
+          className="flex shrink-0 items-center justify-center gap-1.5 rounded-lg btn-gradient px-3.5 py-2 text-sm font-semibold text-white sm:inline-flex"
         >
           <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
             <path d="M10 4v12M4 10h12" stroke="white" strokeWidth="1.8" strokeLinecap="round" />
@@ -68,52 +68,44 @@ export default async function UnitsPage({
         </Link>
       </div>
 
-      {/* Regional filter — underline tab style, Super Admin only */}
-      {isSuperAdmin && (
-        <div className="border-b border-[#E9EAEB]">
-          <div className="flex items-end gap-6">
+      {/* Filters — one toolbar row */}
+      <div className="glass flex flex-col gap-2 rounded-lg border border-white/70 p-1.5 sm:flex-row sm:items-center sm:justify-between">
+        {isSuperAdmin ? (
+          <div className="flex gap-1 overflow-x-auto">
             {REGIONAL_FILTERS.map((f) => {
               const isActive = activeRegional === f.value
               return (
                 <Link
                   key={f.value}
                   href={buildUnitsHref({ regional: f.value || undefined, status: activeStatus || undefined })}
-                  className={`relative pb-3 text-sm font-semibold transition-colors ${
-                    isActive
-                      ? "text-[#181D27]"
-                      : "text-[#717680] hover:text-[#414651]"
+                  className={`whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-semibold transition-colors ${
+                    isActive ? "bg-white text-[#181D27] ring-1 ring-black/5" : "text-[#717680] hover:bg-white/60 hover:text-[#414651]"
                   }`}
                 >
                   {f.label}
-                  {isActive && (
-                    <span className="absolute bottom-0 left-0 right-0 h-0.5 rounded-full bg-[#181D27]" />
-                  )}
                 </Link>
               )
             })}
           </div>
+        ) : <span className="px-2 text-sm font-medium text-[#535862]">Status</span>}
+        <div className="flex gap-1">
+          {STATUS_FILTERS.map((f) => {
+            const isActive = activeStatus === f.value
+            return (
+              <Link
+                key={f.value}
+                href={buildUnitsHref({ regional: activeRegional || undefined, status: f.value || undefined })}
+                className={`flex-1 whitespace-nowrap rounded-md px-3 py-1.5 text-center text-sm font-semibold transition-colors sm:flex-none ${
+                  isActive ? "btn-gradient" : "text-[#717680] hover:bg-white/60 hover:text-[#414651]"
+                }`}
+              >
+                {f.label}
+              </Link>
+            )
+          })}
         </div>
-      )}
-
-      {/* Status filter — pill/segment style */}
-      <div className="flex items-center gap-1 rounded-[10px] border border-[#E9EAEB] bg-white p-1">
-        {STATUS_FILTERS.map((f) => {
-          const isActive = activeStatus === f.value
-          return (
-            <Link
-              key={f.value}
-              href={buildUnitsHref({ regional: activeRegional || undefined, status: f.value || undefined })}
-              className={`flex-1 rounded-md px-3 py-2 text-center text-sm font-semibold transition-all ${
-                isActive
-                  ? "bg-[#171717] text-white shadow-[0px_1px_3px_rgba(10,13,18,0.1),0px_1px_2px_-1px_rgba(10,13,18,0.1)]"
-                  : "text-[#717680] hover:text-[#414651]"
-              }`}
-            >
-              {f.label}
-            </Link>
-          )
-        })}
       </div>
+
 
       <UnitTable
         data={result.data}

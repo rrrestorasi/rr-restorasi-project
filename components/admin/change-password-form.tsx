@@ -38,7 +38,7 @@ export function ChangePasswordForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-5 rounded-xl border border-[#E9EAEB] bg-white p-5 shadow-sm"
+      className="space-y-5 rounded-lg border border-[#E9EAEB] glass p-5 "
     >
       {[
         { name: "currentPassword", label: "Password Lama" },
@@ -64,7 +64,7 @@ export function ChangePasswordForm() {
           type="checkbox"
           checked={showPasswords}
           onChange={() => setShowPasswords((v) => !v)}
-          className="rounded border-[#D5D7DA]"
+          className="rounded-md border-[#D5D7DA]"
         />
         Tampilkan password
       </label>
@@ -83,7 +83,7 @@ export function ChangePasswordForm() {
       <button
         type="submit"
         disabled={isPending}
-        className="w-full rounded-lg bg-[#171717] py-2.5 text-sm font-semibold text-white shadow-[0px_1px_2px_rgba(10,13,18,0.05),inset_0px_0px_0px_1px_rgba(10,13,18,0.18),inset_0px_-2px_0px_rgba(10,13,18,0.05)] hover:bg-[#2a2a2a] disabled:opacity-50"
+        className="w-full rounded-lg btn-gradient py-2.5 text-sm font-semibold text-white disabled:opacity-50"
       >
         {isPending ? "Menyimpan..." : "Ganti Password"}
       </button>
@@ -92,4 +92,4 @@ export function ChangePasswordForm() {
 }
 
 const inputClass =
-  "w-full appearance-none rounded-lg border border-[#D5D7DA] bg-white px-3.5 py-2.5 text-base text-[#181D27] shadow-[0px_1px_2px_rgba(10,13,18,0.05)] outline-none placeholder:text-[#717680] focus:border-[#414651] focus:ring-2 focus:ring-[#181D27]/10"
+  "w-full appearance-none rounded-lg border border-[#D5D7DA] bg-white px-3.5 py-2.5 text-base text-[#181D27] outline-none placeholder:text-[#717680] focus:border-[#414651] focus:ring-2 focus:ring-[#181D27]/10"

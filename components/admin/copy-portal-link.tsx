@@ -21,7 +21,7 @@ export function CopyPortalLink({ unitId, regional }: CopyPortalLinkProps) {
   return (
     <button
       onClick={handleCopy}
-      className="flex shrink-0 items-center gap-2 rounded-lg border border-[#D5D7DA] bg-white px-3.5 py-2 text-sm font-semibold text-[#414651] shadow-xs hover:bg-zinc-50"
+      className="flex shrink-0 items-center gap-2 rounded-lg border border-[#D5D7DA] bg-white px-3.5 py-2 text-sm font-semibold text-[#414651] hover:bg-zinc-50"
     >
       {copied ? (
         <>

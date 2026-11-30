@@ -35,7 +35,7 @@ function PhotoLightbox({ url, title, onClose }: { url: string; title: string; on
           </svg>
         </button>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={url} alt={title} className="max-h-[85vh] w-full object-contain rounded-xl" />
+        <img src={url} alt={title} className="max-h-[85vh] w-full object-contain rounded-lg" />
       </div>
     </div>
   )
@@ -54,7 +54,7 @@ function PhotoDisplay({ url, title }: { url: string; title: string }) {
           title="Klik untuk perbesar"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={url} alt={title} className="w-full rounded-xl object-contain" style={{ maxHeight: 307 }} />
+          <img src={url} alt={title} className="w-full rounded-lg object-contain" style={{ maxHeight: 307 }} />
         </button>
         {lightbox && <PhotoLightbox url={url} title={title} onClose={() => setLightbox(false)} />}
       </>
@@ -93,8 +93,8 @@ export function PublicTaskItem({ task }: { task: PublicTask }) {
 
   return (
     <div
-      className="overflow-hidden rounded-xl border"
-      style={{ background: "#13161B", borderColor: "#22262F", boxShadow: "0px 1px 2px rgba(10,13,18,0.05)", fontFamily: "var(--font-montserrat)" }}
+      className="overflow-hidden rounded-lg border"
+      style={{ background: "#13161B", borderColor: "#22262F", fontFamily: "var(--font-montserrat)" }}
     >
       {/* Heading row */}
       <button
@@ -116,8 +116,8 @@ export function PublicTaskItem({ task }: { task: PublicTask }) {
       {/* Expanded content */}
       {expanded && (
         <div
-          className="flex flex-col gap-5 rounded-xl border p-5"
-          style={{ background: "#0C0E12", borderColor: "#22262F", boxShadow: "0px 1px 2px rgba(10,13,18,0.05)" }}
+          className="flex flex-col gap-5 rounded-lg border p-5"
+          style={{ background: "#0C0E12", borderColor: "#22262F" }}
         >
           {task.description && (
             <p className="text-sm font-medium text-white" style={{ lineHeight: "20px" }}>
@@ -130,7 +130,7 @@ export function PublicTaskItem({ task }: { task: PublicTask }) {
               <p className="text-xs font-medium uppercase" style={{ color: "#94979C", lineHeight: "18px" }}>
                 Foto Before
               </p>
-              <div className="overflow-hidden rounded-xl" style={{ background: "#D9D9D9" }}>
+              <div className="overflow-hidden rounded-lg" style={{ background: "#D9D9D9" }}>
                 <PhotoDisplay url={task.photoUrl} title={task.taskName} />
               </div>
             </div>
@@ -141,7 +141,7 @@ export function PublicTaskItem({ task }: { task: PublicTask }) {
               <p className="text-xs font-medium uppercase" style={{ color: "#75E0A7", lineHeight: "18px" }}>
                 Foto After
               </p>
-              <div className="overflow-hidden rounded-xl" style={{ background: "#D9D9D9" }}>
+              <div className="overflow-hidden rounded-lg" style={{ background: "#D9D9D9" }}>
                 <PhotoDisplay url={task.photoAfterUrl} title={`${task.taskName} - hasil`} />
               </div>
             </div>

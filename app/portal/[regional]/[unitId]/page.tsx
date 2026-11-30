@@ -94,7 +94,7 @@ export default async function PublicUnitDetailPage({
         >
           <Link
             href={`/portal/${regional}`}
-            className="flex items-center gap-3 rounded-[6px] px-3 py-2 transition-opacity hover:opacity-80"
+            className="flex items-center gap-3 rounded-md px-3 py-2 transition-opacity hover:opacity-80"
             style={{ background: "#22262F" }}
           >
             <ArrowWhiteLeft />
@@ -148,8 +148,8 @@ export default async function PublicUnitDetailPage({
 
         {/* Unit info card — full width */}
         <div
-          className="flex flex-col gap-0.5 overflow-hidden rounded-xl border"
-          style={{ background: "#13161B", borderColor: "#22262F", boxShadow: "0px 1px 2px rgba(10,13,18,0.05)" }}
+          className="flex flex-col gap-0.5 overflow-hidden rounded-lg border"
+          style={{ background: "#13161B", borderColor: "#22262F" }}
         >
           {/* Heading */}
           <div className="flex items-start justify-between gap-4 px-5 pb-2 pt-3">
@@ -175,8 +175,8 @@ export default async function PublicUnitDetailPage({
 
           {/* Progress content */}
           <div
-            className="flex flex-col gap-2 rounded-xl border px-5 py-4"
-            style={{ background: "#0C0E12", borderColor: "#22262F", boxShadow: "0px 1px 2px rgba(10,13,18,0.05)" }}
+            className="flex flex-col gap-2 rounded-lg border px-5 py-4"
+            style={{ background: "#0C0E12", borderColor: "#22262F" }}
           >
             <div className="relative h-2 w-full overflow-hidden rounded-full" style={{ background: "#232826" }}>
               <div

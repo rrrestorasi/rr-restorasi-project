@@ -46,13 +46,13 @@ export function RegionalTable({ data }: { data: RegionalRow[] }) {
             placeholder="Cari cabang..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded-lg border border-[#D5D7DA] bg-white py-2 pl-9 pr-3 text-sm text-[#181D27] shadow-xs placeholder:text-[#717680] focus:outline-none focus:ring-2 focus:ring-[#181D27]/10"
+            className="w-full rounded-lg border border-[#D5D7DA] bg-white py-2 pl-9 pr-3 text-sm text-[#181D27] placeholder:text-[#717680] focus:outline-none focus:ring-2 focus:ring-[#181D27]/10"
           />
         </div>
       </div>
 
       {/* Desktop table */}
-      <div className="hidden overflow-hidden rounded-xl border border-[#E9EAEB] bg-white shadow-sm md:block">
+      <div className="hidden overflow-hidden rounded-lg border border-[#E9EAEB] glass md:block">
         <table className="w-full">
           <thead>
             <tr className="border-b border-[#E9EAEB] bg-white">
@@ -123,7 +123,7 @@ export function RegionalTable({ data }: { data: RegionalRow[] }) {
         {filtered.map((r) => {
           const pct = r.total > 0 ? Math.round((r.completed / r.total) * 100) : 0
           return (
-            <div key={r.regional} className="rounded-xl border border-[#E9EAEB] bg-white p-4 shadow-sm">
+            <div key={r.regional} className="rounded-lg border border-[#E9EAEB] glass p-4 ">
               <div className="mb-3 flex items-center justify-between">
                 <span className="font-semibold text-[#181D27]">{REGIONAL_LABEL[r.regional]}</span>
                 <Link
@@ -173,7 +173,7 @@ export function RegionalTable({ data }: { data: RegionalRow[] }) {
 function StatusBadge({ count, color }: { count: number; color: "orange" | "green" }) {
   const dot = color === "orange" ? "#F79009" : "#17B26A"
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#D5D7DA] bg-white px-2.5 py-1 text-sm font-medium text-[#414651] shadow-xs">
+    <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#D5D7DA] bg-white px-2.5 py-1 text-sm font-medium text-[#414651] ">
       <span
         className="inline-block h-1.5 w-1.5 rounded-full"
         style={{ backgroundColor: dot }}

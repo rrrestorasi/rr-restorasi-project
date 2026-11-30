@@ -65,7 +65,7 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin }: AdminSidebar
                     onClick={() => setOpen(false)}
                     className={`flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-semibold transition-colors ${
                       active
-                        ? "bg-[#2563EB] text-white"
+                        ? "btn-gradient"
                         : "text-[#535862] hover:bg-[#F5F5F7] hover:text-[#181D27]"
                     }`}
                   >
@@ -101,7 +101,7 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin }: AdminSidebar
   return (
     <>
       {/* Mobile top bar */}
-      <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-[#E9EAEB] bg-white px-4 lg:hidden print:hidden">
+      <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-white/60 glass-strong px-4 lg:hidden print:hidden">
         <Link href="/admin/dashboard">
           <Image src="/logo.png" alt="RR Restorasi" width={110} height={28} priority />
         </Link>
@@ -115,7 +115,7 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin }: AdminSidebar
       </header>
 
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 border-r border-[#E9EAEB] bg-white lg:block print:hidden">
+      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 border-r border-white/60 glass lg:block print:hidden">
         {nav}
       </aside>
 
@@ -123,7 +123,7 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin }: AdminSidebar
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden print:hidden">
           <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 w-72 bg-white">
+          <aside className="absolute inset-y-0 left-0 w-72 glass-strong">
             <button
               onClick={() => setOpen(false)}
               className="absolute right-3 top-5 rounded-lg p-2 text-[#414651] hover:bg-[#F6F6F6]"

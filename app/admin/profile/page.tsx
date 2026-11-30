@@ -24,7 +24,7 @@ export default async function ProfilePage() {
       </div>
 
       {/* Info */}
-      <div className="rounded-xl border border-[#E9EAEB] bg-white p-5 shadow-sm">
+      <div className="rounded-lg border border-[#E9EAEB] glass p-5 ">
         <h2 className="mb-4 text-base font-semibold text-[#181D27]">Informasi Akun</h2>
         <div className="space-y-4">
           <div>

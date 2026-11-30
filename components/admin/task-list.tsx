@@ -97,7 +97,7 @@ export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperN
   return (
     <div className="space-y-4">
       {/* Card container */}
-      <div className="overflow-hidden rounded-xl border border-[#E9EAEB] bg-white shadow-sm">
+      <div className="overflow-hidden rounded-lg border border-[#E9EAEB] glass ">
         {/* Card header */}
         <div className="flex items-start justify-between px-6 py-4">
           <div>
@@ -109,7 +109,7 @@ export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperN
           {!showForm && (
             <button
               onClick={() => setShowForm(true)}
-              className="flex shrink-0 items-center gap-1.5 rounded-lg bg-[#171717] px-3.5 py-2 text-sm font-semibold text-white shadow-[0px_1px_2px_rgba(10,13,18,0.05),inset_0px_0px_0px_1px_rgba(10,13,18,0.18),inset_0px_-2px_0px_rgba(10,13,18,0.05)] hover:bg-[#2a2a2a]"
+              className="flex shrink-0 items-center gap-1.5 rounded-lg btn-gradient px-3.5 py-2 text-sm font-semibold text-white"
             >
               <svg width="14" height="14" viewBox="0 0 20 20" fill="none">
                 <path d="M10 4v12M4 10h12" stroke="white" strokeWidth="1.8" strokeLinecap="round" />
@@ -161,7 +161,7 @@ export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperN
               return (
                 <div
                   key={task.id}
-                  className="rounded-xl border border-[#E9EAEB] p-4 shadow-sm"
+                  className="rounded-lg border border-[#E9EAEB] p-4 "
                 >
                   {/* Row 1: status badge + action icons */}
                   <div className="flex items-center justify-between gap-2">
@@ -243,14 +243,14 @@ export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperN
           <div className="flex items-center justify-end gap-3 border-t border-[#E9EAEB] px-6 py-4">
             <button
               onClick={onStepperBack}
-              className="rounded-lg border border-[#D5D7DA] bg-white px-4 py-2 text-sm font-semibold text-[#414651] shadow-xs hover:bg-zinc-50"
+              className="rounded-lg border border-[#D5D7DA] bg-white px-4 py-2 text-sm font-semibold text-[#414651] hover:bg-zinc-50"
             >
               Kembali
             </button>
             <button
               onClick={onStepperNext}
               disabled={tasks.length === 0}
-              className="rounded-lg bg-[#171717] px-5 py-2 text-sm font-semibold text-white shadow-[0px_1px_2px_rgba(10,13,18,0.05),inset_0px_0px_0px_1px_rgba(10,13,18,0.18),inset_0px_-2px_0px_rgba(10,13,18,0.05)] hover:bg-[#2a2a2a] disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-lg btn-gradient px-5 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
             >
               Lanjut
             </button>
@@ -265,7 +265,7 @@ export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperN
           onClick={() => { setCompleteTaskId(null); setPhotoAfterUrl(null) }}
         >
           <div
-            className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl"
+            className="w-full max-w-sm rounded-lg border border-white/70 glass-strong p-6 "
             onClick={(e) => e.stopPropagation()}
           >
             <h2 className="text-base font-semibold text-[#181D27]">Tandai Selesai</h2>
@@ -329,7 +329,7 @@ export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperN
               <button
                 onClick={handleConfirmComplete}
                 disabled={isUploading || isConfirming || !photoAfterUrl}
-                className="flex-1 rounded-lg bg-[#171717] py-2 text-sm font-semibold text-white hover:bg-[#2a2a2a] disabled:opacity-50"
+                className="flex-1 rounded-lg btn-gradient py-2 text-sm font-semibold text-white disabled:opacity-50"
               >
                 {isConfirming ? "Menyimpan..." : "Konfirmasi Selesai"}
               </button>
@@ -352,7 +352,7 @@ export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperN
           onClick={() => setShowDoneConfirm(false)}
         >
           <div
-            className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl"
+            className="w-full max-w-sm rounded-lg border border-white/70 glass-strong p-6 "
             onClick={(e) => e.stopPropagation()}
           >
             <h2 className="text-base font-semibold text-[#181D27]">Konfirmasi Selesai</h2>
@@ -362,7 +362,7 @@ export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperN
             <div className="mt-5 flex gap-2">
               <button
                 onClick={handleDoneConfirm}
-                className="flex-1 rounded-lg bg-[#171717] py-2 text-sm font-semibold text-white hover:bg-[#2a2a2a]"
+                className="flex-1 rounded-lg btn-gradient py-2 text-sm font-semibold text-white"
               >
                 Ya, Selesai
               </button>
@@ -380,7 +380,7 @@ export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperN
       {/* Toast */}
       {showToast && (
         <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2">
-          <div className="flex items-center gap-3 rounded-xl bg-[#181D27] px-5 py-3 text-sm text-white shadow-lg">
+          <div className="flex items-center gap-3 rounded-lg bg-[#181D27] px-5 py-3 text-sm text-white ">
             <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#17B26A]">
               <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
                 <path d="M2 6l3 3 5-5" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -398,7 +398,7 @@ export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperN
           onClick={() => setPreviewTask(null)}
         >
           <div
-            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+            className="w-full max-w-md rounded-lg border border-white/70 glass-strong p-6 "
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
@@ -435,7 +435,7 @@ export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperN
               previewTask.photoUrl.includes("res.cloudinary.com") ? (
                 <div className="mt-4">
                   <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-[#A4A7AE]">Foto Before</p>
-                  <button onClick={() => setLightboxUrl(previewTask.photoUrl!)} className="w-full cursor-zoom-in overflow-hidden rounded-xl border border-[#E9EAEB]">
+                  <button onClick={() => setLightboxUrl(previewTask.photoUrl!)} className="w-full cursor-zoom-in overflow-hidden rounded-lg border border-[#E9EAEB]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={previewTask.photoUrl} alt="Foto before" className="max-h-52 w-full object-contain" />
                   </button>
@@ -445,7 +445,7 @@ export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperN
                 return src ? (
                   <div className="mt-4">
                     <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-[#A4A7AE]">Foto Before</p>
-                    <div className="overflow-hidden rounded-xl border border-[#E9EAEB]">
+                    <div className="overflow-hidden rounded-lg border border-[#E9EAEB]">
                       <iframe src={src} title="Foto before" className="w-full" style={{ height: 220, border: "none" }} allowFullScreen />
                     </div>
                   </div>
@@ -458,7 +458,7 @@ export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperN
               previewTask.photoAfterUrl.includes("res.cloudinary.com") ? (
                 <div className="mt-4">
                   <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-[#17B26A]">Foto After</p>
-                  <button onClick={() => setLightboxUrl(previewTask.photoAfterUrl!)} className="w-full cursor-zoom-in overflow-hidden rounded-xl border border-[#E9EAEB]">
+                  <button onClick={() => setLightboxUrl(previewTask.photoAfterUrl!)} className="w-full cursor-zoom-in overflow-hidden rounded-lg border border-[#E9EAEB]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={previewTask.photoAfterUrl} alt="Foto after" className="max-h-52 w-full object-contain" />
                   </button>
@@ -468,7 +468,7 @@ export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperN
                 return src ? (
                   <div className="mt-4">
                     <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-[#17B26A]">Foto After</p>
-                    <div className="overflow-hidden rounded-xl border border-[#E9EAEB]">
+                    <div className="overflow-hidden rounded-lg border border-[#E9EAEB]">
                       <iframe src={src} title="Foto after" className="w-full" style={{ height: 220, border: "none" }} allowFullScreen />
                     </div>
                   </div>
@@ -509,7 +509,7 @@ export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperN
               </svg>
             </button>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={lightboxUrl} alt="Preview" className="max-h-[85vh] w-full object-contain rounded-xl" />
+            <img src={lightboxUrl} alt="Preview" className="max-h-[85vh] w-full object-contain rounded-lg" />
           </div>
         </div>
       )}

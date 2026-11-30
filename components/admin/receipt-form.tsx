@@ -48,7 +48,7 @@ export function ReceiptForm({ isSuperAdmin, defaultRegional }: { isSuperAdmin: b
   }
 
   return (
-    <form onSubmit={onSubmit} className="overflow-hidden rounded-xl border border-[#E9EAEB] bg-white shadow-sm">
+    <form onSubmit={onSubmit} className="overflow-hidden rounded-lg border border-[#E9EAEB] glass ">
       <div className="space-y-8 p-6">
         {/* Jenis penerimaan */}
         <div className="space-y-3">
@@ -60,7 +60,7 @@ export function ReceiptForm({ isSuperAdmin, defaultRegional }: { isSuperAdmin: b
             ] as const).map((o) => (
               <label
                 key={o.value}
-                className={`cursor-pointer rounded-xl border p-4 ${type === o.value ? "border-[#181D27] bg-[#FAFAFA] ring-2 ring-[#181D27]/10" : "border-[#D5D7DA] hover:bg-zinc-50"}`}
+                className={`cursor-pointer rounded-lg border p-4 ${type === o.value ? "border-[#181D27] bg-[#FAFAFA] ring-2 ring-[#181D27]/10" : "border-[#D5D7DA] hover:bg-zinc-50"}`}
               >
                 <input type="radio" className="sr-only" checked={type === o.value} onChange={() => setType(o.value)} />
                 <p className="text-sm font-semibold text-[#181D27]">{o.label}</p>
@@ -156,14 +156,14 @@ export function ReceiptForm({ isSuperAdmin, defaultRegional }: { isSuperAdmin: b
           <button
             type="button"
             onClick={() => router.back()}
-            className="rounded-lg border border-[#D5D7DA] bg-white px-4 py-2 text-sm font-semibold text-[#414651] shadow-xs hover:bg-zinc-50"
+            className="rounded-lg border border-[#D5D7DA] bg-white px-4 py-2 text-sm font-semibold text-[#414651] hover:bg-zinc-50"
           >
             Batal
           </button>
           <button
             type="submit"
             disabled={isPending || uploading > 0}
-            className="rounded-lg bg-[#171717] px-5 py-2 text-sm font-semibold text-white shadow-[0px_1px_2px_rgba(10,13,18,0.05),inset_0px_0px_0px_1px_rgba(10,13,18,0.18),inset_0px_-2px_0px_rgba(10,13,18,0.05)] hover:bg-[#2a2a2a] disabled:opacity-50"
+            className="rounded-lg btn-gradient px-5 py-2 text-sm font-semibold text-white disabled:opacity-50"
           >
             {isPending ? "Menyimpan..." : "Simpan & Cetak"}
           </button>
@@ -183,4 +183,4 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 }
 
 const inputClass =
-  "w-full appearance-none rounded-lg border border-[#D5D7DA] bg-white px-3.5 py-2.5 text-base text-[#181D27] shadow-[0px_1px_2px_rgba(10,13,18,0.05)] outline-none placeholder:text-[#717680] focus:border-[#414651] focus:ring-2 focus:ring-[#181D27]/10 disabled:bg-zinc-50 disabled:text-[#A4A7AE]"
+  "w-full appearance-none rounded-lg border border-[#D5D7DA] bg-white px-3.5 py-2.5 text-base text-[#181D27] outline-none placeholder:text-[#717680] focus:border-[#414651] focus:ring-2 focus:ring-[#181D27]/10 disabled:bg-zinc-50 disabled:text-[#A4A7AE]"

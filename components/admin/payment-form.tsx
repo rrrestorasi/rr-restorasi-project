@@ -120,11 +120,11 @@ export function PaymentForm({ unit, onBack, stepperMode }: PaymentFormProps) {
   }
 
   const inputClass =
-    "w-full appearance-none rounded-lg border border-[#D5D7DA] bg-white px-3.5 py-2.5 text-base text-[#181D27] shadow-[0px_1px_2px_rgba(10,13,18,0.05)] outline-none placeholder:text-[#717680] focus:border-[#414651] focus:ring-2 focus:ring-[#181D27]/10"
+    "w-full appearance-none rounded-lg border border-[#D5D7DA] bg-white px-3.5 py-2.5 text-base text-[#181D27] outline-none placeholder:text-[#717680] focus:border-[#414651] focus:ring-2 focus:ring-[#181D27]/10"
 
   return (
     <div className="space-y-4">
-      <div className="overflow-hidden rounded-xl border border-[#E9EAEB] bg-white shadow-sm">
+      <div className="overflow-hidden rounded-lg border border-[#E9EAEB] glass ">
         {/* Header */}
         <div className="px-6 py-4">
           <h2 className="text-base font-semibold text-[#181D27]">Pembayaran</h2>
@@ -135,7 +135,7 @@ export function PaymentForm({ unit, onBack, stepperMode }: PaymentFormProps) {
           {unit.tasks.length > 0 && (
             <div>
               <p className="mb-3 text-sm font-semibold text-[#414651]">Rincian Harga</p>
-              <div className="space-y-2 rounded-xl border border-[#E9EAEB] p-4">
+              <div className="space-y-2 rounded-lg border border-[#E9EAEB] p-4">
                 {unit.tasks.map((task) => (
                   <div key={task.id} className="flex items-center justify-between text-sm">
                     <span className="text-[#535862]">{task.taskName}</span>
@@ -192,7 +192,7 @@ export function PaymentForm({ unit, onBack, stepperMode }: PaymentFormProps) {
                 Belum ada penyesuaian — klik Tambah untuk menambahkan biaya atau diskon
               </p>
             ) : (
-              <div className="divide-y divide-[#E9EAEB] rounded-xl border border-[#E9EAEB]">
+              <div className="divide-y divide-[#E9EAEB] rounded-lg border border-[#E9EAEB]">
                 {adjustments.map((a) => (
                   <div key={a.id} className="p-3">
                     {/* Row 1: type toggle + delete */}
@@ -319,7 +319,7 @@ export function PaymentForm({ unit, onBack, stepperMode }: PaymentFormProps) {
           </div>
 
           {/* Status pembayaran (derived) */}
-          <div className="rounded-xl border p-4 flex items-center justify-between gap-4">
+          <div className="rounded-lg border p-4 flex items-center justify-between gap-4">
             <div>
               <p className="text-xs font-medium text-[#717680]">Status Pembayaran</p>
               <span className={`mt-1 inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${PAYMENT_STATUS_STYLE[derivedStatus]}`}>
@@ -340,7 +340,7 @@ export function PaymentForm({ unit, onBack, stepperMode }: PaymentFormProps) {
           {onBack && (
             <button
               onClick={onBack}
-              className="rounded-lg border border-[#D5D7DA] bg-white px-4 py-2 text-sm font-semibold text-[#414651] shadow-xs hover:bg-zinc-50"
+              className="rounded-lg border border-[#D5D7DA] bg-white px-4 py-2 text-sm font-semibold text-[#414651] hover:bg-zinc-50"
             >
               Kembali
             </button>
@@ -348,7 +348,7 @@ export function PaymentForm({ unit, onBack, stepperMode }: PaymentFormProps) {
           <button
             onClick={handleSave}
             disabled={isPending}
-            className="rounded-lg bg-[#171717] px-5 py-2 text-sm font-semibold text-white shadow-[0px_1px_2px_rgba(10,13,18,0.05),inset_0px_0px_0px_1px_rgba(10,13,18,0.18),inset_0px_-2px_0px_rgba(10,13,18,0.05)] hover:bg-[#2a2a2a] disabled:opacity-50"
+            className="rounded-lg btn-gradient px-5 py-2 text-sm font-semibold text-white disabled:opacity-50"
           >
             {isPending ? "Menyimpan..." : stepperMode ? "Selesai" : "Simpan"}
           </button>
@@ -358,7 +358,7 @@ export function PaymentForm({ unit, onBack, stepperMode }: PaymentFormProps) {
       {/* Toast */}
       {showToast && (
         <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2">
-          <div className="flex items-center gap-3 rounded-xl bg-[#181D27] px-5 py-3 text-sm text-white shadow-lg">
+          <div className="flex items-center gap-3 rounded-lg bg-[#181D27] px-5 py-3 text-sm text-white ">
             <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#17B26A]">
               <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
                 <path d="M2 6l3 3 5-5" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />

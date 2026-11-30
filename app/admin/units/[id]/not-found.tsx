@@ -12,7 +12,7 @@ export default function UnitNotFound() {
       </div>
       <Link
         href="/admin/units"
-        className="rounded-lg border border-[#D5D7DA] bg-white px-4 py-2 text-sm font-semibold text-[#414651] shadow-xs hover:bg-zinc-50"
+        className="rounded-lg border border-[#D5D7DA] bg-white px-4 py-2 text-sm font-semibold text-[#414651] hover:bg-zinc-50"
       >
         Kembali ke Daftar Unit
       </Link>

@@ -141,7 +141,7 @@ export default async function InvoicePage({
       </div>
 
       {/* Mobile preview notice */}
-      <div className="print-hide mb-4 flex items-start gap-2 rounded-xl bg-[#F6F6F6] px-4 py-3 text-xs text-[#717680] sm:hidden">
+      <div className="print-hide mb-4 flex items-start gap-2 rounded-lg bg-[#F6F6F6] px-4 py-3 text-xs text-[#717680] sm:hidden">
         <svg className="mt-0.5 shrink-0" width="14" height="14" viewBox="0 0 16 16" fill="none">
           <circle cx="8" cy="8" r="7" stroke="#A4A7AE" strokeWidth="1.3" />
           <path d="M8 7v4M8 5.5v.5" stroke="#A4A7AE" strokeWidth="1.3" strokeLinecap="round" />
@@ -167,7 +167,7 @@ export default async function InvoicePage({
         </div>
 
         {/* ===== PAGE 1: Detail & Payment ===== */}
-        <div className="page-break relative rounded-2xl border border-[#E9EAEB] bg-white p-10 shadow-sm print:rounded-none print:border-0 print:shadow-none">
+        <div className="page-break relative rounded-lg border border-[#E9EAEB] bg-white p-10 print:rounded-none print:border-0 ">
           {/* Header — logo left, invoice copy right */}
           <div className="flex items-start justify-between gap-6">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -289,7 +289,7 @@ export default async function InvoicePage({
 
           {/* Info bar + footer — kept together (~30mm), won't cause big gap */}
           <div className="payment-closing" style={{ breakInside: "avoid", pageBreakInside: "avoid" }}>
-            <div className="payment-info mt-6 flex items-center justify-between rounded-xl bg-[#F6F6F6] px-5 py-4">
+            <div className="payment-info mt-6 flex items-center justify-between rounded-lg bg-[#F6F6F6] px-5 py-4">
               <div>
                 <p className="text-xs text-[#A4A7AE]">Metode Pembayaran</p>
                 <p className="mt-0.5 text-sm font-semibold text-[#181D27]">
@@ -316,7 +316,7 @@ export default async function InvoicePage({
 
         {/* ===== PAGE 2+: Task Details + Photos ===== */}
         {unit.tasks.length > 0 && (
-          <div className="relative mt-6 rounded-2xl border border-[#E9EAEB] bg-white p-10 shadow-sm print:mt-0 print:rounded-none print:border-0 print:shadow-none">
+          <div className="relative mt-6 rounded-lg border border-[#E9EAEB] bg-white p-10 print:mt-0 print:rounded-none print:border-0 ">
             {/* table so thead repeats on every printed page */}
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead className="doc-thead">
@@ -339,7 +339,7 @@ export default async function InvoicePage({
                   <td>
                     <div className="task-list space-y-6">
                       {unit.tasks.map((task, i) => (
-                        <div key={task.id} className="task-card rounded-xl border border-[#E9EAEB] p-5" style={{ breakInside: "avoid", pageBreakInside: "avoid" }}>
+                        <div key={task.id} className="task-card rounded-lg border border-[#E9EAEB] p-5" style={{ breakInside: "avoid", pageBreakInside: "avoid" }}>
                           <div className="flex items-start justify-between gap-4">
                             <div className="flex-1">
                               <p className="task-label text-[10px] font-semibold uppercase tracking-widest text-[#A4A7AE]">

@@ -35,8 +35,8 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-100">
-      <div className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-md">
+    <div className="app-bg flex min-h-screen items-center justify-center px-4">
+      <div className="w-full max-w-sm rounded-lg border border-white/70 glass-strong p-8">
         <div className="mb-6 text-center">
           <h1 className="text-2xl font-bold text-zinc-800">RR Restorasi</h1>
           <p className="mt-1 text-sm text-zinc-500">Dashboard Admin</p>

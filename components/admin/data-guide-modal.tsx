@@ -98,7 +98,7 @@ export function DataGuideModal() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-6 sm:p-8">
           <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
 
-          <div className="relative flex max-h-full w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-[#E9EAEB] bg-white shadow-xl">
+          <div className="relative flex max-h-full w-full max-w-lg flex-col overflow-hidden rounded-lg border border-[#E9EAEB] glass ">
             {/* Header */}
             <div className="flex shrink-0 items-center justify-between border-b border-[#E9EAEB] px-6 py-4">
               <h2 className="text-base font-semibold text-[#181D27]">Panduan Pengisian Data Kendaraan</h2>
@@ -146,7 +146,7 @@ export function DataGuideModal() {
             <div className="shrink-0 border-t border-[#E9EAEB] px-6 py-4">
               <button
                 onClick={() => setOpen(false)}
-                className="w-full rounded-lg bg-[#171717] py-2 text-sm font-semibold text-white hover:bg-[#2a2a2a]"
+                className="w-full rounded-lg btn-gradient py-2 text-sm font-semibold text-white"
               >
                 Mengerti
               </button>

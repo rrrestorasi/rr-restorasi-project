@@ -22,7 +22,7 @@ export function SignOutButton() {
           onClick={() => setOpen(false)}
         >
           <div
-            className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl"
+            className="w-full max-w-sm rounded-lg border border-white/70 glass-strong p-6 "
             onClick={(e) => e.stopPropagation()}
           >
             <h2 className="text-base font-semibold text-zinc-800">Keluar dari Akun?</h2>

@@ -105,8 +105,6 @@ export default function HomePage() {
             className="w-full rounded-lg py-3 text-sm font-semibold text-white tracking-wide uppercase transition-[filter] hover:brightness-110"
             style={{
               background: "#005BDD",
-              boxShadow:
-                "0px 1px 2px rgba(10,13,18,0.05), inset 0px 0px 0px 1px rgba(10,13,18,0.18), inset 0px -2px 0px rgba(10,13,18,0.05)",
               fontFamily: "var(--font-montserrat)",
             }}
           >
@@ -147,7 +145,7 @@ export default function HomePage() {
           {CAROUSEL_ITEMS.map((service, i) => (
             <div
               key={i}
-              className="relative shrink-0 overflow-hidden rounded-xl"
+              className="relative shrink-0 overflow-hidden rounded-lg"
               style={{ width: 280, height: 234 }}
             >
               <Image
