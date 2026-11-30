@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma"
 import { computeOverallStatus } from "@/lib/utils/status"
+import { carBrand } from "@/lib/utils/car-brand"
 import type { Regional, PaymentStatus, TaskStatus } from "@prisma/client"
 
 import type { Period } from "./dashboard-periods"
@@ -42,6 +43,7 @@ export type DashUnit = {
   paidAmount: number
   paymentStatus: PaymentStatus
   unitBrand: string
+  unitModel?: string
   tasks: { price: number | null; taskStatus: TaskStatus }[]
   adjustments: { type: "ADD" | "DEDUCT"; value: number }[]
 }
@@ -129,9 +131,9 @@ export function buildDashboard(units: DashUnit[], period: Period, now: Date) {
     if (inNow(p)) {
       add(cur, u)
       pay[u.paymentStatus]++
-      const name = u.unitBrand.trim().replace(/\s+/g, " ")
+      const name = carBrand(u.unitBrand, u.unitModel)
       const key = name.toLowerCase()
-      const b = brandCount.get(key) ?? { name: name.replace(/\b\w/g, (c) => c.toUpperCase()), count: 0 }
+      const b = brandCount.get(key) ?? { name, count: 0 }
       b.count++
       brandCount.set(key, b)
     }
@@ -141,9 +143,11 @@ export function buildDashboard(units: DashUnit[], period: Period, now: Date) {
     if (pi >= 0 && pi < pacePrevLen) pacePrev[pi]++
   }
 
+  const other = brandCount.get("lainnya")?.count ?? 0
+  brandCount.delete("lainnya")
   const ranked = [...brandCount.values()].sort((a, b) => b.count - a.count)
   const brands = ranked.slice(0, 5).map((b) => ({ brand: b.name, count: b.count }))
-  const rest = ranked.slice(5).reduce((s, b) => s + b.count, 0)
+  const rest = other + ranked.slice(5).reduce((s, b) => s + b.count, 0)
   if (rest) brands.push({ brand: "Lainnya", count: rest })
 
   // busy calendar: always the current month, to date
@@ -193,7 +197,7 @@ export async function getDashboardData(period: Period, regional?: Regional, asOf
     prisma.workshopUnit.findMany({
       where: { ...where, entryDate: { gte: wibMidnightUtc(start) } },
       select: {
-        entryDate: true, paidAmount: true, paymentStatus: true, unitBrand: true,
+        entryDate: true, paidAmount: true, paymentStatus: true, unitBrand: true, unitModel: true,
         tasks: { select: { price: true, taskStatus: true } },
         adjustments: { select: { type: true, value: true } },
       },
