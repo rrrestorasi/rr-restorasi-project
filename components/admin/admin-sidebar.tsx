@@ -45,13 +45,13 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin }: AdminSidebar
 
   const nav = (
     <div className="flex h-full flex-col">
-      <div className="flex h-[72px] items-center px-6">
+      <div className="flex h-16 items-center px-5">
         <Link href="/admin/dashboard" onClick={() => setOpen(false)}>
           <Image src="/logo.png" alt="RR Restorasi" width={124} height={32} priority />
         </Link>
       </div>
 
-      <nav className="flex-1 space-y-7 overflow-y-auto px-4 pt-4">
+      <nav className="flex-1 space-y-6 overflow-y-auto px-3 pt-3">
         {groups.map((g) => (
           <div key={g.title}>
             <p className="px-3 text-[11px] font-semibold uppercase tracking-widest text-[#A4A7AE]">{g.title}</p>
@@ -63,7 +63,7 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin }: AdminSidebar
                     key={href}
                     href={href}
                     onClick={() => setOpen(false)}
-                    className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors ${
+                    className={`flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-semibold transition-colors ${
                       active
                         ? "bg-[#2563EB] text-white"
                         : "text-[#535862] hover:bg-[#F5F5F7] hover:text-[#181D27]"
@@ -79,13 +79,13 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin }: AdminSidebar
         ))}
       </nav>
 
-      <div className="p-4">
+      <div className="p-3">
         <Link
           href="/admin/profile"
           onClick={() => setOpen(false)}
-          className="flex items-center gap-3 rounded-2xl border border-[#E9EAEB] bg-[#FAFAFA] p-3 hover:bg-[#F5F5F7]"
+          className="flex items-center gap-3 rounded-lg border border-[#E9EAEB] bg-[#FAFAFA] p-3 hover:bg-[#F5F5F7]"
         >
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#DBEAFE] text-sm font-bold text-[#2563EB]">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#DBEAFE] text-sm font-bold text-[#2563EB]">
             {userName.slice(0, 1).toUpperCase()}
           </div>
           <div className="min-w-0 flex-1">
@@ -115,7 +115,7 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin }: AdminSidebar
       </header>
 
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-r border-[#E9EAEB] bg-white lg:block print:hidden">
+      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 border-r border-[#E9EAEB] bg-white lg:block print:hidden">
         {nav}
       </aside>
 

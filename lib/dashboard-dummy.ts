@@ -20,17 +20,16 @@ export const dashboardDummy = {
     revenue: PAID[i] * 1_000_000,
   })),
 
-  carsInWeekly: [
-    { week: "Mg 1", thisMonth: 8, lastMonth: 7 },
-    { week: "Mg 2", thisMonth: 11, lastMonth: 6 },
-    { week: "Mg 3", thisMonth: 9, lastMonth: 9 },
-    { week: "Mg 4", thisMonth: 10, lastMonth: 9 },
-  ],
+  // cars entering per day (sums: 38 this month, 31 last month)
+  carsInDaily: {
+    thisMonth: [1, 2, 0, 1, 2, 1, 1, 2, 1, 3, 1, 2, 0, 2, 1, 2, 1, 1, 2, 1, 1, 2, 1, 1, 2, 1, 1, 1, 0, 1],
+    lastMonth: [1, 1, 0, 1, 2, 1, 1, 1, 0, 1, 1, 1, 1, 1, 2, 1, 1, 1, 2, 1, 1, 1, 1, 2, 1, 1, 1, 0, 1, 1, 0],
+  },
 
   paymentStatus: [
-    { label: "Lunas", value: 27, color: "#2563EB" },
-    { label: "Sebagian", value: 7, color: "#93C5FD" },
-    { label: "Belum bayar", value: 4, color: "#DBEAFE" },
+    { label: "Lunas", value: 27 },
+    { label: "Sebagian", value: 7 },
+    { label: "Belum bayar", value: 4 },
   ],
 
   brands: [
