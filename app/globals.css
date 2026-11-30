@@ -205,3 +205,15 @@ html.dark .admin-shell img[src*="simpleicons"] { filter: invert(1) brightness(0.
 html.dark .admin-shell .bg-\[\#6250d6\]\/\[0\.09\] { background-color: #1a1a1a; }
 html.dark .admin-shell .bg-\[\#6250d6\]\/\[0\.06\] { background-color: rgba(255, 255, 255, 0.04); }
 html.dark .admin-shell .kpi-icon { background: #1a1a1a !important; color: #A1A1A1 !important; }
+html.dark .admin-shell :is(.border-\[\#FECDCA\]) { border-color: rgba(240, 68, 56, 0.35); }
+/* Tailwind palette leftovers */
+html.dark .admin-shell :is(.bg-zinc-50, .hover\:bg-zinc-50:hover, .hover\:bg-zinc-100:hover):not(.paper, .paper *) { background-color: #1a1a1a; }
+html.dark .admin-shell :is(.bg-red-50, .hover\:bg-red-50:hover, .bg-red-100):not(.paper, .paper *) { background-color: rgba(240, 68, 56, 0.12); }
+html.dark .admin-shell :is(.bg-yellow-50):not(.paper, .paper *) { background-color: rgba(247, 144, 9, 0.12); }
+html.dark .admin-shell :is(.hover\:bg-green-50:hover):not(.paper, .paper *) { background-color: rgba(23, 178, 106, 0.12); }
+html.dark .admin-shell :is(.text-zinc-800):not(.paper, .paper *) { color: #EDEDED; }
+html.dark .admin-shell :is(.text-zinc-600, .text-zinc-500):not(.paper, .paper *) { color: #A1A1A1; }
+html.dark .admin-shell :is(.border-zinc-200, .border-red-100, .border-red-200, .border-yellow-200, .border-green-200):not(.paper, .paper *) { border-color: #1f1f1f; }
+html.dark .admin-shell :is(.text-red-600, .text-red-700):not(.paper, .paper *) { color: #F97066; }
+html.dark .admin-shell :is(.text-green-700):not(.paper, .paper *) { color: #47CD89; }
+html.dark .admin-shell :is(.text-yellow-700):not(.paper, .paper *) { color: #FDB022; }

@@ -5,7 +5,7 @@ import { getTasksByUnit } from "@/lib/db/tasks"
 import { UnitEditTabs } from "@/components/admin/unit-edit-tabs"
 import { CopyPortalLink } from "@/components/admin/copy-portal-link"
 import { notFound, redirect } from "next/navigation"
-import Link from "next/link"
+import { BackButton } from "@/components/admin/back-button"
 
 const REGIONAL_LABEL: Record<string, string> = {
   JKT: "Jakarta",
@@ -34,21 +34,10 @@ export default async function EditUnitPage({
     <div className="space-y-6">
       {isNew ? (
         <>
-          {/* Breadcrumb */}
-          <nav className="flex items-center gap-1 text-sm">
-            <Link href="/admin/units" className="rounded-md px-2 py-1 font-semibold text-[#717680] hover:text-[#414651]">
-              Unit Kendaraan
-            </Link>
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0 text-[#A4A7AE]">
-              <path d="M6 3L11 8L6 13" stroke="currentColor" strokeWidth="1.33" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            <span className="rounded-md bg-[#FAFAFA] px-2 py-1 font-semibold text-[#414651]">
-              Tambah Unit
-            </span>
-          </nav>
+          <BackButton href="/admin/units" />
 
           {/* Page header */}
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h1 className="text-2xl font-semibold text-[#181D27]">Tambah Unit</h1>
               <p className="mt-1 text-base text-[#535862]">Manage keseluruhan unit kendaraan</p>
@@ -59,21 +48,10 @@ export default async function EditUnitPage({
         </>
       ) : (
         <>
-          {/* Breadcrumb */}
-          <nav className="flex items-center gap-1 text-sm">
-            <Link href="/admin/units" className="rounded-md px-2 py-1 font-semibold text-[#717680] hover:text-[#414651]">
-              Unit Kendaraan
-            </Link>
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0 text-[#A4A7AE]">
-              <path d="M6 3L11 8L6 13" stroke="currentColor" strokeWidth="1.33" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            <span className="rounded-md bg-[#FAFAFA] px-2 py-1 font-semibold text-[#414651]">
-              {unit.unitBrand} {unit.unitModel}
-            </span>
-          </nav>
+          <BackButton href="/admin/units" />
 
           {/* Header */}
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h1 className="text-2xl font-semibold text-[#181D27]">
                 {unit.unitBrand} {unit.unitModel}

@@ -10,6 +10,8 @@ import { notFound, redirect } from "next/navigation"
 import { format } from "date-fns"
 import { id } from "date-fns/locale"
 import Link from "next/link"
+import { Pencil } from "lucide-react"
+import { BackButton } from "@/components/admin/back-button"
 import type { PaymentStatus } from "@/types"
 
 const REGIONAL_LABEL: Record<string, string> = {
@@ -22,12 +24,6 @@ const PAYMENT_STATUS_LABEL: Record<PaymentStatus, string> = {
   UNPAID: "Belum Dibayar",
   PARTIAL: "Dibayar Sebagian",
   PAID: "Lunas",
-}
-
-const PAYMENT_STATUS_STYLE: Record<PaymentStatus, string> = {
-  UNPAID: "bg-red-100 text-red-700",
-  PARTIAL: "bg-yellow-100 text-yellow-700",
-  PAID: "bg-green-100 text-green-700",
 }
 
 export default async function UnitDetailPage({
@@ -50,84 +46,57 @@ export default async function UnitDetailPage({
     return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits: 0 }).format(amount)
   }
 
+  const remaining = Math.max(0, totalPrice - unit.paidAmount)
+
   return (
     <div className="space-y-6">
+      <BackButton href="/admin/units" />
+
       {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <Link
-            href="/admin/units"
-            className="mb-1 inline-block text-sm text-zinc-400 hover:text-zinc-600"
-          >
-            ← Kembali
-          </Link>
-          <h1 className="text-xl font-bold text-zinc-800">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-semibold text-[#181D27]">
             {unit.unitBrand} {unit.unitModel}
           </h1>
-          <p className="mt-0.5 text-sm text-zinc-500">
-            {REGIONAL_LABEL[unit.regional]} · Est. Keluar:{" "}
-            {format(new Date(unit.estimatedExit), "d MMM yyyy", { locale: id })}
-          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-[#535862]">
+            <span>{REGIONAL_LABEL[unit.regional]}</span>
+            <span className="text-[#D5D7DA]">·</span>
+            <Chip tone={overallStatus === "COMPLETED" ? "good" : "warning"}>
+              {overallStatus === "COMPLETED" ? "Selesai" : "Dalam Proses"}
+            </Chip>
+            <Chip tone={PAYMENT_TONE[unit.paymentStatus]}>{PAYMENT_STATUS_LABEL[unit.paymentStatus]}</Chip>
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <span
-            className={`inline-flex rounded-full px-3 py-1 text-sm font-medium ${
-              overallStatus === "COMPLETED"
-                ? "bg-green-100 text-green-700"
-                : "bg-yellow-100 text-yellow-700"
-            }`}
-          >
-            {overallStatus === "COMPLETED" ? "Selesai" : "Dalam Proses"}
-          </span>
-          <span className={`inline-flex rounded-full px-3 py-1 text-sm font-medium ${PAYMENT_STATUS_STYLE[unit.paymentStatus]}`}>
-            {PAYMENT_STATUS_LABEL[unit.paymentStatus]}
-          </span>
+        <div className="flex items-center gap-2">
           <CopyPortalLink unitId={unitId} regional={unit.regional} />
           <Link
             href={`/admin/units/${unitId}/edit`}
-            className="rounded-lg border border-zinc-200 px-3 py-1.5 text-sm text-zinc-600 hover:bg-zinc-50"
+            className="btn-gradient inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold"
           >
+            <Pencil size={14} />
             Edit Unit
           </Link>
         </div>
       </div>
 
-      {/* Info card */}
-      <div className="grid grid-cols-2 gap-3 rounded-lg border border-zinc-200 bg-white p-4 text-sm sm:grid-cols-4">
+      {/* Info */}
+      <div className="glass grid grid-cols-2 gap-x-6 gap-y-4 rounded-lg border border-white/70 p-5 sm:grid-cols-4">
         <InfoItem label="Pemilik" value={unit.ownerName} />
         <InfoItem label="No. HP" value={unit.phone} />
-        <InfoItem label="Nopol" value={unit.plateNumber} />
-        <InfoItem
-          label="Tanggal Masuk"
-          value={format(new Date(unit.entryDate), "d MMM yyyy", { locale: id })}
-        />
+        <InfoItem label="Nomor Polisi" value={unit.plateNumber} mono />
+        <InfoItem label="Tanggal Masuk" value={format(new Date(unit.entryDate), "d MMM yyyy", { locale: id })} />
+        <InfoItem label="Estimasi Keluar" value={format(new Date(unit.estimatedExit), "d MMM yyyy", { locale: id })} />
+        {totalPrice > 0 && (
+          <>
+            <InfoItem label="Total Tagihan" value={formatRp(totalPrice)} />
+            <InfoItem label="Sudah Dibayar" value={formatRp(unit.paidAmount)} />
+            <InfoItem label="Sisa" value={formatRp(remaining)} tone={remaining > 0 ? "text-[#B42318]" : "text-[#067647]"} />
+          </>
+        )}
       </div>
 
-      {/* Payment summary card */}
-      {totalPrice > 0 && (
-        <div className="grid grid-cols-3 gap-3 rounded-lg border border-zinc-200 bg-white p-4 text-sm">
-          <div>
-            <p className="text-xs text-zinc-400">Total Tagihan</p>
-            <p className="font-semibold text-zinc-800">{formatRp(totalPrice)}</p>
-          </div>
-          <div>
-            <p className="text-xs text-zinc-400">Sudah Dibayar</p>
-            <p className="font-semibold text-zinc-800">{formatRp(unit.paidAmount)}</p>
-          </div>
-          <div>
-            <p className="text-xs text-zinc-400">Sisa</p>
-            <p className={`font-semibold ${totalPrice - unit.paidAmount > 0 ? "text-red-600" : "text-green-600"}`}>
-              {formatRp(Math.max(0, totalPrice - unit.paidAmount))}
-            </p>
-          </div>
-        </div>
-      )}
-
       {/* Task list */}
-      <TaskList
-        tasks={tasks}
-        unitId={unitId}
-      />
+      <TaskList tasks={tasks} unitId={unitId} />
 
       {/* Payment form (non-stepper mode) */}
       <PaymentForm unit={{ ...unit, tasks }} />
@@ -135,11 +104,27 @@ export default async function UnitDetailPage({
   )
 }
 
-function InfoItem({ label, value }: { label: string; value: string }) {
+const PAYMENT_TONE: Record<PaymentStatus, "good" | "warning" | "critical"> = {
+  UNPAID: "critical",
+  PARTIAL: "warning",
+  PAID: "good",
+}
+
+const CHIP = {
+  good: "border-[#ABEFC6] bg-[#ECFDF3] text-[#067647]",
+  warning: "border-[#FEDF89] bg-[#FFFAEB] text-[#B54708]",
+  critical: "border-[#FECDCA] bg-[#FEF3F2] text-[#B42318]",
+}
+
+function Chip({ tone, children }: { tone: keyof typeof CHIP; children: React.ReactNode }) {
+  return <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${CHIP[tone]}`}>{children}</span>
+}
+
+function InfoItem({ label, value, mono, tone }: { label: string; value: string; mono?: boolean; tone?: string }) {
   return (
-    <div>
-      <p className="text-xs text-zinc-400">{label}</p>
-      <p className="font-medium text-zinc-700">{value}</p>
+    <div className="min-w-0">
+      <p className="text-xs text-[#717680]">{label}</p>
+      <p className={`mt-0.5 truncate text-sm font-semibold ${tone ?? "text-[#181D27]"} ${mono ? "font-mono" : ""}`}>{value}</p>
     </div>
   )
 }
