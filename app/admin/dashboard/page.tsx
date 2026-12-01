@@ -3,7 +3,7 @@ import Link from "next/link"
 import { Car, Wallet, Banknote, Clock, ClipboardList, ArrowUpRight, ArrowDownRight, Info, type LucideIcon } from "lucide-react"
 import { requireAuth } from "@/lib/session"
 import { scopedRegional } from "@/lib/permissions"
-import { getDashboardData, endOfMonth, type Period } from "@/lib/db/dashboard"
+import { getDashboardData, endOfMonth, rupiahCompact, type Period } from "@/lib/db/dashboard"
 import { PeriodPicker } from "@/components/admin/period-picker"
 import { OmsetChart, PaceChart, PaymentSegmentBar, BrandBars, Sparkline, BusyCalendar } from "@/components/admin/dashboard-charts"
 
@@ -33,9 +33,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       {/* KPI row */}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
         <Kpi tone="violet" label="Mobil Masuk" hint="Jumlah unit yang masuk bengkel (berdasarkan tanggal masuk) di periode ini." icon={Car} value={d.carsIn.now.toLocaleString("id-ID")} unit="unit" now={d.carsIn.now} prev={d.carsIn.prev} compare={d.compareLabel} spark={cum(d.paceNow)} />
-        <Kpi tone="orange" label="Omset" hint="Total nilai tagihan (harga pengerjaan ± penyesuaian) dari unit yang masuk di periode ini." icon={Wallet} value={rupiah(d.omset.now)} now={d.omset.now} prev={d.omset.prev} compare={d.compareLabel} spark={d.series.map((s) => s.omset)} />
-        <Kpi tone="rose" label="Revenue" hint="Uang yang sudah diterima dari unit dengan tanggal keluar (estimasi) di periode ini, sampai hari ini." icon={Banknote} value={rupiah(d.revenue.now)} now={d.revenue.now} prev={d.revenue.prev} compare={d.compareLabel} spark={d.series.map((s) => s.revenue)} />
-        <Kpi tone="amber" label="Outstanding" hint="Sisa tagihan yang belum dibayar dari unit yang masuk di periode ini (omset − sudah dibayar)." icon={Clock} value={rupiah(d.outstanding.now)} now={d.outstanding.now} prev={d.outstanding.prev} compare={d.compareLabel} spark={d.series.map((s) => s.omset - s.paid)} upIsBad />
+        <Kpi tone="orange" label="Omset" hint="Total nilai tagihan (harga pengerjaan ± penyesuaian) dari unit yang masuk di periode ini." icon={Wallet} value={rupiahCompact(d.omset.now)} now={d.omset.now} prev={d.omset.prev} compare={d.compareLabel} spark={d.series.map((s) => s.omset)} />
+        <Kpi tone="rose" label="Revenue" hint="Uang yang sudah diterima dari unit dengan tanggal keluar (estimasi) di periode ini, sampai hari ini." icon={Banknote} value={rupiahCompact(d.revenue.now)} now={d.revenue.now} prev={d.revenue.prev} compare={d.compareLabel} spark={d.series.map((s) => s.revenue)} />
+        <Kpi tone="amber" label="Outstanding" hint="Sisa tagihan yang belum dibayar dari unit yang masuk di periode ini (omset − sudah dibayar)." icon={Clock} value={rupiahCompact(d.outstanding.now)} now={d.outstanding.now} prev={d.outstanding.prev} compare={d.compareLabel} spark={d.series.map((s) => s.omset - s.paid)} upIsBad />
         <Kpi tone="slate" label="Orders" hint="Jumlah pengerjaan (task) dari unit yang masuk di periode ini." icon={ClipboardList} value={d.ordersKpi.now.toLocaleString("id-ID")} unit="pengerjaan" now={d.ordersKpi.now} prev={d.ordersKpi.prev} compare={d.compareLabel} spark={d.orderSpark} />
       </div>
 
@@ -172,9 +172,9 @@ function Kpi({ tone, label, hint, icon: Icon, value, unit, now, prev, compare, s
         </span>
       </div>
       <div className="mt-3 flex items-end justify-between gap-2">
-        {/* Font follows the card width so full amounts (up to Rp 9.999.999.999) stay on one line. */}
+        {/* Font follows the card width so the amount stays on one line. */}
         <div className="@container min-w-0 flex-1">
-          <p className="whitespace-nowrap text-[clamp(0.875rem,10cqi,1.5rem)] font-semibold tabular-nums tracking-tight text-[#181D27]">
+          <p className="whitespace-nowrap text-[clamp(1rem,15cqi,1.5rem)] font-semibold tabular-nums tracking-tight text-[#181D27]">
             {value}
             {unit && <span className="ml-1 text-xs font-normal text-[#717680]">{unit}</span>}
           </p>

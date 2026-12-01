@@ -118,3 +118,16 @@ describe("revenue follows the exit date", () => {
     expect(d.series.at(-1)).toMatchObject({ omset: 2_000_000, paid: 1_500_000, revenue: 1_700_000 })
   })
 })
+
+describe("rupiahCompact", () => {
+  it("cuts to one decimal without rounding up", async () => {
+    const { rupiahCompact } = await import("@/lib/db/dashboard")
+    expect(rupiahCompact(152_400_000)).toBe("Rp152,4jt")
+    expect(rupiahCompact(96_551_000)).toBe("Rp96,5jt")
+    expect(rupiahCompact(1_300_000)).toBe("Rp1,3jt")
+    expect(rupiahCompact(5_000_000)).toBe("Rp5jt")
+    expect(rupiahCompact(1_250_000_000)).toBe("Rp1,2M")
+    expect(rupiahCompact(700_000)).toBe("Rp700.000")
+    expect(rupiahCompact(0)).toBe("Rp0")
+  })
+})
