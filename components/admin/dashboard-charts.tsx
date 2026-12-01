@@ -50,7 +50,7 @@ function brandColors(brands: string[]) {
 const money = (n: number) =>
   n >= 1_000_000_000
     ? `${(n / 1_000_000_000).toLocaleString("id-ID", { maximumFractionDigits: 1 })} M`
-    : `${Math.round(n / 1_000_000).toLocaleString("id-ID")} jt`
+    : `${(n / 1_000_000).toLocaleString("id-ID", { maximumFractionDigits: 1 })} jt`
 const rupiah = (n: number) => "Rp " + n.toLocaleString("id-ID")
 
 function niceStep(max: number, target = 4) {

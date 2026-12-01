@@ -11,7 +11,7 @@ const rupiah = (n: number) => "Rp " + n.toLocaleString("id-ID")
 const rupiahShort = (n: number) =>
   n >= 1_000_000_000
     ? `Rp ${(n / 1_000_000_000).toLocaleString("id-ID", { maximumFractionDigits: 2 })} M`
-    : `Rp ${Math.round(n / 1_000_000).toLocaleString("id-ID")} jt`
+    : `Rp ${(n / 1_000_000).toLocaleString("id-ID", { maximumFractionDigits: 1 })} jt`
 const MONTH_LABEL = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
 const pct = (now: number, prev: number) => (prev === 0 ? 0 : ((now - prev) / prev) * 100)
 const cum = (a: number[]) => a.reduce<number[]>((acc, v) => [...acc, (acc.at(-1) ?? 0) + v], [])
