@@ -64,7 +64,7 @@ export default async function ReceiptsPage({
         </Link>
       </div>
 
-      <div className="glass flex justify-end rounded-lg border border-white/70 p-1.5">
+      <div className="glass flex justify-end rounded-full border border-white/70 p-1.5">
         <SearchInput placeholder="Cari nama, nopol, atau mobil" />
       </div>
 

@@ -167,7 +167,13 @@ html.dark {
    here; move to CSS-var tokens if the palette keeps growing.
    Unlayered, so it beats Tailwind's utilities layer. `.paper` (printable docs) stays white. */
 /* Vercel-like: pure black canvas, near-black surfaces, hairline borders, no tint */
-html.dark .admin-shell.app-bg { background: #000; }
+html.dark .admin-shell.app-bg {
+  background-color: #000;
+  background-image:
+    radial-gradient(60rem 40rem at -10% -10%, rgba(59, 130, 246, 0.14), transparent 60%),
+    radial-gradient(50rem 35rem at 110% 0%, rgba(37, 99, 235, 0.10), transparent 60%),
+    radial-gradient(55rem 40rem at 50% 115%, rgba(14, 165, 233, 0.08), transparent 60%);
+}
 html.dark .admin-shell :is(.glass, .glass-strong):not(.paper, .paper *) { background-color: #0a0a0a; -webkit-backdrop-filter: none; backdrop-filter: none; }
 
 /* text */
@@ -183,6 +189,8 @@ html.dark .admin-shell :is(.bg-white):not(.paper, .paper *) { background-color: 
 html.dark .admin-shell :is(.bg-white\/40, .bg-white\/50, .bg-white\/60, .bg-white\/70, .bg-white\/80, .hover\:bg-white:hover):not(.paper, .paper *) { background-color: #111111; }
 html.dark .admin-shell :is(.bg-\[\#FAFAFA\], .bg-\[\#FDFDFD\], .bg-\[\#F6F6F6\], .bg-\[\#F5F5F7\], .bg-\[\#F2F4F7\], .hover\:bg-\[\#F6F6F6\]:hover, .hover\:bg-\[\#F5F5F7\]:hover, .hover\:bg-white\/50:hover):not(.paper, .paper *) { background-color: #1a1a1a; }
 html.dark .admin-shell :is(.bg-\[\#E9EAEB\], .bg-\[\#D5D7DA\]):not(.paper, .paper *) { background-color: #262626; }
+/* list-row hovers (hover:bg-white/NN): a faint lift, not a light grey bar */
+html.dark .admin-shell [class*="hover:bg-white/"]:hover:not(.paper, .paper *) { background-color: rgba(255, 255, 255, 0.04); }
 /* charcoal "active" fills invert to light */
 html.dark .admin-shell :is(.bg-\[\#181D27\]):not(.paper, .paper *) { background-color: #EDEDED; color: #000; }
 
