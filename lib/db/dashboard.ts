@@ -181,12 +181,13 @@ export function buildDashboard(units: DashUnit[], period: Period, now: Date) {
 
 /* ---------- date for "Order terbaru" ---------- */
 
-/** Compact rupiah, cut (not rounded) to 1 decimal: 152.400.000 → "Rp152,4jt", 96.551.000 → "Rp96,5jt". */
+/** Compact rupiah, cut (not rounded) to 1 decimal: 152.400.000 → "Rp152,4jt", 96.551.000 → "Rp96,5jt", 700.000 → "Rp700k". */
 export function rupiahCompact(n: number) {
   // Divide by a tenth of the unit first so the cut works on whole numbers (no float drift).
   const fmt = (unit: number, suffix: string) => `Rp${(Math.floor(n / (unit / 10)) / 10).toLocaleString("id-ID", { maximumFractionDigits: 1 })}${suffix}`
   if (n >= 1_000_000_000) return fmt(1_000_000_000, "M")
   if (n >= 1_000_000) return fmt(1_000_000, "jt")
+  if (n >= 1_000) return fmt(1_000, "k")
   return "Rp" + n.toLocaleString("id-ID")
 }
 
