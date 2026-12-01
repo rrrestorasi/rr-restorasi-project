@@ -8,12 +8,13 @@ import { useEffect, useId, useRef, useState } from "react"
 // Gradients only lighten toward the top; the base stop is the validated hue.
 // Brand blue is reserved for primary actions; green only for "good" status.
 const C = {
-  s1: "#6250d6",
-  s1Top: "#9b90ea",
-  v: "#6250d6",
-  vTop: "#9b90ea",
-  s2: "#eb6834",
-  s2Top: "#f6a37f",
+  // series colours follow the chosen theme (globals.css: --series-1 / --series-2)
+  s1: "var(--series-1)",
+  s1Top: "var(--series-1-top)",
+  v: "var(--series-1)",
+  vTop: "var(--series-1-top)",
+  s2: "var(--series-2)",
+  s2Top: "var(--series-2-top)",
   // neutrals come from CSS vars so they follow light/dark (globals.css)
   muted: "var(--chart-muted)",
   grid: "var(--chart-grid)",
@@ -23,6 +24,27 @@ const C = {
   good: "#0ca30c",
   warning: "#fab219",
   critical: "#d03b3b",
+}
+
+const CHIP = { background: "color-mix(in srgb, var(--series-1) 10%, transparent)", color: "var(--series-1-ink)" }
+
+// Merek Mobil: one fixed colour per brand (colour follows the brand, not its rank).
+const CATEGORICAL = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#6250d6", "#e34948", "#008300"]
+const BRAND_COLOR: Record<string, string> = {
+  Toyota: "#2a78d6", Honda: "#eb6834", "Mercedes-Benz": "#1baf7a", BMW: "#eda100",
+  Mitsubishi: "#e87ba4", Lexus: "#6250d6", Nissan: "#e34948", Hyundai: "#008300",
+}
+function brandColors(brands: string[]) {
+  const used = new Set<string>()
+  const out: Record<string, string> = {}
+  for (const b of brands) if (BRAND_COLOR[b]) used.add((out[b] = BRAND_COLOR[b]))
+  for (const b of brands) {
+    if (out[b]) continue
+    if (b === "Lainnya") { out[b] = "#B4B8C0"; continue }
+    out[b] = CATEGORICAL.find((c) => !used.has(c)) ?? CATEGORICAL[0]
+    used.add(out[b])
+  }
+  return out
 }
 
 const money = (n: number) =>
@@ -180,7 +202,7 @@ export function OmsetChart({ data }: { data: { label: string; omset: number; rev
                   onFocus={() => setHover(i)}
                   onBlur={() => setHover(null)}
                 >
-                  {hover === i && <span className="absolute inset-x-1 inset-y-0 rounded-md bg-[#6250d6]/[0.06]" />}
+                  {hover === i && <span className="absolute inset-x-1 inset-y-0 rounded-md" style={{ background: "color-mix(in srgb, var(--series-1) 7%, transparent)" }} />}
                   {i === last && hover === null && (
                     <span
                       className="absolute rounded-md bg-[#181D27] px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-white"
@@ -453,6 +475,7 @@ export function BrandBars({ data }: { data: { brand: string; count: number }[] }
   if (data.length === 0) return <EmptyState icon={Car} title="Belum ada unit" hint="Tidak ada unit masuk di periode ini" className="py-6" />
   const max = Math.max(...data.map((b) => b.count))
   const total = data.reduce((s, b) => s + b.count, 0)
+  const colors = brandColors(data.map((b) => b.brand))
   return (
     <div className="space-y-3.5">
       {data.map((b) => (
@@ -465,8 +488,8 @@ export function BrandBars({ data }: { data: { brand: string; count: number }[] }
                 <span className="font-semibold text-[#181D27]">{b.count.toLocaleString("id-ID")}</span> · {Math.round((b.count / total) * 100)}%
               </span>
             </div>
-            <div className="mt-1.5 h-1.5 rounded-full bg-[#6250d6]/[0.09]">
-              <div className="h-full rounded-full" style={{ width: `${(b.count / max) * 100}%`, background: `linear-gradient(90deg, ${C.s1Top}, ${C.s1})` }} />
+            <div className="mt-1.5 h-1.5 rounded-full" style={{ background: `color-mix(in srgb, ${colors[b.brand]} 12%, transparent)` }}>
+              <div className="h-full rounded-full" style={{ width: `${(b.count / max) * 100}%`, background: colors[b.brand] }} />
             </div>
           </div>
         </div>
@@ -500,10 +523,10 @@ export function BusyCalendar({ year, month, counts }: { year: number; month: num
   return (
     <div>
       <div className="flex flex-wrap gap-2 text-xs">
-        <span className="rounded-full bg-[#6250d6]/[0.09] px-2.5 py-1 text-[#4b3bb5]">
+        <span className="rounded-full px-2.5 py-1" style={CHIP}>
           Hari tersibuk: <b className="font-semibold">{WEEKDAYS_LONG[topWeekday]}</b>
         </span>
-        <span className="rounded-full bg-[#6250d6]/[0.09] px-2.5 py-1 text-[#4b3bb5]">
+        <span className="rounded-full px-2.5 py-1" style={CHIP}>
           Tanggal teramai: <b className="font-semibold">{topDate} {MONTHS_ID[month]}</b> ({max} mobil)
         </span>
       </div>

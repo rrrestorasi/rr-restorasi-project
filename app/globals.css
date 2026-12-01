@@ -143,6 +143,9 @@
   --chart-text3: #98A2B3;
   --chart-surface: #fff;
   --chart-empty: #E4E7EC;
+  /* main series follows the theme; Terang = brand blue */
+  --series-1: #2563eb; --series-1-top: #60a5fa; --series-1-ink: #1d4ed8;
+  --series-2: #f59e0b; --series-2-top: #fcd34d;
 }
 html.dark {
   color-scheme: dark;
@@ -154,6 +157,8 @@ html.dark {
   --chart-text3: #737373;
   --chart-surface: #0a0a0a;
   --chart-empty: #262626;
+  --series-1: #3b82f6; --series-1-top: #93c5fd; --series-1-ink: #93c5fd;
+  --series-2: #d97706; --series-2-top: #f59e0b;
 }
 
 /* ---------- Dark mode (admin only) ----------
@@ -233,3 +238,8 @@ html[data-accent] .admin-shell.app-bg {
 }
 html[data-accent] .admin-shell :is(.bg-\[\#181D27\]):not(.paper, .paper *) { background-color: var(--accent); }
 html[data-accent] .admin-shell :is(.ring-\[\#181D27\]\/10) { --tw-ring-color: color-mix(in srgb, var(--accent) 20%, transparent); }
+/* chart series per colour theme (validated pairs; outstanding swaps to blue when the accent is warm or green) */
+html[data-accent="pink"]   { --series-1: #db2777; --series-1-top: #f472b6; --series-1-ink: #be185d; }
+html[data-accent="green"]  { --series-1: #16a34a; --series-1-top: #4ade80; --series-1-ink: #15803d; --series-2: #2563eb; --series-2-top: #60a5fa; }
+html[data-accent="yellow"] { --series-1: #d97706; --series-1-top: #fbbf24; --series-1-ink: #b45309; --series-2: #2563eb; --series-2-top: #60a5fa; }
+html[data-accent="orange"] { --series-1: #ea580c; --series-1-top: #fb923c; --series-1-ink: #c2410c; --series-2: #2563eb; --series-2-top: #60a5fa; }
