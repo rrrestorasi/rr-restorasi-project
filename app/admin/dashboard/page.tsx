@@ -8,10 +8,6 @@ import { PeriodPicker } from "@/components/admin/period-picker"
 import { OmsetChart, PaceChart, PaymentSegmentBar, BrandBars, Sparkline, BusyCalendar } from "@/components/admin/dashboard-charts"
 
 const rupiah = (n: number) => "Rp " + n.toLocaleString("id-ID")
-const rupiahShort = (n: number) =>
-  n >= 1_000_000_000
-    ? `Rp ${(n / 1_000_000_000).toLocaleString("id-ID", { maximumFractionDigits: 2 })} M`
-    : `Rp ${(n / 1_000_000).toLocaleString("id-ID", { maximumFractionDigits: 1 })} jt`
 const MONTH_LABEL = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
 const pct = (now: number, prev: number) => (prev === 0 ? 0 : ((now - prev) / prev) * 100)
 const cum = (a: number[]) => a.reduce<number[]>((acc, v) => [...acc, (acc.at(-1) ?? 0) + v], [])
@@ -37,9 +33,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       {/* KPI row */}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
         <Kpi tone="violet" label="Mobil Masuk" hint="Jumlah unit yang masuk bengkel (berdasarkan tanggal masuk) di periode ini." icon={Car} value={d.carsIn.now.toLocaleString("id-ID")} unit="unit" now={d.carsIn.now} prev={d.carsIn.prev} compare={d.compareLabel} spark={cum(d.paceNow)} />
-        <Kpi tone="orange" label="Omset" hint="Total nilai tagihan (harga pengerjaan ± penyesuaian) dari unit yang masuk di periode ini." icon={Wallet} value={rupiahShort(d.omset.now)} now={d.omset.now} prev={d.omset.prev} compare={d.compareLabel} spark={d.series.map((s) => s.omset)} />
-        <Kpi tone="rose" label="Revenue" hint="Uang yang sudah diterima dari unit dengan tanggal keluar (estimasi) di periode ini, sampai hari ini." icon={Banknote} value={rupiahShort(d.revenue.now)} now={d.revenue.now} prev={d.revenue.prev} compare={d.compareLabel} spark={d.series.map((s) => s.revenue)} />
-        <Kpi tone="amber" label="Outstanding" hint="Sisa tagihan yang belum dibayar dari unit yang masuk di periode ini (omset − sudah dibayar)." icon={Clock} value={rupiahShort(d.outstanding.now)} now={d.outstanding.now} prev={d.outstanding.prev} compare={d.compareLabel} spark={d.series.map((s) => s.omset - s.paid)} upIsBad />
+        <Kpi tone="orange" label="Omset" hint="Total nilai tagihan (harga pengerjaan ± penyesuaian) dari unit yang masuk di periode ini." icon={Wallet} value={rupiah(d.omset.now)} now={d.omset.now} prev={d.omset.prev} compare={d.compareLabel} spark={d.series.map((s) => s.omset)} />
+        <Kpi tone="rose" label="Revenue" hint="Uang yang sudah diterima dari unit dengan tanggal keluar (estimasi) di periode ini, sampai hari ini." icon={Banknote} value={rupiah(d.revenue.now)} now={d.revenue.now} prev={d.revenue.prev} compare={d.compareLabel} spark={d.series.map((s) => s.revenue)} />
+        <Kpi tone="amber" label="Outstanding" hint="Sisa tagihan yang belum dibayar dari unit yang masuk di periode ini (omset − sudah dibayar)." icon={Clock} value={rupiah(d.outstanding.now)} now={d.outstanding.now} prev={d.outstanding.prev} compare={d.compareLabel} spark={d.series.map((s) => s.omset - s.paid)} upIsBad />
         <Kpi tone="slate" label="Orders" hint="Jumlah pengerjaan (task) dari unit yang masuk di periode ini." icon={ClipboardList} value={d.ordersKpi.now.toLocaleString("id-ID")} unit="pengerjaan" now={d.ordersKpi.now} prev={d.ordersKpi.prev} compare={d.compareLabel} spark={d.orderSpark} />
       </div>
 
@@ -57,9 +53,24 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </Card>
       </div>
 
-      {/* Orders + busy calendar */}
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-5">
-        <Card className="xl:col-span-3" flush>
+      {/* Calendar + payment + brands */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
+        <Card>
+          <CardHeader title={`Kalender Kesibukan · ${MONTH_LABEL[d.calendar.month]} ${d.calendar.year}`} />
+          <div className="mt-4"><BusyCalendar {...d.calendar} /></div>
+        </Card>
+        <Card>
+          <CardHeader title="Status Pembayaran" />
+          <div className="mt-4"><PaymentSegmentBar parts={d.paymentStatus} /></div>
+        </Card>
+        <Card>
+          <CardHeader title="Merek Mobil" />
+          <div className="mt-4"><BrandBars data={d.brands} /></div>
+        </Card>
+      </div>
+
+      {/* Recent orders, full width */}
+        <Card flush>
           <div className="px-5 pt-5">
             <CardHeader
               title="Order Terbaru"
@@ -107,23 +118,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             </table>
           </div>
         </Card>
-
-        <Card className="xl:col-span-2">
-          <CardHeader title={`Kalender Kesibukan · ${MONTH_LABEL[d.calendar.month]} ${d.calendar.year}`} />
-          <div className="mt-4"><BusyCalendar {...d.calendar} /></div>
-        </Card>
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader title="Status Pembayaran" />
-          <div className="mt-4"><PaymentSegmentBar parts={d.paymentStatus} /></div>
-        </Card>
-        <Card>
-          <CardHeader title="Merek Mobil" />
-          <div className="mt-4"><BrandBars data={d.brands} /></div>
-        </Card>
-      </div>
     </div>
   )
 }
@@ -178,10 +172,13 @@ function Kpi({ tone, label, hint, icon: Icon, value, unit, now, prev, compare, s
         </span>
       </div>
       <div className="mt-3 flex items-end justify-between gap-2">
-        <p className="text-2xl font-semibold tracking-tight text-[#181D27]">
-          {value}
-          {unit && <span className="ml-1 text-xs font-normal text-[#717680]">{unit}</span>}
-        </p>
+        {/* Font follows the card width so full amounts (up to Rp 9.999.999.999) stay on one line. */}
+        <div className="@container min-w-0 flex-1">
+          <p className="whitespace-nowrap text-[clamp(0.875rem,10cqi,1.5rem)] font-semibold tabular-nums tracking-tight text-[#181D27]">
+            {value}
+            {unit && <span className="ml-1 text-xs font-normal text-[#717680]">{unit}</span>}
+          </p>
+        </div>
         <div className="hidden shrink-0 2xl:block"><Sparkline values={spark} color={TONES[tone].fg} /></div>
       </div>
       <p className="mt-1.5 flex items-center gap-1.5 text-xs">
