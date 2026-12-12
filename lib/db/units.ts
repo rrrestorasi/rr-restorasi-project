@@ -1,4 +1,4 @@
-import { monthRange, monthColumn, type MonthField, type UnitSort } from "@/lib/db/unit-sort"
+import { monthRange, monthColumn, payWhere, type MonthField, type PayFilter, type UnitSort } from "@/lib/db/unit-sort"
 import { prisma } from "@/lib/prisma"
 import { tokenWhere } from "@/lib/utils/search"
 import { computeOverallStatus } from "@/lib/utils/status"
@@ -69,6 +69,7 @@ export async function getUnits({
   q,
   month,
   monthBy = "entry",
+  pay = "",
   sort = "recent",
   page = 1,
   pageSize = 12,
@@ -78,6 +79,7 @@ export async function getUnits({
   q?: string
   month?: string
   monthBy?: MonthField
+  pay?: PayFilter
   sort?: UnitSort
   page?: number
   pageSize?: number
@@ -94,6 +96,7 @@ export async function getUnits({
     AND: [
       regional ? { regional } : {},
       statusWhere,
+      payWhere(pay),
       tokenWhere(q, ["plateNumber", "ownerName", "unitBrand", "unitModel", "phone"], "plateNumber"),
       range ? { [monthColumn(monthBy)]: { gte: range[0], lt: range[1] } } : {},
     ],

@@ -1,15 +1,11 @@
 "use client"
 
 import { useState, useTransition } from "react"
+import { PAYMENT_LABEL } from "@/lib/utils/payment"
 import { useRouter } from "next/navigation"
 import { updatePaymentAction } from "@/app/actions/tasks"
 import type { AdminUnit, PaymentStatus, PaymentMethod, AdjustmentType } from "@/types"
 
-const PAYMENT_STATUS_LABEL: Record<PaymentStatus, string> = {
-  UNPAID: "Belum Dibayar",
-  PARTIAL: "Dibayar Sebagian",
-  PAID: "Lunas",
-}
 
 const PAYMENT_STATUS_STYLE: Record<PaymentStatus, string> = {
   UNPAID: "bg-red-50 border-red-200 text-red-700",
@@ -323,7 +319,7 @@ export function PaymentForm({ unit, onBack, stepperMode }: PaymentFormProps) {
             <div>
               <p className="text-xs font-medium text-[#717680]">Status Pembayaran</p>
               <span className={`mt-1 inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${PAYMENT_STATUS_STYLE[derivedStatus]}`}>
-                {PAYMENT_STATUS_LABEL[derivedStatus]}
+                {PAYMENT_LABEL[derivedStatus]}
               </span>
             </div>
             {totalPrice > 0 && remaining > 0 && paid > 0 && (

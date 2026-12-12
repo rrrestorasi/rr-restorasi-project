@@ -1,4 +1,5 @@
 import { requireAuth } from "@/lib/session"
+import { PAYMENT_LABEL } from "@/lib/utils/payment"
 import { canAccessUnit } from "@/lib/permissions"
 import { getUnitById } from "@/lib/db/units"
 import { getTasksByUnit } from "@/lib/db/tasks"
@@ -20,11 +21,6 @@ const REGIONAL_LABEL: Record<string, string> = {
   BALI: "Bali",
 }
 
-const PAYMENT_STATUS_LABEL: Record<PaymentStatus, string> = {
-  UNPAID: "Belum Dibayar",
-  PARTIAL: "Dibayar Sebagian",
-  PAID: "Lunas",
-}
 
 export default async function UnitDetailPage({
   params,
@@ -64,7 +60,7 @@ export default async function UnitDetailPage({
             <Chip tone={overallStatus === "COMPLETED" ? "good" : "warning"}>
               {overallStatus === "COMPLETED" ? "Selesai" : "Dalam Proses"}
             </Chip>
-            <Chip tone={PAYMENT_TONE[unit.paymentStatus]}>{PAYMENT_STATUS_LABEL[unit.paymentStatus]}</Chip>
+            <Chip tone={PAYMENT_TONE[unit.paymentStatus]}>{PAYMENT_LABEL[unit.paymentStatus]}</Chip>
           </div>
         </div>
         <div className="flex items-center gap-2">

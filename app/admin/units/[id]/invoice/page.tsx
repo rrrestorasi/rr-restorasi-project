@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation"
+import { PAYMENT_LABEL } from "@/lib/utils/payment"
 import type { Metadata } from "next"
 import { getUnitById } from "@/lib/db/units"
 import { prisma } from "@/lib/prisma"
@@ -47,11 +48,6 @@ const PAYMENT_METHOD_LABEL: Record<string, string> = {
   BANK_TRANSFER: "Transfer Bank",
 }
 
-const PAYMENT_STATUS_LABEL: Record<string, string> = {
-  UNPAID: "Belum Bayar",
-  PARTIAL: "Bayar Sebagian",
-  PAID: "Lunas",
-}
 
 const PAYMENT_STATUS_COLOR: Record<string, string> = {
   UNPAID: "#B54708",
@@ -90,7 +86,7 @@ export default async function InvoicePage({
   const paidAmount = unit.paidAmount
   const remaining = Math.max(0, totalPrice - paidAmount)
 
-  const paymentStatusLabel = PAYMENT_STATUS_LABEL[unit.paymentStatus] ?? unit.paymentStatus
+  const paymentStatusLabel = PAYMENT_LABEL[unit.paymentStatus] ?? unit.paymentStatus
   const paymentStatusColor = PAYMENT_STATUS_COLOR[unit.paymentStatus] ?? "#414651"
 
   return (

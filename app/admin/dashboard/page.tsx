@@ -1,6 +1,6 @@
 import { EmptyState } from "@/components/admin/empty-state"
 import Link from "next/link"
-import { Car, Wallet, Banknote, Clock, ClipboardList, ArrowUpRight, ArrowDownRight, Info, type LucideIcon } from "lucide-react"
+import { Car, CircleCheck, Wallet, Banknote, Clock, ClipboardList, ArrowUpRight, ArrowDownRight, Info, type LucideIcon } from "lucide-react"
 import { requireAuth } from "@/lib/session"
 import { scopedRegional } from "@/lib/permissions"
 import { getDashboardData, endOfMonth, rupiahCompact, type Period } from "@/lib/db/dashboard"
@@ -69,6 +69,38 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </Card>
       </div>
 
+      {/* Finished but not fully paid (all time) */}
+      <Card>
+        <CardHeader
+          title="Selesai, Belum Lunas"
+          action={d.unsettled.count > 0 ? <Link href="/admin/units?status=completed&bayar=unsettled" className="text-sm font-semibold text-[#181D27] underline-offset-4 hover:underline">Lihat semua</Link> : undefined}
+        />
+        {d.unsettled.count === 0 ? (
+          <EmptyState icon={CircleCheck} title="Semua mobil yang selesai sudah lunas" className="py-6" />
+        ) : (
+          <>
+            <p className="mt-1 text-sm text-[#717680]">
+              <span className="font-semibold text-[#181D27]">{d.unsettled.count} mobil</span> sudah selesai dikerjakan · sisa tagihan{" "}
+              <span className="font-semibold text-[#B42318]">{rupiah(d.unsettled.remaining)}</span>
+            </p>
+            <ul className="mt-3 divide-y divide-black/5">
+              {d.unsettled.oldest.map((o) => (
+                <li key={o.id}>
+                  <Link href={`/admin/units/${o.id}`} className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2.5 hover:bg-white/50">
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium text-[#181D27]">{o.owner} · {o.car}</span>
+                      <span className="block truncate text-xs text-[#717680]">{o.plate} · est. keluar {o.exit}</span>
+                    </span>
+                    <span className="hidden shrink-0 sm:block"><Status tone={o.paid === "Bayar Sebagian" ? "warning" : "critical"}>{o.paid}</Status></span>
+                    <span className="w-28 shrink-0 text-right text-sm font-semibold tabular-nums text-[#B42318]">{rupiah(o.remaining)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </Card>
+
       {/* Recent orders, full width */}
         <Card flush>
           <div className="px-5 pt-5">
@@ -109,7 +141,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                     <td className="px-3 py-3.5 text-[#414651]">{o.car}</td>
                     <td className="px-3 py-3.5 text-[#414651]">{o.plate}</td>
                     <td className="px-3 py-3.5"><Status tone={o.status === "Selesai" ? "good" : "warning"}>{o.status}</Status></td>
-                    <td className="px-3 py-3.5"><Status tone={o.paid === "Lunas" ? "good" : o.paid === "Sebagian" ? "warning" : "critical"}>{o.paid}</Status></td>
+                    <td className="px-3 py-3.5"><Status tone={o.paid === "Lunas" ? "good" : o.paid === "Bayar Sebagian" ? "warning" : "critical"}>{o.paid}</Status></td>
                     <td className="px-3 py-3.5 text-right tabular-nums text-[#181D27]">{rupiah(o.amount)}</td>
                     <td className="px-5 py-3.5 text-right text-xs text-[#717680]">{o.date}</td>
                   </tr>

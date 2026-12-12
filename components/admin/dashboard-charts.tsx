@@ -409,8 +409,8 @@ export function Sparkline({ values, color = C.s1 }: { values: number[]; color?: 
 
 const STATUS: Record<string, { bg: string; top: string; fg: string }> = {
   Lunas: { bg: C.good, top: "#3fc23f", fg: "#ffffff" },
-  Sebagian: { bg: C.warning, top: "#fcc955", fg: "#0b0b0b" },
-  "Belum bayar": { bg: C.critical, top: "#e2706f", fg: "#ffffff" },
+  "Bayar Sebagian": { bg: C.warning, top: "#fcc955", fg: "#0b0b0b" },
+  "Belum Bayar": { bg: C.critical, top: "#e2706f", fg: "#ffffff" },
 }
 
 export function PaymentSegmentBar({ parts }: { parts: { label: string; value: number }[] }) {

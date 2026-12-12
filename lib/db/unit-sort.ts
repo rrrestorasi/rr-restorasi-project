@@ -27,3 +27,22 @@ export const MONTH_FIELDS = [
 export type MonthField = (typeof MONTH_FIELDS)[number]["value"]
 export const parseMonthField = (v?: string): MonthField => MONTH_FIELDS.find((f) => f.value === v)?.value ?? "entry"
 export const monthColumn = (f: MonthField) => MONTH_FIELDS.find((x) => x.value === f)!.column
+
+/** Payment filter (`?bayar=`). "unsettled" = not fully paid (Belum Bayar + Bayar Sebagian). */
+export const PAY_FILTERS = [
+  { value: "", label: "Semua pembayaran" },
+  { value: "unsettled", label: "Belum lunas" },
+  { value: "unpaid", label: "Belum Bayar" },
+  { value: "partial", label: "Bayar Sebagian" },
+  { value: "paid", label: "Lunas" },
+] as const
+export type PayFilter = (typeof PAY_FILTERS)[number]["value"]
+export const parsePayFilter = (v?: string): PayFilter => PAY_FILTERS.find((f) => f.value === v)?.value ?? ""
+/** Prisma `where` fragment for a payment filter. */
+export function payWhere(f: PayFilter) {
+  if (f === "unsettled") return { paymentStatus: { not: "PAID" as const } }
+  if (f === "unpaid") return { paymentStatus: "UNPAID" as const }
+  if (f === "partial") return { paymentStatus: "PARTIAL" as const }
+  if (f === "paid") return { paymentStatus: "PAID" as const }
+  return {}
+}

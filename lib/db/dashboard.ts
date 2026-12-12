@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma"
+import { PAYMENT_LABEL } from "@/lib/utils/payment"
 import { computeOverallStatus } from "@/lib/utils/status"
 import { carBrand } from "@/lib/utils/car-brand"
 import type { Regional, PaymentStatus, TaskStatus } from "@prisma/client"
@@ -9,7 +10,7 @@ export { PERIODS, type Period } from "./dashboard-periods"
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]
 const MONTHS_LONG = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
 const DAYS = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"]
-const PAY_LABEL: Record<PaymentStatus, string> = { PAID: "Lunas", PARTIAL: "Sebagian", UNPAID: "Belum bayar" }
+const PAY_LABEL = PAYMENT_LABEL
 
 /* ---------- calendar math in WIB (UTC+7), independent of server timezone ---------- */
 
@@ -212,7 +213,7 @@ export async function getDashboardData(period: Period, regional?: Regional, asOf
   const where = { ...(regional ? { regional } : {}) }
 
   // ponytail: loads every unit in range into memory (≈ hundreds/yr today); switch to SQL GROUP BY if it reaches tens of thousands
-  const [units, recent] = await Promise.all([
+  const [units, recent, unsettled] = await Promise.all([
     prisma.workshopUnit.findMany({
       // entered in range, or (for revenue) leaving in range after entering earlier
       where: { ...where, OR: [{ entryDate: { gte: wibMidnightUtc(start) } }, { estimatedExit: { gte: wibMidnightUtc(start) } }] },
@@ -233,10 +234,37 @@ export async function getDashboardData(period: Period, regional?: Regional, asOf
         adjustments: { select: { type: true, value: true } },
       },
     }),
+    // work finished but not fully paid: all time, not tied to the period
+    prisma.workshopUnit.findMany({
+      where: {
+        ...where,
+        paymentStatus: { not: "PAID" },
+        tasks: { some: {}, none: { taskStatus: "PENDING" } },
+      },
+      orderBy: { estimatedExit: "asc" },
+      select: {
+        id: true, ownerName: true, unitBrand: true, unitModel: true, plateNumber: true, estimatedExit: true,
+        paidAmount: true, paymentStatus: true,
+        tasks: { select: { price: true, taskStatus: true } },
+        adjustments: { select: { type: true, value: true } },
+      },
+    }),
   ])
+  const owed = unsettled
+    .map((u) => ({
+      id: u.id,
+      owner: u.ownerName,
+      car: `${u.unitBrand} ${u.unitModel}`,
+      plate: u.plateNumber,
+      exit: shortDate(u.estimatedExit),
+      paid: PAY_LABEL[u.paymentStatus],
+      remaining: Math.max(0, unitTotal(u) - u.paidAmount),
+    }))
+    .filter((o) => o.remaining > 0)
 
   return {
     ...buildDashboard(units, period, now),
+    unsettled: { count: owed.length, remaining: owed.reduce((s, o) => s + o.remaining, 0), oldest: owed.slice(0, 5) },
     recentOrders: recent.map((u) => ({
       id: u.id,
       owner: u.ownerName,

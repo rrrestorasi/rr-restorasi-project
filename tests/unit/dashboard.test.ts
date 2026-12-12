@@ -59,8 +59,8 @@ describe("buildDashboard — month", () => {
   it("payment + brands grouped case-insensitively", () => {
     expect(d.paymentStatus).toEqual([
       { label: "Lunas", value: 1 },
-      { label: "Sebagian", value: 1 },
-      { label: "Belum bayar", value: 1 },
+      { label: "Bayar Sebagian", value: 1 },
+      { label: "Belum Bayar", value: 1 },
     ])
     expect(d.brands[0]).toEqual({ brand: "Honda", count: 2 })
   })

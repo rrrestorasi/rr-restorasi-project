@@ -12,7 +12,8 @@ import { deleteUnitAction } from "@/app/actions/units"
 import { Pagination } from "@/components/admin/pagination"
 import { format } from "date-fns"
 import { id } from "date-fns/locale"
-import type { AdminUnit } from "@/types"
+import type { AdminUnit, PaymentStatus } from "@/types"
+import { PAYMENT_LABEL } from "@/lib/utils/payment"
 
 const REGIONAL_LABEL: Record<string, string> = {
   JKT: "Jakarta",
@@ -82,6 +83,7 @@ export function UnitTable({ data, page, totalPages, showRegional, searching, sor
               <SortTh label="Tgl. Masuk" desc="entry_desc" asc="entry_asc" />
               <SortTh label="Est. Keluar" desc="exit_desc" asc="exit_asc" />
               <th className="px-4 py-2.5 text-left text-xs font-medium text-[#717680]">Status</th>
+              <th className="px-4 py-2.5 text-left text-xs font-medium text-[#717680]">Pembayaran</th>
               <th className="px-4 py-2.5 text-left text-xs font-medium text-[#717680]">Task</th>
               <th className="px-4 py-2.5" />
             </tr>
@@ -89,7 +91,7 @@ export function UnitTable({ data, page, totalPages, showRegional, searching, sor
           <tbody>
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={showRegional ? 9 : 8}>{empty}</td>
+                <td colSpan={showRegional ? 10 : 9}>{empty}</td>
               </tr>
             )}
             {filtered.map((unit) => (
@@ -115,6 +117,9 @@ export function UnitTable({ data, page, totalPages, showRegional, searching, sor
                 </td>
                 <td className="px-4 py-3">
                   <StatusBadge status={unit.overallStatus} />
+                </td>
+                <td className="px-4 py-3">
+                  <PayBadge status={unit.paymentStatus} />
                 </td>
                 <td className="px-4 py-3">
                   <button
@@ -180,7 +185,10 @@ export function UnitTable({ data, page, totalPages, showRegional, searching, sor
                 </p>
                 <p className="mt-0.5 text-xs text-[#717680]">{unit.ownerName} · {unit.plateNumber}</p>
               </div>
-              <StatusBadge status={unit.overallStatus} />
+              <div className="flex flex-col items-end gap-1.5">
+                <StatusBadge status={unit.overallStatus} />
+                <PayBadge status={unit.paymentStatus} />
+              </div>
             </div>
 
             <div className="mt-3 grid grid-cols-2 gap-4 text-sm">
@@ -440,6 +448,17 @@ function StatusBadge({ status }: { status: "PENDING" | "COMPLETED" }) {
     <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D5D7DA] bg-white px-2.5 py-1 text-sm font-medium text-[#414651] ">
       <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ backgroundColor: dot }} />
       {label}
+    </span>
+  )
+}
+
+const PAY_DOT: Record<PaymentStatus, string> = { UNPAID: "#F04438", PARTIAL: "#F79009", PAID: "#17B26A" }
+
+function PayBadge({ status }: { status: PaymentStatus }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-medium text-[#414651]">
+      <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ backgroundColor: PAY_DOT[status] }} />
+      {PAYMENT_LABEL[status]}
     </span>
   )
 }
