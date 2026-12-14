@@ -368,7 +368,8 @@ function MobileUnitCard({ unit, regional, onPreview, onDelete }: {
 }) {
   const done = unit.tasks.filter((t) => t.taskStatus === "COMPLETED").length
   const total = unit.tasks.length
-  const pill = "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#D5D7DA] bg-white px-2.5 py-0.5 text-xs font-medium text-[#414651]"
+  // Optical centring: Plus Jakarta lowercase sits ~1px low and the dot side reads wider, so 1px up and pl-2.
+  const pill = "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#D5D7DA] bg-white pl-2 pr-2.5 pt-px pb-[3px] text-xs font-medium text-[#414651]"
   const icon = "rounded-full p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
   return (
     <div className="glass rounded-lg border border-[#E9EAEB] p-4">
@@ -384,11 +385,11 @@ function MobileUnitCard({ unit, regional, onPreview, onDelete }: {
 
       <div className="mt-2 flex flex-wrap gap-1.5">
         <span className={pill}>
-          <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: unit.overallStatus === "COMPLETED" ? "#17B26A" : "#F79009" }} />
+          <span className="h-1.5 w-1.5 translate-y-px rounded-full" style={{ backgroundColor: unit.overallStatus === "COMPLETED" ? "#17B26A" : "#F79009" }} />
           {unit.overallStatus === "COMPLETED" ? "Selesai" : "Proses"}
         </span>
         <span className={pill}>
-          <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: PAY_DOT[unit.paymentStatus] }} />
+          <span className="h-1.5 w-1.5 translate-y-px rounded-full" style={{ backgroundColor: PAY_DOT[unit.paymentStatus] }} />
           {PAYMENT_LABEL[unit.paymentStatus]}
         </span>
       </div>
@@ -438,8 +439,8 @@ function StatusBadge({ status }: { status: "PENDING" | "COMPLETED" }) {
   const dot = status === "COMPLETED" ? "#17B26A" : "#F79009"
   const label = status === "COMPLETED" ? "Selesai" : "Proses"
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D5D7DA] bg-white px-2.5 py-1 text-sm font-medium text-[#414651] ">
-      <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ backgroundColor: dot }} />
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D5D7DA] bg-white pl-2 pr-2.5 pt-[3px] pb-[5px] text-sm font-medium text-[#414651]">
+      <span className="inline-block h-1.5 w-1.5 translate-y-px rounded-full" style={{ backgroundColor: dot }} />
       {label}
     </span>
   )
