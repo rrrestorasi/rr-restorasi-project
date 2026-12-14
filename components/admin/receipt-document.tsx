@@ -5,6 +5,7 @@ import { receiptNumber } from "@/lib/validators/receipt"
 import { InvoicePrintButton } from "@/components/admin/invoice-print-button"
 import { DocWatermark } from "@/components/admin/doc-watermark"
 import { InvoiceCloseButton } from "@/components/admin/invoice-close-button"
+import { FitToWidth } from "@/components/admin/fit-to-width"
 
 const REGIONAL_LABEL: Record<string, string> = { JKT: "Jakarta", SBY: "Surabaya", BALI: "Bali" }
 
@@ -40,8 +41,8 @@ export function ReceiptDocument({ r }: { r: Receipt }) {
         </span>
       </div>
 
-      <div className="print:contents overflow-x-auto print:overflow-visible">
-        <div id="tt-root" className="relative mx-auto max-w-3xl min-w-[600px] print:min-w-0">
+      <FitToWidth>
+        <div id="tt-root" className="relative mx-auto max-w-3xl">
           <DocWatermark src={r.regional === "BALI" ? "/logo-bali.png" : undefined} print />
           <div className="paper relative rounded-lg border border-[#E9EAEB] bg-white p-10 print:rounded-none print:border-0 ">
             <DocWatermark src={r.regional === "BALI" ? "/logo-bali.png" : undefined} />
@@ -161,7 +162,7 @@ export function ReceiptDocument({ r }: { r: Receipt }) {
             </div>
           </div>
         </div>
-      </div>
+      </FitToWidth>
     </>
   )
 }

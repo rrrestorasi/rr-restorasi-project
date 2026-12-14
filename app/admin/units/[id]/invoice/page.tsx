@@ -10,6 +10,7 @@ import { id as idLocale } from "date-fns/locale"
 import { InvoicePrintButton } from "@/components/admin/invoice-print-button"
 import { DocWatermark } from "@/components/admin/doc-watermark"
 import { InvoiceCloseButton } from "@/components/admin/invoice-close-button"
+import { FitToWidth } from "@/components/admin/fit-to-width"
 
 async function buildDocNumber(unitId: string, prefix: string): Promise<string> {
   const unit = await getUnitById(unitId)
@@ -150,8 +151,8 @@ export default async function InvoicePage({
       </div>
 
       {/* Invoice root — scrollable on mobile so layout tetap utuh */}
-      <div className="print:contents overflow-x-auto print:overflow-visible">
-      <div id="invoice-root" className="relative mx-auto max-w-3xl min-w-[600px] print:min-w-0">
+      <FitToWidth>
+      <div id="invoice-root" className="relative mx-auto max-w-3xl">
         <DocWatermark src={unit.regional === "BALI" ? "/logo-bali.png" : undefined} print />
 
         {/* ===== PAGE 1: Detail & Payment ===== */}
@@ -386,7 +387,7 @@ export default async function InvoicePage({
           </div>
         )}
       </div>
-      </div>
+      </FitToWidth>
     </>
   )
 }

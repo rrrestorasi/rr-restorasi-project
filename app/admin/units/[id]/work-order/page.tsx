@@ -8,6 +8,7 @@ import { format } from "date-fns"
 import { id as idLocale } from "date-fns/locale"
 import { InvoicePrintButton } from "@/components/admin/invoice-print-button"
 import { InvoiceCloseButton } from "@/components/admin/invoice-close-button"
+import { FitToWidth } from "@/components/admin/fit-to-width"
 
 const REGIONAL_LABEL: Record<string, string> = {
   JKT: "Jakarta",
@@ -102,8 +103,8 @@ export default async function WorkOrderPage({
       </div>
 
       {/* Scrollable wrapper on mobile — layout dokumen tetap utuh */}
-      <div className="overflow-x-auto print:overflow-visible">
-      <div id="wo-root" className="relative mx-auto max-w-3xl min-w-[600px] print:min-w-0">
+      <FitToWidth>
+      <div id="wo-root" className="relative mx-auto max-w-3xl">
         {/* Watermark */}
         <div className="pointer-events-none fixed inset-0 flex items-center justify-center overflow-hidden print:fixed">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -302,7 +303,7 @@ export default async function WorkOrderPage({
           </div>
         )}
       </div>
-      </div>
+      </FitToWidth>
     </>
   )
 }
