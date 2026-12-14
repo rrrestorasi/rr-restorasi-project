@@ -71,7 +71,7 @@ export default async function ReceiptsPage({
         <div className="flex gap-1">
           {[
             { label: "Semua", href: q ? `?q=${encodeURIComponent(q)}` : "?", active: !pendingOnly },
-            { label: "Belum jadi Unit", href: `?unit=belum${q ? `&q=${encodeURIComponent(q)}` : ""}`, active: pendingOnly },
+            { label: "Belum Diproses", href: `?unit=belum${q ? `&q=${encodeURIComponent(q)}` : ""}`, active: pendingOnly },
           ].map((t) => (
             <Link
               key={t.label}
@@ -199,7 +199,7 @@ function UnitLink({ r }: { r: { id: string; type: "UNIT" | "BARANG"; unit: { id:
     <Link
       href={`/admin/units/${r.unit.id}`}
       title="Lihat unit"
-      className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium text-[#067647] hover:bg-zinc-100"
+      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#D5D7DA] bg-white px-3 py-1.5 text-xs font-semibold text-[#414651] hover:bg-zinc-50"
     >
       <CarFront size={14} /> Lihat Unit
     </Link>
@@ -207,15 +207,15 @@ function UnitLink({ r }: { r: { id: string; type: "UNIT" | "BARANG"; unit: { id:
     <Link
       href={`/admin/units/new?tt=${r.id}`}
       title="Buat unit dari tanda terima ini"
-      className="inline-flex items-center gap-1 rounded-full border border-[#D5D7DA] px-2.5 py-1 text-xs font-semibold text-[#414651] hover:bg-zinc-50"
+      className="btn-gradient inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold"
     >
-      <Car size={14} /> Buat Unit
+      <Car size={14} /> Proses ke Unit
     </Link>
   )
 }
 
 function ReceiptsEmpty({ searching, pending }: { searching: boolean; pending: boolean }) {
-  if (pending && !searching) return <EmptyState icon={CarFront} title="Semua tanda terima mobil sudah jadi unit" />
+  if (pending && !searching) return <EmptyState icon={CarFront} title="Semua tanda terima mobil sudah diproses" />
   return searching
     ? <EmptyState icon={SearchX} title="Tidak ditemukan" hint="Coba kata kunci lain: nama, nopol, atau mobil" />
     : <EmptyState icon={ClipboardCheck} title="Belum ada tanda terima" hint="Buat tanda terima saat customer mengantar mobil atau barang" />
