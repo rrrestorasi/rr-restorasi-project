@@ -4,12 +4,14 @@ import { useEffect, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
-import { LayoutDashboard, Car, ClipboardCheck, Users, Download, Menu, X, ChevronRight, ChevronDown, Check, Palette, type LucideIcon } from "lucide-react"
+import { LayoutDashboard, Car, ClipboardCheck, Users, Download, Menu, X, ChevronRight, ChevronDown, Check, Palette, PanelLeftClose, PanelLeftOpen, type LucideIcon } from "lucide-react"
 
 interface AdminSidebarProps {
   userName: string
   roleLabel: string
   isSuperAdmin: boolean
+  /** From the "sidebar" cookie, so the server renders the right width (no flash on reload). */
+  defaultCollapsed?: boolean
 }
 
 type ThemeId = "light" | "dark" | "blue" | "pink" | "green" | "yellow" | "orange"
@@ -32,12 +34,19 @@ function applyTheme(t: ThemeId) {
 
 type NavLink = { href: string; label: string; icon: LucideIcon }
 
-export function AdminSidebar({ userName, roleLabel, isSuperAdmin }: AdminSidebarProps) {
+export function AdminSidebar({ userName, roleLabel, isSuperAdmin, defaultCollapsed = false }: AdminSidebarProps) {
   const [open, setOpen] = useState(false)
   const [theme, setTheme] = useState<ThemeId>("light")
+  // Desktop/iPad sidebar collapsed to icons only; remembered in a cookie.
+  const [collapsed, setCollapsed] = useState(defaultCollapsed)
   useEffect(() => {
     try { setTheme((localStorage.getItem("theme") as ThemeId) || "light") } catch {}
   }, [])
+  function toggleCollapsed() {
+    const next = !collapsed
+    setCollapsed(next)
+    document.cookie = `sidebar=${next ? "collapsed" : "expanded"}; path=/; max-age=31536000; samesite=lax`
+  }
   function pickTheme(t: ThemeId) {
     setTheme(t)
     applyTheme(t)
@@ -70,18 +79,30 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin }: AdminSidebar
     return pathname.startsWith(href)
   }
 
-  const nav = (
+  const renderNav = (compact: boolean) => (
     <div className="flex h-full flex-col">
-      <div className="flex h-16 items-center px-5">
-        <Link href="/admin/dashboard" onClick={() => setOpen(false)}>
-          <Image src="/logo.png" alt="RR Restorasi" width={124} height={32} priority />
-        </Link>
+      <div className={`flex h-16 items-center ${compact ? "justify-center" : "justify-between pl-5 pr-3"}`}>
+        {!compact && (
+          <Link href="/admin/dashboard" onClick={() => setOpen(false)}>
+            <Image src="/logo.png" alt="RR Restorasi" width={124} height={32} priority />
+          </Link>
+        )}
+        <button
+          onClick={toggleCollapsed}
+          aria-label={compact ? "Lebarkan sidebar" : "Ciutkan sidebar"}
+          title={compact ? "Lebarkan sidebar" : "Ciutkan sidebar"}
+          className="hidden rounded-lg p-2 text-[#717680] hover:bg-[#F5F5F7] hover:text-[#181D27] lg:block"
+        >
+          {compact ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+        </button>
       </div>
 
       <nav className="flex-1 space-y-6 overflow-y-auto px-3 pt-3">
         {groups.map((g) => (
           <div key={g.title || "main"}>
-            {g.title && <p className="px-3 text-[11px] font-semibold uppercase tracking-widest text-[#A4A7AE]">{g.title}</p>}
+            {g.title && (compact
+              ? <hr className="mx-2 border-[#E9EAEB]" />
+              : <p className="px-3 text-[11px] font-semibold uppercase tracking-widest text-[#A4A7AE]">{g.title}</p>)}
             <div className={`space-y-1 ${g.title ? "mt-2" : ""}`}>
               {g.links.map(({ href, label, icon: Icon }) => {
                 const active = isActive(href)
@@ -90,14 +111,16 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin }: AdminSidebar
                     key={href}
                     href={href}
                     onClick={() => setOpen(false)}
-                    className={`flex items-center gap-3 rounded-full px-4 py-4 text-sm font-semibold transition duration-200 ${
+                    title={compact ? label : undefined}
+                    aria-label={compact ? label : undefined}
+                    className={`flex items-center gap-3 rounded-full py-4 text-sm font-semibold transition duration-200 ${compact ? "justify-center px-0" : "px-4"} ${
                       active
                         ? "bg-[#181D27] text-white"
                         : "text-[#535862] hover:bg-[#F5F5F7] hover:text-[#181D27]"
                     }`}
                   >
-                    <Icon size={18} strokeWidth={2} />
-                    {label}
+                    <Icon size={18} strokeWidth={2} className="shrink-0" />
+                    {!compact && label}
                   </Link>
                 )
               })}
@@ -107,18 +130,23 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin }: AdminSidebar
       </nav>
 
       <div className="space-y-2 p-3">
-        <ThemeMenu theme={theme} onPick={pickTheme} />
+        <ThemeMenu theme={theme} onPick={pickTheme} compact={compact} />
         <Link
           href="/admin/profile"
           onClick={() => setOpen(false)}
-          className="flex items-center gap-3 rounded-full border border-[#E9EAEB] bg-[#FAFAFA] py-2 pl-2 pr-3 hover:bg-[#F5F5F7]"
+          title={compact ? userName : undefined}
+          className={`flex items-center gap-3 rounded-full border border-[#E9EAEB] bg-[#FAFAFA] py-2 hover:bg-[#F5F5F7] ${compact ? "justify-center px-0" : "pl-2 pr-3"}`}
         >
-          <Image src="/avatar-admin.webp" alt="" width={36} height={36} className="h-9 w-9 shrink-0 rounded-full object-cover" />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-[#181D27]">{userName}</p>
-            <p className="truncate text-xs text-[#717680]">{roleLabel}</p>
-          </div>
-          <ChevronRight size={16} className="text-[#A4A7AE]" />
+          <Image src="/avatar-admin.webp" alt={compact ? userName : ""} width={36} height={36} className="h-9 w-9 shrink-0 rounded-full object-cover" />
+          {!compact && (
+            <>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold text-[#181D27]">{userName}</p>
+                <p className="truncate text-xs text-[#717680]">{roleLabel}</p>
+              </div>
+              <ChevronRight size={16} className="text-[#A4A7AE]" />
+            </>
+          )}
         </Link>
       </div>
     </div>
@@ -141,8 +169,8 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin }: AdminSidebar
       </header>
 
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 border-r border-white/60 glass lg:block print:hidden">
-        {nav}
+      <aside className={`sticky top-0 hidden h-dvh shrink-0 border-r border-white/60 glass transition-[width] duration-200 lg:block print:hidden ${collapsed ? "w-[76px]" : "w-60"}`}>
+        {renderNav(collapsed)}
       </aside>
 
       {/* Mobile drawer */}
@@ -157,7 +185,7 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin }: AdminSidebar
             >
               <X size={20} />
             </button>
-            {nav}
+            {renderNav(false)}
           </aside>
         </div>
       )}
@@ -166,7 +194,7 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin }: AdminSidebar
 }
 
 /** Compact theme dropdown; opens upward from the sidebar footer. */
-function ThemeMenu({ theme, onPick }: { theme: ThemeId; onPick: (t: ThemeId) => void }) {
+function ThemeMenu({ theme, onPick, compact }: { theme: ThemeId; onPick: (t: ThemeId) => void; compact?: boolean }) {
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   const current = THEMES.find((t) => t.id === theme) ?? THEMES[0]
@@ -191,18 +219,24 @@ function ThemeMenu({ theme, onPick }: { theme: ThemeId; onPick: (t: ThemeId) => 
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className="flex w-full items-center gap-3 rounded-full px-4 py-3 text-sm font-semibold text-[#535862] hover:bg-[#F5F5F7] hover:text-[#181D27]"
+        aria-label={compact ? `Tema: ${current.label}` : undefined}
+        title={compact ? `Tema: ${current.label}` : undefined}
+        className={`flex w-full items-center gap-3 rounded-full py-3 text-sm font-semibold text-[#535862] hover:bg-[#F5F5F7] hover:text-[#181D27] ${compact ? "justify-center px-0" : "px-4"}`}
       >
-        <Palette size={18} />
-        <span className="flex-1 text-left">Tema</span>
-        <span className="flex items-center gap-1.5 text-xs font-medium text-[#717680]">
-          <span className="h-3.5 w-3.5 rounded-full border border-black/10" style={{ background: current.swatch }} />
-          {current.label}
-        </span>
-        <ChevronDown size={14} className={`text-[#A4A7AE] transition duration-200 ${open ? "rotate-180" : ""}`} />
+        <Palette size={18} className="shrink-0" />
+        {!compact && (
+          <>
+            <span className="flex-1 text-left">Tema</span>
+            <span className="flex items-center gap-1.5 text-xs font-medium text-[#717680]">
+              <span className="h-3.5 w-3.5 rounded-full border border-black/10" style={{ background: current.swatch }} />
+              {current.label}
+            </span>
+            <ChevronDown size={14} className={`text-[#A4A7AE] transition duration-200 ${open ? "rotate-180" : ""}`} />
+          </>
+        )}
       </button>
       {open && (
-        <ul role="listbox" aria-label="Tema" className="absolute bg-white bottom-full left-0 right-0 z-30 mb-2 rounded-lg border border-[#E9EAEB] p-1.5">
+        <ul role="listbox" aria-label="Tema" className={`absolute bg-white bottom-full left-0 z-30 mb-2 rounded-lg border border-[#E9EAEB] p-1.5 ${compact ? "w-44" : "right-0"}`}>
           {THEMES.map((t) => (
             <li key={t.id}>
               <button

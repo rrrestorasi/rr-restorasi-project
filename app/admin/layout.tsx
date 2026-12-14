@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { cookies } from "next/headers"
 import { requireAuth } from "@/lib/session"
 import { AdminSidebar } from "@/components/admin/admin-sidebar"
 
@@ -13,9 +14,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     ? "Super Admin"
     : `Admin ${REGIONAL_LABEL[session.user.regional ?? ""] ?? ""}`.trim()
 
+  const sidebarCollapsed = (await cookies()).get("sidebar")?.value === "collapsed"
+
   return (
     <div className="admin-shell app-bg min-h-screen lg:flex">
-      <AdminSidebar userName={session.user.name} roleLabel={roleLabel} isSuperAdmin={isSuperAdmin} />
+      <AdminSidebar userName={session.user.name} roleLabel={roleLabel} isSuperAdmin={isSuperAdmin} defaultCollapsed={sidebarCollapsed} />
       <main className="w-full min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 print:p-0">
         {children}
       </main>
