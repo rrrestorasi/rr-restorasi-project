@@ -3,6 +3,7 @@
 import { EmptyState } from "@/components/admin/empty-state"
 import { Car, Wallet } from "lucide-react"
 import { useEffect, useId, useRef, useState } from "react"
+import { rupiah } from "@/lib/utils/rupiah"
 
 // Chart tokens. Violet + orange validated together (all categorical checks pass on white).
 // Gradients only lighten toward the top; the base stop is the validated hue.
@@ -51,7 +52,6 @@ const money = (n: number) =>
   n >= 1_000_000_000
     ? `${(n / 1_000_000_000).toLocaleString("id-ID", { maximumFractionDigits: 1 })} M`
     : `${(n / 1_000_000).toLocaleString("id-ID", { maximumFractionDigits: 1 })} jt`
-const rupiah = (n: number) => "Rp " + n.toLocaleString("id-ID")
 
 function niceStep(max: number, target = 4) {
   const raw = max / target
@@ -238,7 +238,7 @@ export function OmsetChart({ data }: { data: { label: string; omset: number; rev
             <Tooltip
               x={Math.min(Math.max(axisW + slot * hover + slot / 2, 100), width - 100)}
               y={H - (data[hover].omset / max) * H}
-              title={`${data[hover].label} · Omset Rp ${money(data[hover].omset)}`}
+              title={`${data[hover].label} · Omset Rp${money(data[hover].omset)}`}
               rows={[
                 { color: C.s1, label: "Terbayar", value: rupiah(data[hover].revenue) },
                 { color: C.s2, label: "Outstanding", value: rupiah(data[hover].omset - data[hover].revenue) },

@@ -6,7 +6,6 @@ import { getTasksByUnit } from "@/lib/db/tasks"
 import { computeOverallStatus } from "@/lib/utils/status"
 import { TaskList } from "@/components/admin/task-list"
 import { PaymentForm } from "@/components/admin/payment-form"
-import { CopyPortalLink } from "@/components/admin/copy-portal-link"
 import { notFound, redirect } from "next/navigation"
 import { format } from "date-fns"
 import { id } from "date-fns/locale"
@@ -16,6 +15,7 @@ import { prisma } from "@/lib/prisma"
 import { receiptNumber } from "@/lib/validators/receipt"
 import { BackButton } from "@/components/admin/back-button"
 import type { PaymentStatus } from "@/types"
+import { rupiah } from "@/lib/utils/rupiah"
 
 const REGIONAL_LABEL: Record<string, string> = {
   JKT: "Jakarta",
@@ -43,10 +43,6 @@ export default async function UnitDetailPage({
   const overallStatus = computeOverallStatus(tasks)
   const totalPrice = tasks.reduce((sum, t) => sum + (t.price ?? 0), 0)
 
-  function formatRp(amount: number) {
-    return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits: 0 }).format(amount)
-  }
-
   const remaining = Math.max(0, totalPrice - unit.paidAmount)
 
   return (
@@ -54,58 +50,59 @@ export default async function UnitDetailPage({
       <BackButton href="/admin/units" />
 
       {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-semibold text-[#181D27]">
+      <div>
+        <div className="flex items-start justify-between gap-3">
+          <h1 className="min-w-0 text-2xl font-semibold text-[#181D27]">
             {unit.unitBrand} {unit.unitModel}
           </h1>
-          <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-[#535862]">
-            <span>{REGIONAL_LABEL[unit.regional]}</span>
-            <span className="text-[#D5D7DA]">·</span>
-            <Chip tone={overallStatus === "COMPLETED" ? "good" : "warning"}>
-              {overallStatus === "COMPLETED" ? "Selesai" : "Dalam Proses"}
-            </Chip>
-            <Chip tone={PAYMENT_TONE[unit.paymentStatus]}>{PAYMENT_LABEL[unit.paymentStatus]}</Chip>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <CopyPortalLink unitId={unitId} regional={unit.regional} />
           <Link
             href={`/admin/units/${unitId}/edit`}
-            className="btn-gradient inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold"
+            className="btn-gradient inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold"
           >
             <Pencil size={14} />
-            Edit Unit
+            Edit
           </Link>
+        </div>
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-[#535862]">
+          <span>{REGIONAL_LABEL[unit.regional]}</span>
+          <span className="text-[#D5D7DA]">·</span>
+          <Chip tone={overallStatus === "COMPLETED" ? "good" : "warning"}>
+            {overallStatus === "COMPLETED" ? "Selesai" : "Dalam Proses"}
+          </Chip>
+          <Chip tone={PAYMENT_TONE[unit.paymentStatus]}>{PAYMENT_LABEL[unit.paymentStatus]}</Chip>
         </div>
       </div>
 
-      {/* Info */}
-      <div className={`grid grid-cols-1 gap-4 ${totalPrice > 0 ? "sm:grid-cols-2" : ""}`}>
-        <div className="glass rounded-lg border border-white/70 p-5">
+      {/* Info + tagihan */}
+      <div className="glass dot-corner grid grid-cols-1 gap-5 rounded-lg border border-white/70 p-5 sm:grid-cols-2 sm:gap-8">
+        <div className="min-w-0">
           <div className="flex items-start justify-between gap-3">
-            <InfoItem label="Pemilik" value={unit.ownerName} />
-            <span className="shrink-0 whitespace-nowrap rounded border border-[#D5D7DA] px-2 py-0.5 text-xs font-medium text-[#414651]">
+            <div className="min-w-0">
+              <p className="text-xs text-[#717680]">Pemilik</p>
+              <p className="mt-0.5 truncate font-semibold text-[#181D27]">{unit.ownerName}</p>
+              <a href={`tel:${unit.phone}`} className="mt-0.5 block truncate text-sm font-medium text-[#1570EF] hover:underline">
+                {unit.phone}
+              </a>
+            </div>
+            <span className="shrink-0 whitespace-nowrap rounded border border-[#D5D7DA] bg-white px-2 py-0.5 text-xs font-medium text-[#414651]">
               {unit.plateNumber}
             </span>
           </div>
-          <div className="mt-4 min-w-0">
-            <p className="text-xs text-[#717680]">No. HP</p>
-            <a href={`tel:${unit.phone}`} className="mt-0.5 block truncate text-sm font-semibold text-[#1570EF] hover:underline">
-              {unit.phone}
-            </a>
-          </div>
-          <div className="mt-4 grid grid-cols-2 gap-6 border-t border-[#E9EAEB] pt-4">
+          <div className="mt-5 grid grid-cols-2 gap-6">
             <InfoItem label="Tanggal Masuk" value={format(new Date(unit.entryDate), "d MMM yyyy", { locale: id })} />
             <InfoItem label="Estimasi Keluar" value={format(new Date(unit.estimatedExit), "d MMM yyyy", { locale: id })} />
           </div>
         </div>
         {totalPrice > 0 && (
-          <div className="glass flex flex-col justify-center rounded-lg border border-white/70 p-5">
-            <p className="text-xs text-[#717680]">Sisa Tagihan</p>
-            <p className={`mt-1 text-2xl font-bold ${remaining > 0 ? "text-[#B42318]" : "text-[#067647]"}`}>
-              {remaining > 0 ? formatRp(remaining) : "Lunas"}
-            </p>
+          <div className="flex min-w-0 flex-col justify-center border-t border-[#E9EAEB] pt-5 sm:border-l sm:border-t-0 sm:pl-8 sm:pt-0">
+            <div className="flex items-baseline justify-between gap-3">
+              <p className="text-xs text-[#717680]">
+                {remaining > 0 ? "Sisa tagihan" : `Tagihan ${rupiah(totalPrice)}`}
+              </p>
+              <p className={`text-lg font-bold ${remaining > 0 ? "text-[#B42318]" : "text-[#067647]"}`}>
+                {remaining > 0 ? rupiah(remaining) : "Lunas"}
+              </p>
+            </div>
             <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#E9EAEB]">
               <div
                 className="h-full rounded-full bg-[#17B26A]"
@@ -113,8 +110,8 @@ export default async function UnitDetailPage({
               />
             </div>
             <div className="mt-2 flex justify-between gap-3 text-xs text-[#717680]">
-              <span>Dibayar {formatRp(unit.paidAmount)}</span>
-              <span>dari {formatRp(totalPrice)}</span>
+              <span>Dibayar {rupiah(unit.paidAmount)}</span>
+              {remaining > 0 && <span>dari {rupiah(totalPrice)}</span>}
             </div>
           </div>
         )}

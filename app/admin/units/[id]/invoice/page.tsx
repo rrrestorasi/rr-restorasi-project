@@ -11,6 +11,7 @@ import { InvoicePrintButton } from "@/components/admin/invoice-print-button"
 import { DocWatermark } from "@/components/admin/doc-watermark"
 import { InvoiceCloseButton } from "@/components/admin/invoice-close-button"
 import { FitToWidth } from "@/components/admin/fit-to-width"
+import { rupiah } from "@/lib/utils/rupiah"
 
 async function buildDocNumber(unitId: string, prefix: string): Promise<string> {
   const unit = await getUnitById(unitId)
@@ -54,14 +55,6 @@ const PAYMENT_STATUS_COLOR: Record<string, string> = {
   UNPAID: "#B54708",
   PARTIAL: "#F79009",
   PAID: "#067647",
-}
-
-function formatRupiah(amount: number) {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    minimumFractionDigits: 0,
-  }).format(amount)
 }
 
 export default async function InvoicePage({
@@ -245,7 +238,7 @@ export default async function InvoicePage({
                         </span>
                       </td>
                       <td className="py-2.5 text-right text-[#414651]">
-                        {task.price != null ? formatRupiah(task.price) : <span className="text-[#D5D7DA]">—</span>}
+                        {task.price != null ? rupiah(task.price) : <span className="text-[#D5D7DA]">—</span>}
                       </td>
                     </tr>
                   ))
@@ -258,21 +251,21 @@ export default async function InvoicePage({
           <div className="payment-block mt-6">
             <div className="border-t border-[#E9EAEB] pt-4">
               <div className="payment-summary-rows space-y-2.5">
-                <SummaryRow label="Subtotal" value={formatRupiah(subtotal)} />
+                <SummaryRow label="Subtotal" value={rupiah(subtotal)} />
                 {unit.adjustments.map((adj) => (
                   <SummaryRow
                     key={adj.id}
                     label={adj.label}
-                    value={`${adj.type === "ADD" ? "+" : "−"} ${formatRupiah(adj.value)}`}
+                    value={`${adj.type === "ADD" ? "+" : "−"} ${rupiah(adj.value)}`}
                     add={adj.type === "ADD"}
                     deduct={adj.type === "DEDUCT"}
                   />
                 ))}
                 {unit.adjustments.length > 0 && <div className="border-t border-[#E9EAEB]" />}
-                <SummaryRow label="Total" value={formatRupiah(totalPrice)} bold />
-                <SummaryRow label="Sudah Dibayar" value={formatRupiah(paidAmount)} />
+                <SummaryRow label="Total" value={rupiah(totalPrice)} bold />
+                <SummaryRow label="Sudah Dibayar" value={rupiah(paidAmount)} />
                 <div className="border-t border-[#E9EAEB]" />
-                <SummaryRow label="Sisa Tagihan" value={formatRupiah(remaining)} bold />
+                <SummaryRow label="Sisa Tagihan" value={rupiah(remaining)} bold />
               </div>
             </div>
           </div>
@@ -346,7 +339,7 @@ export default async function InvoicePage({
                               </span>
                               {task.price != null && (
                                 <p className="task-price mt-2 font-mono text-sm font-semibold text-[#181D27]">
-                                  {formatRupiah(task.price)}
+                                  {rupiah(task.price)}
                                 </p>
                               )}
                             </div>

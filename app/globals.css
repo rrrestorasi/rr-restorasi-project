@@ -251,3 +251,19 @@ html[data-accent="pink"]   { --series-1: #db2777; --series-1-top: #f472b6; --ser
 html[data-accent="green"]  { --series-1: #16a34a; --series-1-top: #4ade80; --series-1-ink: #15803d; --series-2: #2563eb; --series-2-top: #60a5fa; }
 html[data-accent="yellow"] { --series-1: #d97706; --series-1-top: #fbbf24; --series-1-ink: #b45309; --series-2: #2563eb; --series-2-top: #60a5fa; }
 html[data-accent="orange"] { --series-1: #ea580c; --series-1-top: #fb923c; --series-1-ink: #c2410c; --series-2: #2563eb; --series-2-top: #60a5fa; }
+
+/* Pola titik halus di pojok kanan atas kartu, ikut warna aksen tema */
+.dot-corner { position: relative; isolation: isolate; overflow: hidden; }
+.dot-corner::before {
+  content: ""; position: absolute; top: 0; right: 0; z-index: -1; pointer-events: none;
+  width: min(60%, 320px); height: 140px;
+  background-image: radial-gradient(color-mix(in srgb, var(--btn-2, #2563eb) 40%, transparent) 1.2px, transparent 1.7px);
+  background-size: 11px 11px;
+  -webkit-mask-image: radial-gradient(ellipse at top right, #000 0%, transparent 72%);
+  mask-image: radial-gradient(ellipse at top right, #000 0%, transparent 72%);
+}
+.dot-corner::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle at top right, color-mix(in srgb, var(--btn-2, #2563eb) 10%, transparent), transparent 45%);
+}
+html.dark .dot-corner::before { opacity: 0.6; }

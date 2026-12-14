@@ -6,8 +6,8 @@ import { scopedRegional } from "@/lib/permissions"
 import { getDashboardData, endOfMonth, rupiahCompact, type Period } from "@/lib/db/dashboard"
 import { PeriodPicker } from "@/components/admin/period-picker"
 import { OmsetChart, PaceChart, PaymentSegmentBar, BrandBars, Sparkline, BusyCalendar } from "@/components/admin/dashboard-charts"
+import { rupiah } from "@/lib/utils/rupiah"
 
-const rupiah = (n: number) => "Rp " + n.toLocaleString("id-ID")
 const MONTH_LABEL = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
 const pct = (now: number, prev: number) => (prev === 0 ? 0 : ((now - prev) / prev) * 100)
 const cum = (a: number[]) => a.reduce<number[]>((acc, v) => [...acc, (acc.at(-1) ?? 0) + v], [])

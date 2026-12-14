@@ -5,16 +5,13 @@ import { PAYMENT_LABEL } from "@/lib/utils/payment"
 import { useRouter } from "next/navigation"
 import { updatePaymentAction } from "@/app/actions/tasks"
 import type { AdminUnit, PaymentStatus, PaymentMethod, AdjustmentType } from "@/types"
+import { rupiah } from "@/lib/utils/rupiah"
 
 
 const PAYMENT_STATUS_STYLE: Record<PaymentStatus, string> = {
   UNPAID: "bg-red-50 border-red-200 text-red-700",
   PARTIAL: "bg-yellow-50 border-yellow-200 text-yellow-700",
   PAID: "bg-green-50 border-green-200 text-green-700",
-}
-
-function formatRp(amount: number) {
-  return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits: 0 }).format(amount)
 }
 
 type AdjustmentRow = {
@@ -136,13 +133,13 @@ export function PaymentForm({ unit, onBack, stepperMode }: PaymentFormProps) {
                   <div key={task.id} className="flex items-center justify-between text-sm">
                     <span className="text-[#535862]">{task.taskName}</span>
                     <span className="font-medium text-[#181D27]">
-                      {task.price != null ? formatRp(task.price) : <span className="text-[#A4A7AE]">—</span>}
+                      {task.price != null ? rupiah(task.price) : <span className="text-[#A4A7AE]">—</span>}
                     </span>
                   </div>
                 ))}
                 <div className="mt-3 flex items-center justify-between border-t border-[#E9EAEB] pt-3 text-sm">
                   <span className="text-[#535862]">Subtotal</span>
-                  <span className="font-medium text-[#181D27]">{formatRp(subtotal)}</span>
+                  <span className="font-medium text-[#181D27]">{rupiah(subtotal)}</span>
                 </div>
 
                 {/* Live adjustment preview */}
@@ -153,7 +150,7 @@ export function PaymentForm({ unit, onBack, stepperMode }: PaymentFormProps) {
                     <div key={a.id} className="flex items-center justify-between text-sm">
                       <span className="text-[#535862]">{a.label || "—"}</span>
                       <span className={`font-medium ${a.type === "ADD" ? "text-[#067647]" : "text-red-500"}`}>
-                        {a.type === "ADD" ? "+" : "−"} {formatRp(v)}
+                        {a.type === "ADD" ? "+" : "−"} {rupiah(v)}
                       </span>
                     </div>
                   )
@@ -161,7 +158,7 @@ export function PaymentForm({ unit, onBack, stepperMode }: PaymentFormProps) {
 
                 <div className="flex items-center justify-between border-t border-[#E9EAEB] pt-3 text-sm font-semibold">
                   <span className="text-[#181D27]">Total</span>
-                  <span className="text-[#181D27]">{formatRp(totalPrice)}</span>
+                  <span className="text-[#181D27]">{rupiah(totalPrice)}</span>
                 </div>
               </div>
             </div>
@@ -325,7 +322,7 @@ export function PaymentForm({ unit, onBack, stepperMode }: PaymentFormProps) {
             {totalPrice > 0 && remaining > 0 && paid > 0 && (
               <div className="text-right">
                 <p className="text-xs font-medium text-[#717680]">Sisa</p>
-                <p className="text-sm font-semibold text-red-600">{formatRp(remaining)}</p>
+                <p className="text-sm font-semibold text-red-600">{rupiah(remaining)}</p>
               </div>
             )}
           </div>
