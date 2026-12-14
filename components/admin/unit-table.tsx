@@ -72,7 +72,7 @@ export function UnitTable({ data, page, totalPages, showRegional, searching, sor
   return (
     <div className="space-y-4">
       {/* Desktop table */}
-      <div className="hidden overflow-hidden rounded-lg border border-[#E9EAEB] glass md:block">
+      <div className="hidden overflow-x-auto rounded-lg border border-[#E9EAEB] glass md:block">
         <table className="w-full">
           <thead>
             <tr className="border-b border-black/5 bg-white/50">

@@ -52,7 +52,7 @@ export function RegionalTable({ data }: { data: RegionalRow[] }) {
       </div>
 
       {/* Desktop table */}
-      <div className="hidden overflow-hidden rounded-lg border border-[#E9EAEB] glass md:block">
+      <div className="hidden overflow-x-auto rounded-lg border border-[#E9EAEB] glass md:block">
         <table className="w-full">
           <thead>
             <tr className="border-b border-[#E9EAEB] bg-white">
