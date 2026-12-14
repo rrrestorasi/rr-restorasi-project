@@ -11,7 +11,9 @@ import { notFound, redirect } from "next/navigation"
 import { format } from "date-fns"
 import { id } from "date-fns/locale"
 import Link from "next/link"
-import { Pencil } from "lucide-react"
+import { Pencil, ClipboardCheck } from "lucide-react"
+import { prisma } from "@/lib/prisma"
+import { receiptNumber } from "@/lib/validators/receipt"
 import { BackButton } from "@/components/admin/back-button"
 import type { PaymentStatus } from "@/types"
 
@@ -34,7 +36,10 @@ export default async function UnitDetailPage({
   if (!unit) notFound()
   if (!canAccessUnit(session, unit.regional)) redirect("/admin/units")
 
-  const tasks = await getTasksByUnit(unitId)
+  const [tasks, receipt] = await Promise.all([
+    getTasksByUnit(unitId),
+    unit.receiptId ? prisma.receipt.findUnique({ where: { id: unit.receiptId } }) : null,
+  ])
   const overallStatus = computeOverallStatus(tasks)
   const totalPrice = tasks.reduce((sum, t) => sum + (t.price ?? 0), 0)
 
@@ -90,6 +95,37 @@ export default async function UnitDetailPage({
           </>
         )}
       </div>
+
+      {/* Linked Tanda Terima: condition-on-arrival photos & notes */}
+      {receipt && (
+        <div className="glass rounded-lg border border-white/70 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <ClipboardCheck size={18} className="text-[#717680]" />
+              <h2 className="text-sm font-semibold text-[#181D27]">Tanda Terima {receiptNumber(receipt)}</h2>
+              <span className="text-xs text-[#717680]">· diterima {format(receipt.receivedDate, "d MMM yyyy", { locale: id })}</span>
+            </div>
+            <Link
+              href={`/admin/receipts/${receipt.id}`}
+              target="_blank"
+              className="rounded-full border border-[#D5D7DA] px-3 py-1 text-xs font-semibold text-[#414651] hover:bg-zinc-50"
+            >
+              Lihat / Cetak
+            </Link>
+          </div>
+          {receipt.notes && <p className="mt-3 whitespace-pre-line text-sm text-[#414651]">{receipt.notes}</p>}
+          {receipt.photoUrls.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {receipt.photoUrls.map((url) => (
+                <a key={url} href={url} target="_blank" rel="noreferrer">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={url} alt="Foto kondisi awal" className="h-20 w-28 rounded-md border border-[#E9EAEB] object-cover" />
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Task list */}
       <TaskList tasks={tasks} unitId={unitId} />

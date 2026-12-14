@@ -20,6 +20,7 @@ const ADMIN_UNIT_SELECT = {
   paidAmount: true,
   createdAt: true,
   updatedAt: true,
+  receiptId: true,
   tasks: {
     select: {
       id: true,
@@ -148,6 +149,7 @@ export async function createUnit(data: {
   regional: Regional
   entryDate: Date
   estimatedExit: Date
+  receiptId?: string
 }) {
   return prisma.workshopUnit.create({ data })
 }

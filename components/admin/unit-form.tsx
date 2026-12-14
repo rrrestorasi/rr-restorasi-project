@@ -10,7 +10,7 @@ import { UnitSchema } from "@/lib/validators/unit"
 import { format } from "date-fns"
 import type { AdminUnit } from "@/types"
 
-type UnitFormValues = {
+export type UnitFormValues = {
   ownerName: string
   phone: string
   plateNumber: string
@@ -27,6 +27,9 @@ interface UnitFormProps {
   defaultRegional?: string
   stepperMode?: boolean
   onSuccess?: () => void
+  /** Prefill for a new unit, e.g. from a Tanda Terima. */
+  initial?: Partial<UnitFormValues>
+  receiptId?: string
 }
 
 const REGIONALS = [
@@ -39,7 +42,7 @@ function toDateInputValue(date: Date | string): string {
   return format(new Date(date), "yyyy-MM-dd")
 }
 
-export function UnitForm({ unit, isSuperAdmin, defaultRegional, stepperMode, onSuccess }: UnitFormProps) {
+export function UnitForm({ unit, isSuperAdmin, defaultRegional, stepperMode, onSuccess, initial, receiptId }: UnitFormProps) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
   const [showCancelConfirm, setShowCancelConfirm] = useState(false)
@@ -67,6 +70,7 @@ export function UnitForm({ unit, isSuperAdmin, defaultRegional, stepperMode, onS
           regional: (defaultRegional as "JKT" | "SBY" | "BALI") ?? "JKT",
           entryDate: toDateInputValue(new Date()),
           estimatedExit: "",
+          ...initial,
         },
   })
 
@@ -77,7 +81,7 @@ export function UnitForm({ unit, isSuperAdmin, defaultRegional, stepperMode, onS
         if (!result.success) { alert(result.error); return }
         onSuccess?.()
       } else {
-        const result = await createUnitAction(data)
+        const result = await createUnitAction(data, receiptId)
         if (!result.success) { alert(result.error); return }
         router.push(`/admin/units/${result.data.id}/edit?tab=pengerjaan&new=true`)
       }

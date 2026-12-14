@@ -70,3 +70,15 @@ export function carBrand(brand: string, model = ""): string {
   const b = brand.trim().replace(/\s+/g, " ")
   return EMPTY.test(b) ? "Lainnya" : b.replace(/\b\w/g, (c) => c.toUpperCase())
 }
+
+/** Split a free-text vehicle ("Toyota Avanza", "Alphard 2020") into brand + model for the unit form. */
+export function splitVehicle(vehicle: string): { brand: string; model: string } {
+  const v = vehicle.trim().replace(/\s+/g, " ")
+  const [first = "", ...rest] = v.split(" ")
+  const brand = carBrand(first, rest.join(" "))
+  if (brand === "Lainnya") return { brand: "", model: v }
+  // First word names the brand (Toyota, Mercy, BMW) → model is the rest; else it's a model name (Alphard) → keep it whole.
+  return brand.toLowerCase().startsWith(first.toLowerCase().slice(0, 3))
+    ? { brand, model: rest.join(" ") }
+    : { brand, model: v }
+}

@@ -37,6 +37,8 @@ model WorkshopUnit {
   updatedAt       DateTime         @updatedAt
   tasks           UnitTask[]
   adjustments     UnitAdjustment[]
+  receiptId       String?          @unique
+  receipt         Receipt?         @relation(fields: [receiptId], references: [id], onDelete: Restrict)
 
   @@map("workshop_units")
 }
@@ -84,6 +86,7 @@ model Receipt {
   photoUrls    String[]
   receivedDate DateTime
   createdAt    DateTime    @default(now())
+  unit         WorkshopUnit?
 
   @@map("receipts")
 }

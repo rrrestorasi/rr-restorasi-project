@@ -1,5 +1,5 @@
 import { EmptyState } from "@/components/admin/empty-state"
-import { SearchX, ClipboardCheck } from "lucide-react"
+import { SearchX, ClipboardCheck, Car, CarFront } from "lucide-react"
 import Link from "next/link"
 import { format } from "date-fns"
 import { id as idLocale } from "date-fns/locale"
@@ -18,17 +18,19 @@ const PAGE_SIZE = 20
 export default async function ReceiptsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string; q?: string }>
+  searchParams: Promise<{ page?: string; q?: string; unit?: string }>
 }) {
   const session = await requireAuth()
   const params = await searchParams
   const page = Math.max(1, Number(params.page ?? 1) || 1)
   const q = params.q?.trim() || undefined
   const regional = scopedRegional(session)
+  const pendingOnly = params.unit === "belum"
 
   const where = {
     AND: [
       regional ? { regional } : {},
+      pendingOnly ? { type: "UNIT" as const, unit: { is: null } } : {},
       tokenWhere(q, ["customerName", "plateNumber", "vehicleType", "phone", "itemDesc"], "plateNumber"),
     ],
   }
@@ -38,6 +40,7 @@ export default async function ReceiptsPage({
     prisma.receipt.findMany({
       where,
       orderBy: { createdAt: "desc" },
+      include: { unit: { select: { id: true } } },
       skip: (page - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
     }),
@@ -64,14 +67,28 @@ export default async function ReceiptsPage({
         </Link>
       </div>
 
-      <div className="glass flex justify-end rounded-full border border-white/70 p-1.5">
+      <div className="glass flex flex-col gap-2 rounded-3xl border border-white/70 p-1.5 sm:flex-row sm:items-center sm:justify-between sm:rounded-full">
+        <div className="flex gap-1">
+          {[
+            { label: "Semua", href: q ? `?q=${encodeURIComponent(q)}` : "?", active: !pendingOnly },
+            { label: "Belum jadi Unit", href: `?unit=belum${q ? `&q=${encodeURIComponent(q)}` : ""}`, active: pendingOnly },
+          ].map((t) => (
+            <Link
+              key={t.label}
+              href={`/admin/receipts${t.href}`}
+              className={`rounded-full px-3.5 py-1.5 text-sm font-medium ${t.active ? "btn-gradient" : "text-[#535862] hover:bg-white/60"}`}
+            >
+              {t.label}
+            </Link>
+          ))}
+        </div>
         <SearchInput placeholder="Cari nama, nopol, atau mobil" />
       </div>
 
       {/* Mobile/tablet cards */}
       <div className="space-y-3 md:hidden">
         {receipts.length === 0 && (
-          <ReceiptsEmpty searching={!!q} />
+          <ReceiptsEmpty searching={!!q} pending={pendingOnly} />
         )}
         {receipts.map((r) => (
           <div key={r.id} className="glass rounded-lg border border-[#E9EAEB] p-4">
@@ -102,7 +119,10 @@ export default async function ReceiptsPage({
               >
                 Cetak
               </Link>
-              <ReceiptDeleteButton id={r.id} />
+              <div className="flex items-center gap-2">
+                <UnitLink r={r} />
+                <ReceiptDeleteButton id={r.id} />
+              </div>
             </div>
           </div>
         ))}
@@ -124,7 +144,7 @@ export default async function ReceiptsPage({
           <tbody>
             {receipts.length === 0 ? (
               <tr>
-                <td colSpan={7}><ReceiptsEmpty searching={!!q} /></td>
+                <td colSpan={7}><ReceiptsEmpty searching={!!q} pending={pendingOnly} /></td>
               </tr>
             ) : (
               receipts.map((r) => (
@@ -147,6 +167,7 @@ export default async function ReceiptsPage({
                       >
                         <IconInvoice />
                       </Link>
+                      <UnitLink r={r} />
                       <ReceiptDeleteButton id={r.id} />
                     </div>
                   </td>
@@ -171,7 +192,30 @@ function TypeBadge({ type }: { type: "UNIT" | "BARANG" }) {
   )
 }
 
-function ReceiptsEmpty({ searching }: { searching: boolean }) {
+/** Unit-type receipts: open the linked unit, or start a unit prefilled from this receipt. */
+function UnitLink({ r }: { r: { id: string; type: "UNIT" | "BARANG"; unit: { id: string } | null } }) {
+  if (r.type !== "UNIT") return null
+  return r.unit ? (
+    <Link
+      href={`/admin/units/${r.unit.id}`}
+      title="Lihat unit"
+      className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium text-[#067647] hover:bg-zinc-100"
+    >
+      <CarFront size={14} /> Lihat Unit
+    </Link>
+  ) : (
+    <Link
+      href={`/admin/units/new?tt=${r.id}`}
+      title="Buat unit dari tanda terima ini"
+      className="inline-flex items-center gap-1 rounded-full border border-[#D5D7DA] px-2.5 py-1 text-xs font-semibold text-[#414651] hover:bg-zinc-50"
+    >
+      <Car size={14} /> Buat Unit
+    </Link>
+  )
+}
+
+function ReceiptsEmpty({ searching, pending }: { searching: boolean; pending: boolean }) {
+  if (pending && !searching) return <EmptyState icon={CarFront} title="Semua tanda terima mobil sudah jadi unit" />
   return searching
     ? <EmptyState icon={SearchX} title="Tidak ditemukan" hint="Coba kata kunci lain: nama, nopol, atau mobil" />
     : <EmptyState icon={ClipboardCheck} title="Belum ada tanda terima" hint="Buat tanda terima saat customer mengantar mobil atau barang" />

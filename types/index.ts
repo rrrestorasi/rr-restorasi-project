@@ -51,6 +51,7 @@ export type AdminUnit = {
   paymentStatus: PaymentStatus
   paymentMethod: PaymentMethod | null
   paidAmount: number
+  receiptId: string | null
   adjustments: UnitAdjustment[]
   createdAt: Date
   updatedAt: Date

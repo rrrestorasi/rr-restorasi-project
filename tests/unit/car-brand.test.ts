@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { carBrand } from "@/lib/utils/car-brand"
+import { carBrand, splitVehicle } from "@/lib/utils/car-brand"
 
 describe("carBrand", () => {
   it("normalises nicknames, typos and case", () => {
@@ -34,5 +34,18 @@ describe("carBrand", () => {
   it("falls back to the typed brand, or Lainnya", () => {
     expect(carBrand("-", "-")).toBe("Lainnya")
     expect(carBrand("tata", "nano")).toBe("Tata")
+  })
+})
+
+describe("splitVehicle", () => {
+  it.each([
+    ["Toyota Avanza", "Toyota", "Avanza"],
+    ["mercy  C200", "Mercedes-Benz", "C200"],
+    ["BMW 320i", "BMW", "320i"],
+    ["Alphard 2020", "Toyota", "Alphard 2020"],
+    ["Esemka Bima", "Esemka", "Bima"],
+    ["-", "", "-"],
+  ])("%s → %s / %s", (v, brand, model) => {
+    expect(splitVehicle(v)).toEqual({ brand, model })
   })
 })

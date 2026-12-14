@@ -30,11 +30,12 @@ export async function createReceiptAction(formData: unknown): Promise<ActionResu
 
 export async function deleteReceiptAction(id: string): Promise<ActionResult> {
   const session = await requireAuth()
-  const existing = await prisma.receipt.findUnique({ where: { id } })
+  const existing = await prisma.receipt.findUnique({ where: { id }, include: { unit: { select: { id: true } } } })
   if (!existing) return { success: false, error: "Tanda terima tidak ditemukan" }
   if (!canAccessUnit(session, existing.regional)) {
     return { success: false, error: "Tidak memiliki akses ke tanda terima ini" }
   }
+  if (existing.unit) return { success: false, error: "Tanda terima ini sudah terhubung ke unit. Hapus unitnya dulu jika memang ingin menghapus." }
   await prisma.receipt.delete({ where: { id } })
   revalidatePath("/admin/receipts")
   return { success: true, data: undefined }
