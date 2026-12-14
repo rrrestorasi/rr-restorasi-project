@@ -81,18 +81,42 @@ export default async function UnitDetailPage({
       </div>
 
       {/* Info */}
-      <div className="glass grid grid-cols-2 gap-x-6 gap-y-4 rounded-lg border border-white/70 p-5 sm:grid-cols-4">
-        <InfoItem label="Pemilik" value={unit.ownerName} />
-        <InfoItem label="No. HP" value={unit.phone} />
-        <InfoItem label="Nomor Polisi" value={unit.plateNumber} />
-        <InfoItem label="Tanggal Masuk" value={format(new Date(unit.entryDate), "d MMM yyyy", { locale: id })} />
-        <InfoItem label="Estimasi Keluar" value={format(new Date(unit.estimatedExit), "d MMM yyyy", { locale: id })} />
+      <div className={`grid grid-cols-1 gap-4 ${totalPrice > 0 ? "sm:grid-cols-2" : ""}`}>
+        <div className="glass rounded-lg border border-white/70 p-5">
+          <div className="flex items-start justify-between gap-3">
+            <InfoItem label="Pemilik" value={unit.ownerName} />
+            <span className="shrink-0 whitespace-nowrap rounded border border-[#D5D7DA] px-2 py-0.5 text-xs font-medium text-[#414651]">
+              {unit.plateNumber}
+            </span>
+          </div>
+          <div className="mt-4 min-w-0">
+            <p className="text-xs text-[#717680]">No. HP</p>
+            <a href={`tel:${unit.phone}`} className="mt-0.5 block truncate text-sm font-semibold text-[#1570EF] hover:underline">
+              {unit.phone}
+            </a>
+          </div>
+          <div className="mt-4 grid grid-cols-2 gap-6 border-t border-[#E9EAEB] pt-4">
+            <InfoItem label="Tanggal Masuk" value={format(new Date(unit.entryDate), "d MMM yyyy", { locale: id })} />
+            <InfoItem label="Estimasi Keluar" value={format(new Date(unit.estimatedExit), "d MMM yyyy", { locale: id })} />
+          </div>
+        </div>
         {totalPrice > 0 && (
-          <>
-            <InfoItem label="Total Tagihan" value={formatRp(totalPrice)} />
-            <InfoItem label="Sudah Dibayar" value={formatRp(unit.paidAmount)} />
-            <InfoItem label="Sisa" value={formatRp(remaining)} tone={remaining > 0 ? "text-[#B42318]" : "text-[#067647]"} />
-          </>
+          <div className="glass flex flex-col justify-center rounded-lg border border-white/70 p-5">
+            <p className="text-xs text-[#717680]">Sisa Tagihan</p>
+            <p className={`mt-1 text-2xl font-bold ${remaining > 0 ? "text-[#B42318]" : "text-[#067647]"}`}>
+              {remaining > 0 ? formatRp(remaining) : "Lunas"}
+            </p>
+            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#E9EAEB]">
+              <div
+                className="h-full rounded-full bg-[#17B26A]"
+                style={{ width: `${Math.min(100, (unit.paidAmount / totalPrice) * 100)}%` }}
+              />
+            </div>
+            <div className="mt-2 flex justify-between gap-3 text-xs text-[#717680]">
+              <span>Dibayar {formatRp(unit.paidAmount)}</span>
+              <span>dari {formatRp(totalPrice)}</span>
+            </div>
+          </div>
         )}
       </div>
 
@@ -152,11 +176,11 @@ function Chip({ tone, children }: { tone: keyof typeof CHIP; children: React.Rea
   return <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${CHIP[tone]}`}>{children}</span>
 }
 
-function InfoItem({ label, value, tone }: { label: string; value: string; tone?: string }) {
+function InfoItem({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
       <p className="text-xs text-[#717680]">{label}</p>
-      <p className={`mt-0.5 truncate text-sm font-semibold ${tone ?? "text-[#181D27]"}`}>{value}</p>
+      <p className="mt-0.5 truncate text-sm font-semibold text-[#181D27]">{value}</p>
     </div>
   )
 }
