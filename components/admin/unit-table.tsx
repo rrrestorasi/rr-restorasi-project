@@ -177,95 +177,13 @@ export function UnitTable({ data, page, totalPages, showRegional, searching, sor
           empty
         )}
         {filtered.map((unit) => (
-          <div key={unit.id} className="rounded-lg border border-[#E9EAEB] glass p-4 ">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <p className="font-semibold text-[#181D27]">
-                  {unit.unitBrand} {unit.unitModel}
-                </p>
-                <p className="mt-0.5 text-xs text-[#717680]">{unit.ownerName} · {unit.plateNumber}</p>
-              </div>
-              <div className="flex flex-col items-end gap-1.5">
-                <StatusBadge status={unit.overallStatus} />
-                <PayBadge status={unit.paymentStatus} />
-              </div>
-            </div>
-
-            <div className="mt-3 grid grid-cols-2 gap-4 text-sm">
-              {showRegional && (
-                <div>
-                  <p className="text-xs text-[#717680]">Cabang</p>
-                  <p className="text-[#414651]">{REGIONAL_LABEL[unit.regional] ?? unit.regional}</p>
-                </div>
-              )}
-              <div>
-                <p className="text-xs text-[#717680]">Tgl. Masuk</p>
-                <p className="text-[#414651]">{format(new Date(unit.entryDate), "d MMM yyyy", { locale: id })}</p>
-              </div>
-              <div>
-                <p className="text-xs text-[#717680]">Est. Keluar</p>
-                <p className="text-[#414651]">{format(new Date(unit.estimatedExit), "d MMM yyyy", { locale: id })}</p>
-              </div>
-            </div>
-
-            {/* Task progress — clickable */}
-            <button
-              onClick={() => setPreviewUnit(unit)}
-              className="mt-3 w-full text-left"
-            >
-              <div className="mb-1.5 flex justify-between text-xs text-[#717680]">
-                <span>Pengerjaan</span>
-                <span className="font-medium text-[#414651] hover:underline">
-                  {unit.tasks.filter((t) => t.taskStatus === "COMPLETED").length}/
-                  {unit.tasks.length} selesai
-                </span>
-              </div>
-              <div className="relative h-2 overflow-hidden rounded-full bg-[#E9EAEB]">
-                <div
-                  className="absolute inset-y-0 left-0 rounded-full bg-[#17B26A]"
-                  style={{
-                    width: unit.tasks.length > 0
-                      ? `${(unit.tasks.filter((t) => t.taskStatus === "COMPLETED").length / unit.tasks.length) * 100}%`
-                      : "0%",
-                  }}
-                />
-              </div>
-            </button>
-
-            <div className="mt-3 flex items-center justify-between border-t border-[#E9EAEB] pt-3">
-              <Link
-                href={`/admin/units/${unit.id}/edit`}
-                className="inline-flex items-center gap-1.5 rounded-full btn-gradient px-3 py-1.5 text-xs font-semibold text-white"
-              >
-                Kelola
-              </Link>
-              <div className="flex items-center gap-1">
-                <Link
-                  href={`/admin/units/${unit.id}/work-order`}
-                  target="_blank"
-                  title="Work Order Teknisi"
-                  className="rounded-full p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
-                >
-                  <IconWorkOrder />
-                </Link>
-                <Link
-                  href={`/admin/units/${unit.id}/invoice`}
-                  target="_blank"
-                  title="Download Invoice"
-                  className="rounded-full p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
-                >
-                  <IconInvoice />
-                </Link>
-                <button
-                  onClick={() => setDeleteTarget(unit)}
-                  title="Hapus unit"
-                  className="rounded-full p-1.5 text-[#717680] hover:bg-red-50 hover:text-red-500"
-                >
-                  <IconTrash />
-                </button>
-              </div>
-            </div>
-          </div>
+          <MobileUnitCard
+            key={unit.id}
+            unit={unit}
+            regional={showRegional ? REGIONAL_LABEL[unit.regional] ?? unit.regional : undefined}
+            onPreview={() => setPreviewUnit(unit)}
+            onDelete={() => setDeleteTarget(unit)}
+          />
         ))}
       </div>
 
@@ -438,6 +356,81 @@ export function IconTrash() {
       <path d="M10 11v6M14 11v6" />
       <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
     </svg>
+  )
+}
+
+/** Phone list card: car (≤2 lines) + plate top-right, owner, status pills in a row, dates, progress, actions. */
+function MobileUnitCard({ unit, regional, onPreview, onDelete }: {
+  unit: AdminUnit
+  regional?: string
+  onPreview: () => void
+  onDelete: () => void
+}) {
+  const done = unit.tasks.filter((t) => t.taskStatus === "COMPLETED").length
+  const total = unit.tasks.length
+  const pill = "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#D5D7DA] bg-white px-2.5 py-0.5 text-xs font-medium text-[#414651]"
+  const icon = "rounded-full p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
+  return (
+    <div className="glass rounded-lg border border-[#E9EAEB] p-4">
+      <div className="flex items-start justify-between gap-3">
+        <p className="line-clamp-2 min-w-0 font-semibold leading-snug text-[#181D27]">
+          {unit.unitBrand} {unit.unitModel}
+        </p>
+        <span className="shrink-0 whitespace-nowrap rounded border border-[#D5D7DA] px-2 py-0.5 text-xs font-medium text-[#414651]">
+          {unit.plateNumber}
+        </span>
+      </div>
+      <p className="mt-0.5 truncate text-xs text-[#717680]">{unit.ownerName}</p>
+
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        <span className={pill}>
+          <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: unit.overallStatus === "COMPLETED" ? "#17B26A" : "#F79009" }} />
+          {unit.overallStatus === "COMPLETED" ? "Selesai" : "Proses"}
+        </span>
+        <span className={pill}>
+          <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: PAY_DOT[unit.paymentStatus] }} />
+          {PAYMENT_LABEL[unit.paymentStatus]}
+        </span>
+      </div>
+
+      <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+        {regional && (
+          <div>
+            <p className="text-xs text-[#717680]">Cabang</p>
+            <p className="text-[#414651]">{regional}</p>
+          </div>
+        )}
+        <div>
+          <p className="text-xs text-[#717680]">Tgl. Masuk</p>
+          <p className="text-[#414651]">{format(new Date(unit.entryDate), "d MMM yyyy", { locale: id })}</p>
+        </div>
+        <div>
+          <p className="text-xs text-[#717680]">Est. Keluar</p>
+          <p className="text-[#414651]">{format(new Date(unit.estimatedExit), "d MMM yyyy", { locale: id })}</p>
+        </div>
+      </div>
+
+      <button onClick={onPreview} className="mt-3 w-full text-left">
+        <div className="mb-1.5 flex justify-between text-xs text-[#717680]">
+          <span>Pengerjaan</span>
+          <span className="font-medium text-[#414651] hover:underline">{done}/{total} selesai</span>
+        </div>
+        <div className="relative h-2 overflow-hidden rounded-full bg-[#E9EAEB]">
+          <div className="absolute inset-y-0 left-0 rounded-full bg-[#17B26A]" style={{ width: total ? `${(done / total) * 100}%` : "0%" }} />
+        </div>
+      </button>
+
+      <div className="mt-3 flex items-center justify-between border-t border-[#E9EAEB] pt-3">
+        <Link href={`/admin/units/${unit.id}/edit`} className="btn-gradient inline-flex items-center rounded-full px-3 py-1.5 text-xs font-semibold text-white">
+          Kelola
+        </Link>
+        <div className="flex items-center gap-1">
+          <Link href={`/admin/units/${unit.id}/work-order`} target="_blank" title="Work Order Teknisi" className={icon}><IconWorkOrder /></Link>
+          <Link href={`/admin/units/${unit.id}/invoice`} target="_blank" title="Download Invoice" className={icon}><IconInvoice /></Link>
+          <button onClick={onDelete} title="Hapus unit" className="rounded-full p-1.5 text-[#717680] hover:bg-red-50 hover:text-red-500"><IconTrash /></button>
+        </div>
+      </div>
+    </div>
   )
 }
 
