@@ -271,11 +271,11 @@ html.dark .dot-corner::before { opacity: 0.6; }
 /* Pola tanda plus di pojok kanan atas kartu KPI, warna ikut --tone (warna ikon).
    Elemen sendiri (bukan overflow:hidden di kartu) supaya tooltip info tidak terpotong. */
 .plus-corner { position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; overflow: hidden;
-  background: radial-gradient(circle at top right, color-mix(in srgb, var(--tone) 11%, transparent), transparent 55%); }
-.plus-corner::before { content: ""; position: absolute; top: 0; right: 0; width: min(60%, 200px); height: 110px;
-  background: color-mix(in srgb, var(--tone) 55%, transparent);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Cpath d='M7 4.5v5M4.5 7h5' stroke='%23000' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E") 0 0/14px 14px, radial-gradient(ellipse at top right, #000, transparent 75%);
+  background: radial-gradient(circle at top right, color-mix(in srgb, var(--tone) 5%, transparent), transparent 40%); }
+.plus-corner::before { content: ""; position: absolute; top: 0; right: 0; width: min(45%, 150px); height: 80px;
+  background: color-mix(in srgb, var(--tone) 28%, transparent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Cpath d='M7 4.5v5M4.5 7h5' stroke='%23000' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E") 0 0/14px 14px, radial-gradient(ellipse at top right, #000, transparent 65%);
   -webkit-mask-composite: source-in;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Cpath d='M7 4.5v5M4.5 7h5' stroke='%23000' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E") 0 0/14px 14px, radial-gradient(ellipse at top right, #000, transparent 75%);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Cpath d='M7 4.5v5M4.5 7h5' stroke='%23000' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E") 0 0/14px 14px, radial-gradient(ellipse at top right, #000, transparent 65%);
   mask-composite: intersect; }
 html.dark .plus-corner::before { opacity: 0.6; }
