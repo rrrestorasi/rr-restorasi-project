@@ -187,7 +187,8 @@ function Kpi({ tone, label, hint, icon: Icon, value, unit, now, prev, compare, s
   const up = change >= 0
   const good = upIsBad ? !up : up
   return (
-    <Card className="relative hover:z-30 focus-within:z-30">
+    <Card className="relative isolate hover:z-30 focus-within:z-30">
+      <span aria-hidden className="plus-corner" style={{ "--tone": TONES[tone].fg } as React.CSSProperties} />
       <div className="flex items-center gap-2">
         <span className="kpi-icon flex h-7 w-7 items-center justify-center rounded-full" style={{ background: `color-mix(in srgb, ${TONES[tone].fg} 13%, transparent)`, color: TONES[tone].fg }}>
           <Icon size={15} />
