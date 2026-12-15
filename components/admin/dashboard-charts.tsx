@@ -212,13 +212,15 @@ export function OmsetChart({ data }: { data: { label: string; omset: number; rev
                     </span>
                   )}
                   <div className="relative flex flex-col transition-opacity" style={{ width: colW, opacity: hover !== null && !active ? 0.45 : 1 }}>
+                    {out > 0 && (
+                      <div
+                        className="mb-[2px] rounded-t-[6px]"
+                        style={{ height: (out / max) * H, background: `linear-gradient(180deg, ${C.s2Top}, ${C.s2})` }}
+                      />
+                    )}
                     <div
-                      className="rounded-t-[6px]"
-                      style={{ height: (out / max) * H, background: `linear-gradient(180deg, ${C.s2Top}, ${C.s2})` }}
-                    />
-                    <div
-                      className="mt-[2px]"
-                      style={{ height: Math.max(0, (d.revenue / max) * H - 2), background: `linear-gradient(180deg, ${C.s1Top}, ${C.s1})` }}
+                      className={out > 0 ? "" : "rounded-t-[6px]"}
+                      style={{ height: Math.max(0, (d.revenue / max) * H - (out > 0 ? 2 : 0)), background: `linear-gradient(180deg, ${C.s1Top}, ${C.s1})` }}
                     />
                   </div>
                 </button>
