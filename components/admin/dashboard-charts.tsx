@@ -421,14 +421,14 @@ export function PaymentSegmentBar({ parts }: { parts: { label: string; value: nu
   if (total === 0) return <EmptyState icon={Wallet} title="Belum ada unit" hint="Tidak ada unit masuk di periode ini" className="py-6" />
   return (
     <div>
-      <div className="flex h-7 gap-[2px]" role="img" aria-label={parts.map((p) => `${p.label} ${p.value}`).join(", ")}>
+      <div className="flex h-7 gap-[2px] overflow-hidden rounded-full" role="img" aria-label={parts.map((p) => `${p.label} ${p.value}`).join(", ")}>
         {parts.filter((p) => p.value > 0).map((p) => {
           const share = p.value / total
           const s = STATUS[p.label]
           return (
             <div
               key={p.label}
-              className="flex items-center rounded-full px-2.5 text-[11px] font-semibold transition-opacity"
+              className="flex items-center px-2.5 text-[11px] font-semibold transition-opacity"
               style={{ width: `${share * 100}%`, background: `linear-gradient(180deg, ${s.top}, ${s.bg})`, color: s.fg, opacity: hover && hover !== p.label ? 0.4 : 1 }}
               onMouseEnter={() => setHover(p.label)}
               onMouseLeave={() => setHover(null)}
