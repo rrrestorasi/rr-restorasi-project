@@ -70,34 +70,55 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       </div>
 
       {/* Finished but not fully paid (all time) */}
-      <Card>
-        <CardHeader
-          title="Selesai, Belum Lunas"
-          action={d.unsettled.count > 0 ? <Link href="/admin/units?status=completed&bayar=unsettled" className="text-sm font-semibold text-[#181D27] underline-offset-4 hover:underline">Lihat semua</Link> : undefined}
-        />
-        {d.unsettled.count === 0 ? (
-          <EmptyState icon={CircleCheck} title="Semua mobil yang selesai sudah lunas" className="py-6" />
-        ) : (
-          <>
+      <Card flush>
+        <div className="px-5 pt-5">
+          <CardHeader
+            title="Selesai, Belum Lunas"
+            action={d.unsettled.count > 0 ? <Link href="/admin/units?status=completed&bayar=unsettled" className="text-sm font-semibold text-[#181D27] underline-offset-4 hover:underline">Lihat semua</Link> : undefined}
+          />
+          {d.unsettled.count > 0 && (
             <p className="mt-1 text-sm text-[#717680]">
               <span className="font-semibold text-[#181D27]">{d.unsettled.count} mobil</span> sudah selesai dikerjakan · sisa tagihan{" "}
               <span className="font-semibold text-[#B42318]">{rupiah(d.unsettled.remaining)}</span>
             </p>
-            <ul className="mt-3 divide-y divide-black/5">
-              {d.unsettled.oldest.map((o) => (
-                <li key={o.id}>
-                  <Link href={`/admin/units/${o.id}`} className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2.5 hover:bg-white/50">
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium text-[#181D27]">{o.owner} · {o.car}</span>
-                      <span className="block truncate text-xs text-[#717680]">{o.plate} · est. keluar {o.exit}</span>
-                    </span>
-                    <span className="hidden shrink-0 sm:block"><Status tone={o.paid === "Bayar Sebagian" ? "warning" : "critical"}>{o.paid}</Status></span>
-                    <span className="w-28 shrink-0 text-right text-sm font-semibold tabular-nums text-[#B42318]">{rupiah(o.remaining)}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </>
+          )}
+        </div>
+        {d.unsettled.count === 0 ? (
+          <EmptyState icon={CircleCheck} title="Semua mobil yang selesai sudah lunas" className="py-6" />
+        ) : (
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full min-w-[720px] whitespace-nowrap text-sm">
+              <thead>
+                <tr className="border-y border-black/5 bg-white/40 text-left text-xs text-[#717680]">
+                  <th className="px-5 py-2.5 font-medium">Customer</th>
+                  <th className="px-3 py-2.5 font-medium">Kendaraan</th>
+                  <th className="px-3 py-2.5 font-medium">Nomor Polisi</th>
+                  <th className="px-3 py-2.5 font-medium">Pembayaran</th>
+                  <th className="min-w-[120px] px-3 py-2.5 text-right font-medium">Sisa Tagihan</th>
+                  <th className="px-5 py-2.5 text-right font-medium">Est. Keluar</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-black/5">
+                {d.unsettled.oldest.map((o) => (
+                  <tr key={o.id} className="hover:bg-white/50">
+                    <td className="px-5 py-3.5">
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F2F4F7] text-[11px] font-bold text-[#475467]">
+                          {o.owner.split(" ").map((w) => w[0]).join("").slice(0, 2)}
+                        </div>
+                        <Link href={`/admin/units/${o.id}`} className="font-medium text-[#181D27] hover:underline">{o.owner}</Link>
+                      </div>
+                    </td>
+                    <td className="px-3 py-3.5 text-[#414651]">{o.car}</td>
+                    <td className="px-3 py-3.5 text-[#414651]">{o.plate}</td>
+                    <td className="px-3 py-3.5"><Status tone={o.paid === "Bayar Sebagian" ? "warning" : "critical"}>{o.paid}</Status></td>
+                    <td className="px-3 py-3.5 text-right font-semibold tabular-nums text-[#B42318]">{rupiah(o.remaining)}</td>
+                    <td className="px-5 py-3.5 text-right text-xs text-[#717680]">{o.exit}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </Card>
 
