@@ -96,7 +96,7 @@ export function DataGuideModal() {
 
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-6 sm:p-8">
-          <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setOpen(false)} />
 
           <div className="relative flex max-h-full w-full max-w-lg flex-col overflow-hidden rounded-lg border border-[#E9EAEB] glass ">
             {/* Header */}

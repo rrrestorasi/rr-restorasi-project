@@ -264,7 +264,7 @@ export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperN
       {/* Foto After modal */}
       {completeTaskId && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4"
           onClick={() => { setCompleteTaskId(null); setPhotoAfterUrl(null) }}
         >
           <div
@@ -351,7 +351,7 @@ export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperN
       {/* Done confirmation modal */}
       {showDoneConfirm && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4"
           onClick={() => setShowDoneConfirm(false)}
         >
           <div
@@ -397,7 +397,7 @@ export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperN
       {/* Task preview modal */}
       {previewTask && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4"
           onClick={() => setPreviewTask(null)}
         >
           <div
