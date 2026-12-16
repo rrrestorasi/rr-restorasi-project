@@ -196,7 +196,7 @@ export function UnitTable({ data, page, totalPages, showRegional, searching, sor
           onClick={() => setPreviewUnit(null)}
         >
           <div
-            className="w-full max-w-sm rounded-lg border border-white/70 glass-strong p-6 "
+            className="w-full max-w-sm rounded-lg border border-[#E9EAEB] bg-white p-6 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
@@ -223,7 +223,7 @@ export function UnitTable({ data, page, totalPages, showRegional, searching, sor
                 previewUnit.tasks.map((task) => {
                   const done = task.taskStatus === "COMPLETED"
                   return (
-                    <div key={task.id} className="flex items-center gap-3 rounded-lg border border-[#E9EAEB] px-3 py-2.5">
+                    <div key={task.id} className="flex items-center gap-3 rounded-lg border border-[#D5D7DA] bg-white px-3 py-2.5">
                       {done ? (
                         <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#17B26A]">
                           <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
@@ -270,7 +270,7 @@ export function UnitTable({ data, page, totalPages, showRegional, searching, sor
           onClick={() => !isPending && setDeleteTarget(null)}
         >
           <div
-            className="w-full max-w-sm rounded-lg border border-white/70 glass-strong p-6 "
+            className="w-full max-w-sm rounded-lg border border-[#E9EAEB] bg-white p-6 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <h2 className="text-base font-semibold text-[#181D27]">Hapus Unit Ini?</h2>
