@@ -120,7 +120,8 @@
     to { opacity: 1; transform: none; }
   }
   main > * {
-    animation: page-in 0.32s cubic-bezier(0.2, 0, 0, 1) both;
+    /* backwards, bukan both: transform yang tertahan bikin popup fixed ikut terkurung di konten */
+    animation: page-in 0.32s cubic-bezier(0.2, 0, 0, 1) backwards;
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
