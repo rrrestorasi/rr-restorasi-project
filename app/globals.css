@@ -396,8 +396,9 @@ html.dark .skeleton .bg-\[\#E9EAEB\] { background-image: linear-gradient(90deg, 
 /* Cetak dokumen (invoice / work order): halaman 1 setinggi satu A4, blok total/tanda tangan turun ke bawah.
    100vh saat print = tinggi area halaman (ikut margin printer kalau browser menambahkannya). */
 @media print {
-  .doc-page1 { display: flex; flex-direction: column; min-height: calc(100vh - 2px); box-sizing: border-box; }
-  .doc-page1 > .doc-push { margin-top: auto !important; padding-top: 16px; }
+  /* Footer (total / tanda tangan) diletakkan DocPages tepat di dasar halaman terakhir item. */
+  .doc-page1 [data-break] { break-before: page; page-break-before: always; }
+  .doc-page1 > .doc-push { margin-top: var(--gap, 24px) !important; padding-top: 0; }
   /* Detail pengerjaan selalu mulai di halaman baru (hanya kalau ada) */
   .doc-page1 ~ * { break-before: page; page-break-before: always; }
 }
@@ -417,3 +418,13 @@ html.dark .pop-overlay > * { background-color: #0a0a0a !important; }
   .fab:active { transform: scale(.92); }
 }
 @keyframes fab-in { from { transform: scale(0); opacity: 0; } }
+
+/* Teks "geser untuk hapus" berkilau seperti slide-to-power-off iPhone */
+.slide-shimmer {
+  background: linear-gradient(90deg, currentColor 40%, #fff 50%, currentColor 60%) 0 0 / 250% 100% no-repeat;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  animation: slide-shimmer 2.2s linear infinite;
+}
+@keyframes slide-shimmer { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+@media (prefers-reduced-motion: reduce) { .slide-shimmer { animation: none; } }
+html.dark [data-no-sheet-drag] { background: #2a1212; --tw-ring-color: #4a1d1d; }

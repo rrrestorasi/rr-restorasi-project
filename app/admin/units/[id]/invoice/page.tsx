@@ -11,6 +11,7 @@ import { InvoicePrintButton } from "@/components/admin/invoice-print-button"
 import { DocWatermark } from "@/components/admin/doc-watermark"
 import { InvoiceCloseButton } from "@/components/admin/invoice-close-button"
 import { FitToWidth } from "@/components/admin/fit-to-width"
+import { DocPages } from "@/components/admin/doc-pages"
 import { rupiah } from "@/lib/utils/rupiah"
 
 async function buildDocNumber(unitId: string, prefix: string): Promise<string> {
@@ -240,7 +241,9 @@ export default async function InvoicePage({
           </div>
 
           {/* Payment summary — flows naturally, no forced break */}
-          <div className="doc-push payment-block mt-6">
+          <div className="doc-push" style={{ breakInside: "avoid", pageBreakInside: "avoid" }}>
+          <DocPages />
+          <div className="payment-block mt-6">
             <div className="border-t border-[#E9EAEB] pt-4">
               <div className="payment-summary-rows space-y-2.5">
                 <SummaryRow label="Subtotal" value={rupiah(subtotal)} />
@@ -286,6 +289,7 @@ export default async function InvoicePage({
                 Terima kasih atas kepercayaan Anda menggunakan layanan RR Restorasi.
               </p>
             </div>
+          </div>
           </div>
         </div>
 

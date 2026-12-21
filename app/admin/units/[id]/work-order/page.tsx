@@ -9,6 +9,7 @@ import { id as idLocale } from "date-fns/locale"
 import { InvoicePrintButton } from "@/components/admin/invoice-print-button"
 import { InvoiceCloseButton } from "@/components/admin/invoice-close-button"
 import { FitToWidth } from "@/components/admin/fit-to-width"
+import { DocPages } from "@/components/admin/doc-pages"
 
 const REGIONAL_LABEL: Record<string, string> = {
   JKT: "Jakarta",
@@ -203,7 +204,9 @@ export default async function WorkOrderPage({
           </div>
 
           {/* Signature section */}
-          <div className="doc-push signature-block mt-10 grid grid-cols-2 gap-16">
+          <div className="doc-push" style={{ breakInside: "avoid", pageBreakInside: "avoid" }}>
+          <DocPages />
+          <div className="signature-block mt-10 grid grid-cols-2 gap-16">
             <div>
               <p className="text-xs font-semibold uppercase tracking-widest text-[#A4A7AE]">Diketahui oleh</p>
               <div className="mt-10 border-t border-[#414651] pt-2">
@@ -223,6 +226,7 @@ export default async function WorkOrderPage({
             <p className="text-xs text-[#A4A7AE]">
               Dokumen internal — diperuntukkan untuk teknisi pelaksana.
             </p>
+          </div>
           </div>
         </div>
 

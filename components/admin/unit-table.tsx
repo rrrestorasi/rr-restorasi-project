@@ -2,6 +2,7 @@
 
 import { EmptyState } from "@/components/admin/empty-state"
 import { SearchX, Car, ArrowDown, ArrowUp, ArrowDownUp } from "lucide-react"
+import { SlideConfirm } from "@/components/admin/slide-confirm"
 import { useSetParam } from "@/components/admin/unit-list-controls"
 import type { UnitSort } from "@/lib/db/unit-sort"
 
@@ -291,18 +292,12 @@ export function UnitTable({ data, page, totalPages, showRegional, searching, sor
               <Row label="Cabang" value={REGIONAL_LABEL[deleteTarget.regional] ?? deleteTarget.regional} />
               <Row label="Task" value={`${deleteTarget.tasks.length} pengerjaan`} />
             </div>
-            <div className="mt-5 flex gap-2">
-              <button
-                onClick={confirmDelete}
-                disabled={isPending}
-                className="flex-1 rounded-lg bg-red-600 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
-              >
-                {isPending ? "Menghapus..." : "Ya, Hapus"}
-              </button>
+            <div className="mt-5 space-y-2">
+              <SlideConfirm label="Geser untuk hapus" busyLabel="Menghapus..." busy={isPending} onConfirm={confirmDelete} />
               <button
                 onClick={() => setDeleteTarget(null)}
                 disabled={isPending}
-                className="flex-1 rounded-lg border border-[#E9EAEB] py-2 text-sm text-[#414651] hover:bg-zinc-50 disabled:opacity-50"
+                className="w-full rounded-full py-2.5 text-sm font-medium text-[#414651] hover:bg-zinc-50 disabled:opacity-50"
               >
                 Batal
               </button>
@@ -335,13 +330,12 @@ function IconWorkOrder() {
 }
 
 export function IconInvoice() {
+  // struk dengan tanda uang — beda dari ikon work order (clipboard)
   return (
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-      <polyline points="14 2 14 8 20 8" />
-      <line x1="16" y1="13" x2="8" y2="13" />
-      <line x1="16" y1="17" x2="8" y2="17" />
-      <polyline points="10 9 9 9 8 9" />
+      <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
+      <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" />
+      <path d="M12 17.5v-11" />
     </svg>
   )
 }

@@ -115,7 +115,7 @@ export function MotionRoot() {
     let sheet: { el: HTMLElement; y: number; t: number; dy: number } | null = null
     const tStart = (e: TouchEvent) => {
       const el = (e.target as Element).closest?.<HTMLElement>(".pop-overlay > *")
-      if (!el || innerWidth >= 640 || el.scrollTop > 0) return
+      if (!el || innerWidth >= 640 || el.scrollTop > 0 || (e.target as Element).closest("[data-no-sheet-drag]")) return
       sheet = { el, y: e.touches[0].clientY, t: e.timeStamp, dy: 0 }
     }
     const tMove = (e: TouchEvent) => {
