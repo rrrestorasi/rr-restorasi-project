@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
@@ -42,8 +42,21 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin, defaultCollaps
   useEffect(() => {
     try { setTheme((localStorage.getItem("theme") as ThemeId) || "light") } catch {}
   }, [])
+  // Ciut/lebar tanpa menganimasikan lebar elemen di alur halaman (itu memicu reflow seluruh dashboard
+  // tiap frame). Lebar kolom berubah sekali; panel sidebar (absolute) beranimasi lebar, dan <main>
+  // digeser pakai transform (FLIP) — murah, dikerjakan GPU.
+  const flipFrom = useRef<number | null>(null)
+  useLayoutEffect(() => {
+    const from = flipFrom.current
+    flipFrom.current = null
+    const main = document.querySelector<HTMLElement>(".admin-shell > main")
+    if (from === null || !main || matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const dx = from - main.getBoundingClientRect().left
+    if (dx) main.animate([{ transform: `translateX(${dx}px)` }, { transform: "none" }], { duration: 300, easing: "cubic-bezier(.2,0,0,1)" })
+  }, [collapsed])
   function toggleCollapsed() {
     const next = !collapsed
+    flipFrom.current = document.querySelector(".admin-shell > main")?.getBoundingClientRect().left ?? null
     setCollapsed(next)
     document.cookie = `sidebar=${next ? "collapsed" : "expanded"}; path=/; max-age=31536000; samesite=lax`
   }
@@ -220,8 +233,10 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin, defaultCollaps
       </header>
 
       {/* Desktop sidebar */}
-      <aside data-compact={collapsed} className={`sticky top-0 hidden h-dvh shrink-0 overflow-hidden border-r border-white/60 glass transition-[width] duration-300 ease-[cubic-bezier(.2,0,0,1)] lg:block print:hidden ${collapsed ? "w-[76px]" : "w-60"}`}>
-        {renderNav(collapsed)}
+      <aside data-compact={collapsed} className={`sticky top-0 z-30 hidden h-dvh shrink-0 lg:block print:hidden ${collapsed ? "w-[76px]" : "w-60"}`}>
+        <div className={`absolute inset-y-0 left-0 overflow-hidden border-r border-white/60 glass transition-[width] duration-300 ease-[cubic-bezier(.2,0,0,1)] ${collapsed ? "w-[76px]" : "w-60"}`}>
+          {renderNav(collapsed)}
+        </div>
       </aside>
 
       {/* Mobile drawer: selalu ter-mount, buka/tutup pakai transition supaya bisa disela di tengah animasi */}
