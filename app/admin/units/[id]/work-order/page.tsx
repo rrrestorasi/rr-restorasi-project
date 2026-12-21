@@ -57,12 +57,7 @@ export default async function WorkOrderPage({
       <style>{`
         @page { size: A4; margin: 0; }
         @media print {
-          * { visibility: hidden; }
-          #wo-root, #wo-root * { visibility: visible; }
-          #wo-root {
-            position: absolute; left: 0; top: 0; width: 100%;
-            padding: 0; max-width: none; /* margin cukup dari p-10 kertas, sama seperti preview */ box-sizing: border-box;
-          }
+          #wo-root { width: auto; max-width: none; padding: 0; }
           .print-hide { display: none !important; }
           .page-break { break-after: page; page-break-after: always; }
           .task-card { break-inside: avoid; page-break-inside: avoid; }
@@ -79,7 +74,8 @@ export default async function WorkOrderPage({
           .task-card .task-label { font-size: 8px !important; }
           .task-card .task-name { font-size: 12px !important; margin-top: 2px !important; }
           .task-card .photo-label { font-size: 8px !important; margin-bottom: 4px !important; }
-          .task-card img { max-height: 110px !important; }
+          .task-card img { max-height: none !important; }
+          .task-card .photo-grid { grid-template-columns: repeat(2, 46mm) !important; }
           .task-card .photo-grid { gap: 8px !important; margin-top: 8px !important; }
         }
       `}</style>
@@ -113,7 +109,7 @@ export default async function WorkOrderPage({
         </div>
 
         {/* ===== PAGE 1: Work Order Detail ===== */}
-        <div className="paper page-break relative rounded-lg border border-[#E9EAEB] bg-white p-10 print:rounded-none print:border-0 ">
+        <div className="paper doc-page1 relative rounded-lg border border-[#E9EAEB] bg-white p-10 print:rounded-none print:border-0 ">
           {/* Header */}
           <div className="flex items-end justify-between gap-6">
             <div>
@@ -207,7 +203,7 @@ export default async function WorkOrderPage({
           </div>
 
           {/* Signature section */}
-          <div className="signature-block mt-10 grid grid-cols-2 gap-16">
+          <div className="doc-push signature-block mt-10 grid grid-cols-2 gap-16">
             <div>
               <p className="text-xs font-semibold uppercase tracking-widest text-[#A4A7AE]">Diketahui oleh</p>
               <div className="mt-10 border-t border-[#414651] pt-2">
@@ -277,7 +273,7 @@ export default async function WorkOrderPage({
                                   </p>
                                   <div className="overflow-hidden rounded-lg border border-[#E9EAEB]">
                                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                                    <img src={task.photoUrl} alt="Foto before" className="w-full object-cover" style={{ maxHeight: 200 }} />
+                                    <img src={task.photoUrl} alt="Foto before" className="aspect-square w-full object-cover" />
                                   </div>
                                 </div>
                               )}
@@ -288,7 +284,7 @@ export default async function WorkOrderPage({
                                   </p>
                                   <div className="overflow-hidden rounded-lg border border-[#ABEFC6]">
                                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                                    <img src={task.photoAfterUrl} alt="Foto after" className="w-full object-cover" style={{ maxHeight: 200 }} />
+                                    <img src={task.photoAfterUrl} alt="Foto after" className="aspect-square w-full object-cover" />
                                   </div>
                                 </div>
                               )}

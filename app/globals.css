@@ -392,3 +392,17 @@ html.dark .skeleton .bg-\[\#E9EAEB\] { background-image: linear-gradient(90deg, 
 @media (prefers-reduced-motion: reduce) {
   .stagger > * { animation: none; }
 }
+
+/* Cetak dokumen (invoice / work order): halaman 1 setinggi satu A4, blok total/tanda tangan turun ke bawah.
+   100vh saat print = tinggi area halaman (ikut margin printer kalau browser menambahkannya). */
+@media print {
+  .doc-page1 { display: flex; flex-direction: column; min-height: calc(100vh - 2px); box-sizing: border-box; }
+  .doc-page1 > .doc-push { margin-top: auto !important; padding-top: 16px; }
+  /* Detail pengerjaan selalu mulai di halaman baru (hanya kalau ada) */
+  .doc-page1 ~ * { break-before: page; page-break-before: always; }
+}
+
+/* iOS Safari men-zoom halaman saat input < 16px disentuh (dan tidak kembali). 16px di layar sentuh mencegahnya. */
+@media (hover: none) {
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; }
+}

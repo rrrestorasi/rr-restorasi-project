@@ -1,4 +1,5 @@
 import { CountUp } from "@/components/admin/motion"
+import { InfoTip } from "@/components/admin/info-tip"
 import { EmptyState } from "@/components/admin/empty-state"
 import Link from "next/link"
 import { Car, CircleCheck, Wallet, Banknote, Clock, ClipboardList, ArrowUpRight, ArrowDownRight, Info, type LucideIcon } from "lucide-react"
@@ -216,15 +217,10 @@ function Kpi({ tone, label, hint, icon: Icon, value, unit, now, prev, compare, s
           <Icon size={15} />
         </span>
         <p className="text-xs font-medium text-[#535862]">{label}</p>
-        <span className="group relative ml-auto">
-          <button type="button" aria-label={`Info ${label}`} className="rounded-full p-0.5 text-[#A4A7AE] hover:text-[#414651] focus:text-[#414651] focus:outline-none">
-            <Info size={14} />
-          </button>
-          <span role="tooltip" className="pointer-events-none absolute right-0 top-full z-20 mt-1.5 w-56 rounded-lg border border-[#E9EAEB] bg-white px-3 py-2 text-xs leading-relaxed text-[#414651] opacity-0 transition duration-150 group-focus-within:opacity-100 group-hover:opacity-100">
-            {hint}
+        <InfoTip label={label}>
+          {hint}
             <span className="mt-1 block text-[#98A2B3]">Dibanding periode lalu sampai tanggal yang sama.</span>
-          </span>
-        </span>
+        </InfoTip>
       </div>
       <div className="mt-3 flex items-end justify-between gap-2">
         {/* Font follows the card width so the amount stays on one line. */}

@@ -88,16 +88,7 @@ export default async function InvoicePage({
       <style>{`
         @page { size: A4; margin: 0; }
         @media print {
-          * { visibility: hidden; }
-          #invoice-root, #invoice-root * { visibility: visible; }
-          #invoice-root {
-            position: absolute;
-            left: 0;
-            top: 0;
-            width: 100%;
-            padding: 0; max-width: none; /* margin cukup dari p-10 kertas, sama seperti preview */
-            box-sizing: border-box;
-          }
+          #invoice-root { width: auto; max-width: none; padding: 0; }
           .print-hide { display: none !important; }
           .page-break { break-after: page; page-break-after: always; }
           .task-card { break-inside: avoid; page-break-inside: avoid; }
@@ -119,7 +110,8 @@ export default async function InvoicePage({
           .task-card .task-badge { font-size: 9px !important; padding: 1px 6px !important; }
           .task-card .task-price { font-size: 11px !important; margin-top: 4px !important; }
           .task-card .photo-label { font-size: 8px !important; margin-bottom: 4px !important; }
-          .task-card img { max-height: 110px !important; }
+          .task-card img { max-height: none !important; }
+          .task-card .photo-grid { grid-template-columns: repeat(2, 46mm) !important; }
           .task-card .photo-grid { gap: 8px !important; margin-top: 8px !important; }
           .task-list > * + * { margin-top: 12px !important; }
         }
@@ -149,7 +141,7 @@ export default async function InvoicePage({
         <DocWatermark src={unit.regional === "BALI" ? "/logo-bali.png" : undefined} print />
 
         {/* ===== PAGE 1: Detail & Payment ===== */}
-        <div className="paper page-break relative rounded-lg border border-[#E9EAEB] bg-white p-10 print:rounded-none print:border-0 ">
+        <div className="paper doc-page1 relative rounded-lg border border-[#E9EAEB] bg-white p-10 print:rounded-none print:border-0 ">
           <DocWatermark src={unit.regional === "BALI" ? "/logo-bali.png" : undefined} />
           {/* Header — logo left, invoice copy right */}
           <div className="flex items-start justify-between gap-6">
@@ -248,7 +240,7 @@ export default async function InvoicePage({
           </div>
 
           {/* Payment summary — flows naturally, no forced break */}
-          <div className="payment-block mt-6">
+          <div className="doc-push payment-block mt-6">
             <div className="border-t border-[#E9EAEB] pt-4">
               <div className="payment-summary-rows space-y-2.5">
                 <SummaryRow label="Subtotal" value={rupiah(subtotal)} />
@@ -353,7 +345,7 @@ export default async function InvoicePage({
                                   </p>
                                   <div className="overflow-hidden rounded-lg border border-[#E9EAEB]">
                                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                                    <img src={task.photoUrl} alt="Foto before" className="w-full object-cover" style={{ maxHeight: 200 }} />
+                                    <img src={task.photoUrl} alt="Foto before" className="aspect-square w-full object-cover" />
                                   </div>
                                 </div>
                               )}
@@ -364,7 +356,7 @@ export default async function InvoicePage({
                                   </p>
                                   <div className="overflow-hidden rounded-lg border border-[#ABEFC6]">
                                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                                    <img src={task.photoAfterUrl} alt="Foto after" className="w-full object-cover" style={{ maxHeight: 200 }} />
+                                    <img src={task.photoAfterUrl} alt="Foto after" className="aspect-square w-full object-cover" />
                                   </div>
                                 </div>
                               )}
