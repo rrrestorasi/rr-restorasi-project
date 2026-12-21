@@ -14,6 +14,12 @@ export function DocPages() {
     const foot = ref.current?.parentElement
     const page = foot?.closest<HTMLElement>(".doc-page1")
     if (!foot || !page) return
+    // Safari/iOS (WebKit) memakai margin & skala cetak sendiri yang tidak bisa diukur dari JS:
+    // di sana footer cukup mengalir setelah item, didorong ke bawah hanya kalau semuanya muat 1 halaman (CSS).
+    if (navigator.vendor === "Apple Computer, Inc.") {
+      page.setAttribute("data-flow", "css")
+      return
+    }
     const rows = [...page.querySelectorAll<HTMLElement>("tbody > tr")]
     const thead = page.querySelector<HTMLElement>("thead")
 

@@ -398,6 +398,10 @@ html.dark .skeleton .bg-\[\#E9EAEB\] { background-image: linear-gradient(90deg, 
 @media print {
   /* Footer (total / tanda tangan) diletakkan DocPages tepat di dasar halaman terakhir item. */
   .doc-page1 [data-break] { break-before: page; page-break-before: always; }
+  /* Safari: min-height ±1 A4 (lebar × √2, dengan cadangan) — muat 1 halaman → footer di bawah, kalau tidak → ikut alur */
+  :has(> .doc-page1[data-flow="css"]) { container-type: inline-size; }
+  .doc-page1[data-flow="css"] { display: flex; flex-direction: column; min-height: calc(141.42cqw * 0.92); }
+  .doc-page1[data-flow="css"] > .doc-push { margin-top: auto !important; padding-top: 24px; }
   .doc-page1 > .doc-push { margin-top: var(--gap, 24px) !important; padding-top: 0; }
   /* Detail pengerjaan selalu mulai di halaman baru (hanya kalau ada) */
   .doc-page1 ~ * { break-before: page; page-break-before: always; }
