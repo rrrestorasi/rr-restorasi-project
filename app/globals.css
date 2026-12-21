@@ -428,3 +428,9 @@ html.dark .pop-overlay > * { background-color: #0a0a0a !important; }
 @keyframes slide-shimmer { from { background-position: 100% 0; } to { background-position: -150% 0; } }
 @media (prefers-reduced-motion: reduce) { .slide-shimmer { animation: none; } }
 html.dark [data-no-sheet-drag] { background: #2a1212; --tw-ring-color: #4a1d1d; }
+
+/* Toast urungkan hapus: masuk dari bawah, garis waktu 3 detik menyusut */
+.toast-in { animation: toast-in .3s cubic-bezier(.2,0,0,1); }
+@keyframes toast-in { from { transform: translateY(16px); opacity: 0; } }
+.toast-timer { transform-origin: left; animation: toast-timer 3s linear forwards; }
+@keyframes toast-timer { to { transform: scaleX(0); } }

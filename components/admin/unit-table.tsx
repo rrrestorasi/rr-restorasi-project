@@ -6,7 +6,7 @@ import { SlideConfirm } from "@/components/admin/slide-confirm"
 import { useSetParam } from "@/components/admin/unit-list-controls"
 import type { UnitSort } from "@/lib/db/unit-sort"
 
-import { useRef, useState, useTransition } from "react"
+import { useEffect, useRef, useState, useTransition } from "react"
 import { useFlip } from "@/components/admin/motion"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -52,20 +52,64 @@ export function UnitTable({ data, page, totalPages, showRegional, searching, sor
   const [deleteTarget, setDeleteTarget] = useState<AdminUnit | null>(null)
   const [previewUnit, setPreviewUnit] = useState<AdminUnit | null>(null)
 
-  function confirmDelete() {
-    if (!deleteTarget) return
+  // Hapus ditunda 3 detik supaya bisa diurungkan; unit disembunyikan dulu.
+  const [undo, setUndo] = useState<AdminUnit | null>(null)
+  const undoTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const pendingDelete = useRef<AdminUnit | null>(null)
+
+  function commitDelete() {
+    clearTimeout(undoTimer.current)
+    const unit = pendingDelete.current
+    pendingDelete.current = null
+    setUndo(null)
+    if (!unit) return
     startTransition(async () => {
-      const result = await deleteUnitAction(deleteTarget.id)
-      setDeleteTarget(null)
+      const result = await deleteUnitAction(unit.id)
       if (!result.success) {
         alert(result.error)
+        setHidden((h) => h.filter((id) => id !== unit.id))
         return
       }
       router.refresh()
     })
   }
+  const [hidden, setHidden] = useState<string[]>([])
 
-  const filtered = data
+  function confirmDelete() {
+    if (!deleteTarget) return
+    commitDelete() // hapus sebelumnya yang masih menunggu langsung dijalankan
+    pendingDelete.current = deleteTarget
+    setHidden((h) => [...h, deleteTarget.id])
+    setUndo(deleteTarget)
+    setDeleteTarget(null)
+    undoTimer.current = setTimeout(commitDelete, 3000)
+  }
+
+  function undoDelete() {
+    clearTimeout(undoTimer.current)
+    const unit = pendingDelete.current
+    pendingDelete.current = null
+    setUndo(null)
+    if (unit) setHidden((h) => h.filter((id) => id !== unit.id))
+  }
+
+  // Pindah halaman / tutup tab sebelum 3 detik: hapus tetap dijalankan.
+  useEffect(() => {
+    const flush = () => {
+      const unit = pendingDelete.current
+      if (!unit) return
+      pendingDelete.current = null
+      clearTimeout(undoTimer.current)
+      void deleteUnitAction(unit.id)
+    }
+    addEventListener("pagehide", flush)
+    return () => {
+      removeEventListener("pagehide", flush)
+      flush()
+    }
+  }, [])
+
+  const filtered = data.filter((u) => !hidden.includes(u.id))
   const tableRef = useRef<HTMLTableSectionElement>(null)
   const cardsRef = useRef<HTMLDivElement>(null)
   const order = filtered.map((u) => u.id).join()
@@ -272,6 +316,20 @@ export function UnitTable({ data, page, totalPages, showRegional, searching, sor
       )}
 
       {/* Delete confirmation modal */}
+      {undo && (
+        <div role="status" className="toast-in fixed inset-x-4 bottom-[calc(92px+env(safe-area-inset-bottom))] z-50 mx-auto max-w-sm overflow-hidden rounded-2xl bg-[#181D27] text-white shadow-xl lg:bottom-6">
+          <div className="flex items-center gap-3 px-4 py-3">
+            <p className="min-w-0 flex-1 truncate text-sm">
+              <span className="font-semibold">{undo.unitBrand} {undo.unitModel}</span> dihapus
+            </p>
+            <button onClick={undoDelete} className="shrink-0 rounded-full bg-white/15 px-3 py-1.5 text-sm font-semibold hover:bg-white/25">
+              Urungkan
+            </button>
+          </div>
+          <div key={undo.id} className="toast-timer h-1 bg-white/40" />
+        </div>
+      )}
+
       {deleteTarget && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4 pop-overlay"
