@@ -40,6 +40,8 @@ model WorkshopUnit {
   receiptId       String?          @unique
   receipt         Receipt?         @relation(fields: [receiptId], references: [id], onDelete: Restrict)
 
+  @@index([regional, entryDate])
+  @@index([createdAt])
   @@map("workshop_units")
 }
 
@@ -53,6 +55,7 @@ model UnitAdjustment {
   order     Int            @default(0)
   createdAt DateTime       @default(now())
 
+  @@index([unitId])
   @@map("unit_adjustments")
 }
 
@@ -69,6 +72,7 @@ model UnitTask {
   updatedAt     DateTime     @updatedAt
   unit          WorkshopUnit @relation(fields: [unitId], references: [id], onDelete: Cascade)
 
+  @@index([unitId])
   @@map("unit_tasks")
 }
 

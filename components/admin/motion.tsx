@@ -214,3 +214,86 @@ export function SwipeNav({ hrefs, index, children }: { hrefs: string[]; index: n
 
   return <div ref={box} onTouchStart={start} onTouchMove={move} onTouchEnd={end} onTouchCancel={end} style={{ touchAction: "pan-y pinch-zoom" }}>{children}</div>
 }
+
+/**
+ * Exaggeration untuk error: setiap pesan [role=alert] yang muncul membuat kolomnya bergoyang
+ * dan berbingkai merah (hilang saat diketik ulang); error tingkat form (mis. login gagal)
+ * menggoyang seluruh form. HP bergetar singkat bila didukung. Dipasang sekali di root layout.
+ */
+export function ErrorMotion() {
+  useEffect(() => {
+    const shake = (el: Element) => {
+      el.classList.remove("err-shake")
+      void (el as HTMLElement).offsetWidth // restart animasi
+      el.classList.add("err-shake")
+      el.addEventListener("animationend", () => el.classList.remove("err-shake"), { once: true })
+    }
+    const mo = new MutationObserver((records) => {
+      const alerts = new Set<Element>()
+      for (const r of records)
+        r.addedNodes.forEach((n) => {
+          if (!(n instanceof Element)) return
+          if (n.matches('[role="alert"]')) alerts.add(n)
+          n.querySelectorAll('[role="alert"]').forEach((a) => alerts.add(a))
+        })
+      if (!alerts.size) return
+      for (const a of alerts) {
+        if (!a.textContent?.trim() || a.closest("next-route-announcer")) continue
+        const box = a.parentElement
+        // Kolom tunggal di wadah yang sama = error per kolom; selain itu error tingkat form.
+        const fields = box ? box.querySelectorAll<HTMLElement>("input:not([type=hidden]), select, textarea") : []
+        const field = box && box.tagName !== "FORM" && fields.length === 1 ? fields[0] : null
+        if (field) {
+          shake(field)
+          field.classList.add("err-ring")
+          field.addEventListener("input", () => field.classList.remove("err-ring"), { once: true })
+        } else shake(a.closest("form") ?? a)
+      }
+      navigator.vibrate?.([30, 40, 30])
+    })
+    mo.observe(document.body, { childList: true, subtree: true })
+    return () => mo.disconnect()
+  }, [])
+  return null
+}
+
+/**
+ * Peak-end: momen penutup yang berkesan — hujan konfeti dari atas + kartu stempel di tengah layar
+ * (masuk memantul, garis centang tergambar, lalu memudar). Dipakai saat semua pengerjaan selesai
+ * dan saat unit lunas. Tidak menghalangi klik.
+ */
+export function celebrate({ title, sub, stamp }: { title: string; sub?: string; stamp?: boolean }) {
+  navigator.vibrate?.([20, 60, 40])
+  if (reduced()) return
+  const colors = ["#17B26A", "#2563eb", "#F79009", "#db2777", "#7c3aed"]
+  for (let i = 0; i < 70; i++) {
+    const p = document.createElement("span")
+    const x = Math.random() * innerWidth
+    Object.assign(p.style, {
+      position: "fixed", left: `${x}px`, top: "-12px", width: "7px", height: i % 3 ? "7px" : "3px", borderRadius: i % 4 ? "2px" : "50%",
+      background: colors[i % colors.length], pointerEvents: "none", zIndex: "100",
+    })
+    document.body.appendChild(p)
+    const drift = (Math.random() - 0.5) * 160
+    p.animate(
+      [{ transform: "translate(0,0) rotate(0)", opacity: 1 },
+       { transform: `translate(${drift}px, ${innerHeight * (0.7 + Math.random() * 0.4)}px) rotate(${Math.random() * 720}deg)`, opacity: 0.2 }],
+      { duration: 1400 + Math.random() * 900, delay: Math.random() * 250, easing: "cubic-bezier(.25,.5,.5,1)", fill: "backwards" },
+    ).onfinish = () => p.remove()
+  }
+  const card = document.createElement("div")
+  card.setAttribute("role", "status")
+  card.className = "celebrate-card"
+  card.innerHTML = `
+    <div class="celebrate-badge${stamp ? " is-stamp" : ""}">
+      ${stamp ? `<span>${title}</span>` : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`}
+    </div>
+    ${stamp ? "" : `<p class="celebrate-title"></p>`}
+    ${sub ? `<p class="celebrate-sub"></p>` : ""}`
+  const t = card.querySelector(".celebrate-title")
+  if (t) t.textContent = title
+  const s = card.querySelector(".celebrate-sub")
+  if (s) s.textContent = sub ?? ""
+  document.body.appendChild(card)
+  card.animate([{ opacity: 1 }, { opacity: 0, transform: "translate(-50%,-50%) scale(.96)" }], { duration: 350, delay: 1700, fill: "forwards", easing: "ease-in" }).onfinish = () => card.remove()
+}

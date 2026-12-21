@@ -165,7 +165,7 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
               className={inputClass}
             />
             {errors.taskName && (
-              <p className="mt-1 text-xs text-red-500">{errors.taskName.message}</p>
+              <p role="alert" className="mt-1 text-xs text-red-500">{errors.taskName.message}</p>
             )}
           </div>
 
@@ -283,7 +283,7 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
           )}
 
           {errors.photoUrl && (
-            <p className="mt-1 text-xs text-red-500">{errors.photoUrl.message}</p>
+            <p role="alert" className="mt-1 text-xs text-red-500">{errors.photoUrl.message}</p>
           )}
         </div>
 
@@ -349,7 +349,7 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
           )}
 
           {errors.photoAfterUrl && (
-            <p className="mt-1 text-xs text-red-500">{errors.photoAfterUrl.message}</p>
+            <p role="alert" className="mt-1 text-xs text-red-500">{errors.photoAfterUrl.message}</p>
           )}
         </div>
       </div>

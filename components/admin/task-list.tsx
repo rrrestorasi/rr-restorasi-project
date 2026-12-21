@@ -6,7 +6,7 @@ import { Wrench } from "lucide-react"
 import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { deleteTaskAction, markTaskCompleteAction } from "@/app/actions/tasks"
-import { burst } from "@/components/admin/motion"
+import { burst, celebrate } from "@/components/admin/motion"
 import { TaskStatusToggle } from "@/components/admin/task-status-toggle"
 import { TaskForm } from "@/components/admin/task-form"
 import { toEmbeddableUrl } from "@/lib/utils/gdrive"
@@ -94,7 +94,10 @@ export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperN
       alert(result.error)
       return
     }
-    burst(origin)
+    // Peak-end: pengerjaan terakhir selesai → perayaan besar, selain itu konfeti kecil
+    if (tasks.every((t) => t.id === completeTaskId || t.taskStatus === "COMPLETED"))
+      celebrate({ title: "Semua pengerjaan selesai!", sub: `${tasks.length} pengerjaan beres` })
+    else burst(origin)
     setCompleteTaskId(null)
     setPhotoAfterUrl(null)
     router.refresh()

@@ -232,7 +232,7 @@ function Field({
     <div>
       <label className="mb-1.5 block text-sm font-medium text-[#414651]">{label}</label>
       {children}
-      {error && <p className="mt-1 text-xs text-red-500">{error}</p>}
+      {error && <p role="alert" className="mt-1 text-xs text-red-500">{error}</p>}
     </div>
   )
 }

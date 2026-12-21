@@ -1,8 +1,7 @@
 import type { Metadata } from "next"
 import { Plus_Jakarta_Sans, Montserrat } from "next/font/google"
 import "./globals.css"
-import { SessionProvider } from "next-auth/react"
-import { Analytics } from "@vercel/analytics/next"
+import { ErrorMotion } from "@/components/admin/motion"
 
 const jakartaSans = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
@@ -41,8 +40,8 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem("theme"),e=document.documentElement;if(t==="dark")e.classList.add("dark");else if(t&&t!=="light")e.setAttribute("data-accent",t)}catch(e){}` }} />
       </head>
       <body className={`${jakartaSans.variable} ${montserrat.variable} font-[family-name:var(--font-jakarta)] antialiased`}>
-        <SessionProvider>{children}</SessionProvider>
-        <Analytics />
+        {children}
+        <ErrorMotion />
       </body>
     </html>
   )

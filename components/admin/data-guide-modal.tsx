@@ -61,7 +61,7 @@ function GuideSection({ title, rules, wrong, correct, examples }: {
           <XIcon />
           <div>
             <p className="text-xs font-semibold text-red-700 mb-0.5">Jangan</p>
-            <p className="text-sm text-red-600">{wrong}</p>
+            <p role="alert" className="text-sm text-red-600">{wrong}</p>
           </div>
         </div>
         <div className="flex items-start gap-2.5 px-3 py-2.5 bg-[#F0FDF4]">

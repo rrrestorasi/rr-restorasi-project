@@ -1,6 +1,6 @@
 "use client"
 
-import { burst } from "@/components/admin/motion"
+import { celebrate } from "@/components/admin/motion"
 
 import { useState, useTransition } from "react"
 import { PAYMENT_LABEL } from "@/lib/utils/payment"
@@ -88,7 +88,6 @@ export function PaymentForm({ unit, onBack, stepperMode }: PaymentFormProps) {
     paid === 0 ? "UNPAID" : paid >= totalPrice ? "PAID" : "PARTIAL"
 
   function handleSave() {
-    const origin = document.activeElement
     startTransition(async () => {
       const result = await updatePaymentAction(unit.id, {
         paymentMethod: method,
@@ -106,7 +105,7 @@ export function PaymentForm({ unit, onBack, stepperMode }: PaymentFormProps) {
         alert(result.error)
         return
       }
-      if (paid >= totalPrice && totalPrice > 0) burst(origin)
+      if (paid >= totalPrice && totalPrice > 0) celebrate({ title: "LUNAS", sub: rupiah(totalPrice), stamp: true })
       if (stepperMode) {
         setShowToast(true)
         setTimeout(() => router.push("/admin/units"), 1800)
