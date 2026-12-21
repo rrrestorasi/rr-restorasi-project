@@ -345,3 +345,12 @@ html.dark .skeleton .bg-\[\#E9EAEB\] { background-image: linear-gradient(90deg, 
   .spotlight { background-image: none; }
   .float-soft, .skeleton .bg-\[\#E9EAEB\] { animation: none; }
 }
+
+/* Dropdown: fade + sedikit geser saat buka/tutup (tetap ter-mount, disembunyikan pakai display) */
+.dropdown { transition: opacity .16s ease, transform .18s cubic-bezier(.2,0,0,1), display .18s allow-discrete; }
+.dropdown[data-open="false"] { display: none; opacity: 0; transform: translateY(-4px) scale(.98); }
+.dropdown.bottom-full[data-open="false"] { transform: translateY(4px) scale(.98); }
+@starting-style {
+  .dropdown[data-open="true"] { opacity: 0; transform: translateY(-4px) scale(.98); }
+  .dropdown.bottom-full[data-open="true"] { transform: translateY(4px) scale(.98); }
+}

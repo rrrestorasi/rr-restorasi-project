@@ -251,8 +251,7 @@ function ThemeMenu({ theme, onPick, compact }: { theme: ThemeId; onPick: (t: The
           </>
         )}
       </button>
-      {open && (
-        <ul role="listbox" aria-label="Tema" className={`absolute bg-white bottom-full left-0 z-30 mb-2 rounded-lg border border-[#E9EAEB] p-1.5 ${compact ? "w-44" : "right-0"}`}>
+        <ul role="listbox" aria-label="Tema" data-open={open} className={`dropdown absolute bg-white bottom-full left-0 z-30 mb-2 rounded-lg border border-[#E9EAEB] p-1.5 ${compact ? "w-44" : "right-0"}`}>
           {THEMES.map((t) => (
             <li key={t.id}>
               <button
@@ -269,7 +268,6 @@ function ThemeMenu({ theme, onPick, compact }: { theme: ThemeId; onPick: (t: The
             </li>
           ))}
         </ul>
-      )}
     </div>
   )
 }

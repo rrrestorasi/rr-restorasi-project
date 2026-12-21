@@ -55,8 +55,7 @@ export function MonthPicker({ value, max, onPick, emptyLabel, prefix, header, al
         {value ? <>{prefix && <span className="font-medium text-[#717680]">{prefix}</span>}{MONTHS_LONG[m - 1]} {y}</> : emptyLabel}
         <ChevronDown size={15} className={`text-[#717680] transition duration-200 ${open ? "rotate-180" : ""}`} />
       </button>
-      {open && (
-        <div className={`absolute bg-white left-0 top-full z-30 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-lg border border-[#E9EAEB] p-3 ${align === "end" ? "sm:left-auto sm:right-0" : ""}`}>
+        <div data-open={open} className={`dropdown absolute bg-white left-0 top-full z-30 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-lg border border-[#E9EAEB] p-3 ${align === "end" ? "sm:left-auto sm:right-0" : ""}`}>
           {header}
           <div className="mb-2 flex items-center justify-between">
             <button type="button" onClick={() => setYear(year - 1)} aria-label="Tahun sebelumnya" className="rounded-full p-1.5 text-[#535862] hover:bg-[#F5F5F7]">
@@ -96,7 +95,6 @@ export function MonthPicker({ value, max, onPick, emptyLabel, prefix, header, al
             </button>
           )}
         </div>
-      )}
     </div>
   )
 }

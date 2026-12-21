@@ -124,8 +124,7 @@ function PillSelect<T extends string>({ icon: Icon, label, options, value, activ
         {current.label}
         <ChevronDown size={15} className={`text-[#717680] transition duration-200 ${open ? "rotate-180" : ""}`} />
       </button>
-      {open && (
-        <ul role="listbox" aria-label={label} className="absolute bg-white left-0 top-full z-30 mt-2 w-60 rounded-lg border border-[#E9EAEB] p-1.5">
+        <ul role="listbox" aria-label={label} data-open={open} className="dropdown absolute bg-white left-0 top-full z-30 mt-2 w-60 rounded-lg border border-[#E9EAEB] p-1.5">
           {options.map((o) => (
             <li key={o.value}>
               <button
@@ -141,7 +140,6 @@ function PillSelect<T extends string>({ icon: Icon, label, options, value, activ
             </li>
           ))}
         </ul>
-      )}
     </div>
   )
 }
