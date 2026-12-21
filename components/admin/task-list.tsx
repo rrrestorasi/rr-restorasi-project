@@ -6,6 +6,7 @@ import { Wrench } from "lucide-react"
 import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { deleteTaskAction, markTaskCompleteAction } from "@/app/actions/tasks"
+import { burst } from "@/components/admin/motion"
 import { TaskStatusToggle } from "@/components/admin/task-status-toggle"
 import { TaskForm } from "@/components/admin/task-form"
 import { toEmbeddableUrl } from "@/lib/utils/gdrive"
@@ -85,6 +86,7 @@ export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperN
 
   async function handleConfirmComplete() {
     if (!completeTaskId) return
+    const origin = document.activeElement
     setIsConfirming(true)
     const result = await markTaskCompleteAction(completeTaskId, unitId, photoAfterUrl)
     setIsConfirming(false)
@@ -92,6 +94,7 @@ export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperN
       alert(result.error)
       return
     }
+    burst(origin)
     setCompleteTaskId(null)
     setPhotoAfterUrl(null)
     router.refresh()
@@ -264,7 +267,7 @@ export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperN
       {/* Foto After modal */}
       {completeTaskId && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4 pop-overlay"
           onClick={() => { setCompleteTaskId(null); setPhotoAfterUrl(null) }}
         >
           <div
@@ -351,7 +354,7 @@ export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperN
       {/* Done confirmation modal */}
       {showDoneConfirm && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4 pop-overlay"
           onClick={() => setShowDoneConfirm(false)}
         >
           <div
@@ -397,7 +400,7 @@ export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperN
       {/* Task preview modal */}
       {previewTask && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4 pop-overlay"
           onClick={() => setPreviewTask(null)}
         >
           <div

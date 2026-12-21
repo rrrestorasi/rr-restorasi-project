@@ -107,7 +107,7 @@ export function UnitForm({ unit, isSuperAdmin, defaultRegional, stepperMode, onS
       {/* Cancel confirmation modal */}
       {showCancelConfirm && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4 pop-overlay"
           onClick={() => setShowCancelConfirm(false)}
         >
           <div

@@ -1,6 +1,7 @@
 import { requireAuth } from "@/lib/session"
 import { scopedRegional } from "@/lib/permissions"
 import { getUnits } from "@/lib/db/units"
+import { SlidePill } from "@/components/admin/motion"
 import { UnitTable } from "@/components/admin/unit-table"
 import Link from "next/link"
 import { SearchInput } from "@/components/admin/search-input"
@@ -86,13 +87,15 @@ export default async function UnitsPage({
       {/* Toolbar: filters left, search right */}
       <div className="glass flex flex-col gap-2 rounded-3xl border border-white/70 p-1.5 lg:flex-row lg:rounded-full lg:items-center lg:justify-between">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <div className="flex gap-1">
+          <div className="relative flex gap-1">
+            <SlidePill />
             {STATUS_FILTERS.map((f) => {
               const isActive = activeStatus === f.value
               return (
                 <Link
                   key={f.value}
                   href={buildUnitsHref({ regional: activeRegional || undefined, status: f.value || undefined, ...keep })}
+                  aria-current={isActive ? "page" : undefined}
                   className={`flex-1 whitespace-nowrap rounded-full px-3 py-1.5 text-center text-sm font-semibold transition duration-200 sm:flex-none ${
                     isActive ? "bg-[#181D27] text-white" : "text-[#717680] hover:bg-white/60 hover:text-[#414651]"
                   }`}
@@ -105,13 +108,15 @@ export default async function UnitsPage({
           {isSuperAdmin && (
             <>
               <span className="hidden h-5 w-px bg-black/10 sm:block" />
-              <div className="flex gap-1 overflow-x-auto">
+              <div className="relative flex gap-1 overflow-x-auto">
+                <SlidePill className="bg-white ring-1 ring-black/5" />
                 {REGIONAL_FILTERS.map((f) => {
                   const isActive = activeRegional === f.value
                   return (
                     <Link
                       key={f.value}
                       href={buildUnitsHref({ regional: f.value || undefined, status: activeStatus || undefined, ...keep })}
+                      aria-current={isActive ? "page" : undefined}
                       className={`whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-semibold transition duration-200 ${
                         isActive ? "bg-white text-[#181D27] ring-1 ring-black/5" : "text-[#717680] hover:bg-white/60 hover:text-[#414651]"
                       }`}

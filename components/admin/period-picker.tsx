@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { useRouter } from "next/navigation"
+import { SlidePill } from "@/components/admin/motion"
 import { MonthPicker } from "@/components/admin/month-picker"
 import { PERIODS, type Period } from "@/lib/db/dashboard-periods"
 
@@ -13,7 +14,8 @@ export function PeriodPicker({ period, month, max }: { period: Period; month: st
       {period === "month" && (
         <MonthPicker value={month} max={max} onPick={(v) => v && router.push(`?period=month&m=${v}`, { scroll: false })} />
       )}
-      <nav className="glass inline-flex h-10 items-center rounded-full border border-white/70 p-1" aria-label="Periode">
+      <nav className="glass relative inline-flex h-10 items-center rounded-full border border-white/70 p-1" aria-label="Periode">
+        <SlidePill />
         {PERIODS.map((o) => (
           <Link
             key={o.value}

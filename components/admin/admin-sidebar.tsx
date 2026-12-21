@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
-import { LayoutDashboard, Car, ClipboardCheck, Users, Download, Menu, X, ChevronRight, ChevronDown, Check, Palette, PanelLeftClose, PanelLeftOpen, type LucideIcon } from "lucide-react"
+import { LayoutDashboard, Car, ClipboardCheck, Users, Download,  ChevronRight, ChevronDown, Check, Palette, PanelLeftClose, PanelLeftOpen, type LucideIcon } from "lucide-react"
 
 interface AdminSidebarProps {
   userName: string
@@ -47,10 +47,26 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin, defaultCollaps
     setCollapsed(next)
     document.cookie = `sidebar=${next ? "collapsed" : "expanded"}; path=/; max-age=31536000; samesite=lax`
   }
+  // Titik klik terakhir, jadi pusat lingkaran saat ganti tema.
+  const tap = useRef({ x: 0, y: 0 })
+  useEffect(() => {
+    const down = (e: PointerEvent) => { tap.current = { x: e.clientX, y: e.clientY } }
+    document.addEventListener("pointerdown", down, { passive: true })
+    return () => document.removeEventListener("pointerdown", down)
+  }, [])
   function pickTheme(t: ThemeId) {
     setTheme(t)
-    applyTheme(t)
     try { localStorage.setItem("theme", t) } catch {}
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } }
+    if (!doc.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return applyTheme(t)
+    const { x, y } = tap.current
+    const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
+    doc.startViewTransition(() => applyTheme(t)).ready.then(() => {
+      document.documentElement.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+        { duration: 500, easing: "cubic-bezier(.2,0,0,1)", pseudoElement: "::view-transition-new(root)" },
+      )
+    })
   }
   const pathname = usePathname()
 
@@ -161,10 +177,11 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin, defaultCollaps
         </Link>
         <button
           onClick={() => setOpen(true)}
-          className="rounded-lg p-2 text-[#414651] hover:bg-[#F6F6F6]"
+          className="burger rounded-lg p-2.5 text-[#414651] hover:bg-[#F6F6F6]"
           aria-label="Buka menu"
+          aria-expanded={open}
         >
-          <Menu size={20} />
+          <span /><span /><span />
         </button>
       </header>
 
@@ -173,22 +190,21 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin, defaultCollaps
         {renderNav(collapsed)}
       </aside>
 
-      {/* Mobile drawer */}
-      {open && (
-        <div className="fixed inset-0 z-50 lg:hidden print:hidden">
-          <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 w-72 glass-strong">
-            <button
-              onClick={() => setOpen(false)}
-              className="absolute right-3 top-5 rounded-lg p-2 text-[#414651] hover:bg-[#F6F6F6]"
-              aria-label="Tutup menu"
-            >
-              <X size={20} />
-            </button>
-            {renderNav(false)}
-          </aside>
-        </div>
-      )}
+      {/* Mobile drawer: selalu ter-mount, buka/tutup pakai transition supaya bisa disela di tengah animasi */}
+      <div className={`fixed inset-0 z-50 lg:hidden print:hidden ${open ? "" : "pointer-events-none"}`} inert={!open}>
+        <div className={`absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0"}`} onClick={() => setOpen(false)} />
+        <aside className={`absolute inset-y-0 left-0 w-72 glass-strong transition-transform duration-300 ease-[cubic-bezier(.2,0,0,1)] ${open ? "translate-x-0" : "-translate-x-full"}`}>
+          <button
+            onClick={() => setOpen(false)}
+            className="burger absolute right-3 top-5 rounded-lg p-2.5 text-[#414651] hover:bg-[#F6F6F6]"
+            aria-label="Tutup menu"
+            aria-expanded={open}
+          >
+            <span /><span /><span />
+          </button>
+          {renderNav(false)}
+        </aside>
+      </div>
     </>
   )
 }

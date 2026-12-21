@@ -1,3 +1,4 @@
+import { CountUp } from "@/components/admin/motion"
 import { EmptyState } from "@/components/admin/empty-state"
 import Link from "next/link"
 import { Car, CircleCheck, Wallet, Banknote, Clock, ClipboardList, ArrowUpRight, ArrowDownRight, Info, type LucideIcon } from "lucide-react"
@@ -178,7 +179,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 /* ---------- building blocks ---------- */
 
 function Card({ children, className = "", flush }: { children: React.ReactNode; className?: string; flush?: boolean }) {
-  return <div className={`glass rounded-lg border border-white/70 ${flush ? "pb-2" : "p-5"} ${className}`}>{children}</div>
+  return <div className={`glass spotlight rounded-lg border border-white/70 ${flush ? "pb-2" : "p-5"} ${className}`}>{children}</div>
 }
 
 function CardHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: React.ReactNode }) {
@@ -229,7 +230,7 @@ function Kpi({ tone, label, hint, icon: Icon, value, unit, now, prev, compare, s
         {/* Font follows the card width so the amount stays on one line. */}
         <div className="@container min-w-0 flex-1">
           <p className="whitespace-nowrap text-[clamp(1rem,15cqi,1.5rem)] font-semibold tabular-nums tracking-tight text-[#181D27]">
-            {value}
+            <CountUp text={value} />
             {unit && <span className="ml-1 text-xs font-normal text-[#717680]">{unit}</span>}
           </p>
         </div>

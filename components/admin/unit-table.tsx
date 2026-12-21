@@ -5,7 +5,8 @@ import { SearchX, Car, ArrowDown, ArrowUp, ArrowDownUp } from "lucide-react"
 import { useSetParam } from "@/components/admin/unit-list-controls"
 import type { UnitSort } from "@/lib/db/unit-sort"
 
-import { useState, useTransition } from "react"
+import { useRef, useState, useTransition } from "react"
+import { useFlip } from "@/components/admin/motion"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { deleteUnitAction } from "@/app/actions/units"
@@ -64,6 +65,11 @@ export function UnitTable({ data, page, totalPages, showRegional, searching, sor
   }
 
   const filtered = data
+  const tableRef = useRef<HTMLTableSectionElement>(null)
+  const cardsRef = useRef<HTMLDivElement>(null)
+  const order = filtered.map((u) => u.id).join()
+  useFlip(tableRef, order)
+  useFlip(cardsRef, order)
   const empty = searching
     ? <EmptyState icon={SearchX} title="Tidak ada unit yang cocok" hint="Coba nopol, nama pemilik, atau merek lain" />
     : <EmptyState icon={Car} title="Belum ada unit" hint="Unit yang ditambahkan akan muncul di sini" />
@@ -88,7 +94,7 @@ export function UnitTable({ data, page, totalPages, showRegional, searching, sor
               <th className="px-4 py-2.5" />
             </tr>
           </thead>
-          <tbody>
+          <tbody ref={tableRef}>
             {filtered.length === 0 && (
               <tr>
                 <td colSpan={showRegional ? 10 : 9}>{empty}</td>
@@ -97,6 +103,7 @@ export function UnitTable({ data, page, totalPages, showRegional, searching, sor
             {filtered.map((unit) => (
               <tr
                 key={unit.id}
+                data-flip={unit.id}
                 className="border-b border-black/5 transition duration-200 last:border-0 hover:bg-white/60"
               >
                 <td className="px-4 py-3 text-sm font-medium text-[#181D27]">
@@ -172,7 +179,7 @@ export function UnitTable({ data, page, totalPages, showRegional, searching, sor
       </div>
 
       {/* Mobile/tablet cards */}
-      <div className="space-y-3 md:hidden">
+      <div ref={cardsRef} className="space-y-3 md:hidden">
         {filtered.length === 0 && (
           empty
         )}
@@ -192,7 +199,7 @@ export function UnitTable({ data, page, totalPages, showRegional, searching, sor
       {/* Task preview modal */}
       {previewUnit && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4 pop-overlay"
           onClick={() => setPreviewUnit(null)}
         >
           <div
@@ -266,7 +273,7 @@ export function UnitTable({ data, page, totalPages, showRegional, searching, sor
       {/* Delete confirmation modal */}
       {deleteTarget && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4 pop-overlay"
           onClick={() => !isPending && setDeleteTarget(null)}
         >
           <div
@@ -372,7 +379,7 @@ function MobileUnitCard({ unit, regional, onPreview, onDelete }: {
   const pill = "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#D5D7DA] bg-white pl-2 pr-2.5 pt-px pb-[3px] text-xs font-medium text-[#414651]"
   const icon = "rounded-full p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
   return (
-    <div className="glass rounded-lg border border-[#E9EAEB] p-4">
+    <div data-flip={unit.id} className="glass rounded-lg border border-[#E9EAEB] p-4">
       <div className="flex items-start justify-between gap-3">
         <p className="line-clamp-2 min-w-0 font-semibold leading-snug text-[#181D27]">
           {unit.unitBrand} {unit.unitModel}
@@ -417,7 +424,7 @@ function MobileUnitCard({ unit, regional, onPreview, onDelete }: {
           <span className="font-medium text-[#414651] hover:underline">{done}/{total} selesai</span>
         </div>
         <div className="relative h-2 overflow-hidden rounded-full bg-[#E9EAEB]">
-          <div className="absolute inset-y-0 left-0 rounded-full bg-[#17B26A]" style={{ width: total ? `${(done / total) * 100}%` : "0%" }} />
+          <div className="bar-grow absolute inset-y-0 left-0 rounded-full bg-[#17B26A]" style={{ width: total ? `${(done / total) * 100}%` : "0%" }} />
         </div>
       </button>
 

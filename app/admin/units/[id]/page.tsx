@@ -105,7 +105,7 @@ export default async function UnitDetailPage({
             </div>
             <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#E9EAEB]">
               <div
-                className="h-full rounded-full bg-[#17B26A]"
+                className="bar-grow h-full rounded-full bg-[#17B26A]"
                 style={{ width: `${Math.min(100, (unit.paidAmount / totalPrice) * 100)}%` }}
               />
             </div>

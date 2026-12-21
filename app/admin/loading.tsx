@@ -1,6 +1,6 @@
 export default function AdminLoading() {
   return (
-    <div className="space-y-6 animate-pulse">
+    <div className="skeleton space-y-6">
       <div className="flex items-start justify-between">
         <div className="space-y-2">
           <div className="h-7 w-48 rounded-lg bg-[#E9EAEB]" />

@@ -43,7 +43,13 @@ export function TaskStatusToggle({ taskId, unitId, status, onRequestComplete }: 
           : "border-[#FEDF89] bg-[#FFFAEB] text-[#B54708] hover:bg-[#fef3c7]"
       }`}
     >
-      <span className={`h-1.5 w-1.5 rounded-full ${isCompleted ? "bg-[#17B26A]" : "bg-[#F79009]"}`} />
+      {isCompleted ? (
+        <svg className="draw-check -mx-0.5" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden>
+          <path d="M2.5 6.5l2.3 2.2L9.5 3.5" stroke="#17B26A" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      ) : (
+        <span className="h-1.5 w-1.5 rounded-full bg-[#F79009]" />
+      )}
       {isCompleted ? "Selesai" : "Dalam Proses"}
     </button>
   )
