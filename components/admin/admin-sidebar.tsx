@@ -130,28 +130,33 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin, defaultCollaps
 
   const renderNav = (compact: boolean) => (
     <div className="flex h-full flex-col">
-      <div className={`flex h-16 items-center ${compact ? "justify-center" : "justify-between pl-5 pr-3"}`}>
-        {!compact && (
-          <Link href="/admin/dashboard" onClick={() => setOpen(false)}>
-            <Image src="/logo.png" alt="RR Restorasi" width={124} height={32} priority />
-          </Link>
-        )}
+      {/* Struktur sama untuk lebar & ciut — hanya lebar/opacity yang beranimasi, ikon tidak melompat */}
+      <div className="flex h-16 items-center justify-between pl-[21px] pr-[21px] lg:pr-3 [[data-compact=true]_&]:pr-[21px]">
+        <Link href="/admin/dashboard" onClick={() => setOpen(false)} tabIndex={compact ? -1 : undefined} aria-hidden={compact || undefined} className="sb-label sb-logo block w-[124px] shrink overflow-hidden">
+          <Image src="/logo.png" alt="RR Restorasi" width={124} height={32} priority className="max-w-none" />
+        </Link>
         <button
           onClick={toggleCollapsed}
           aria-label={compact ? "Lebarkan sidebar" : "Ciutkan sidebar"}
           title={compact ? "Lebarkan sidebar" : "Ciutkan sidebar"}
           className="hidden rounded-lg p-2 text-[#717680] hover:bg-[#F5F5F7] hover:text-[#181D27] lg:block"
         >
-          {compact ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+          <span className="relative block h-[18px] w-[18px]">
+            <PanelLeftClose size={18} className={`absolute inset-0 transition duration-300 ease-[cubic-bezier(.2,0,0,1)] ${compact ? "rotate-180 scale-50 opacity-0" : ""}`} />
+            <PanelLeftOpen size={18} className={`absolute inset-0 transition duration-300 ease-[cubic-bezier(.2,0,0,1)] ${compact ? "" : "-rotate-180 scale-50 opacity-0"}`} />
+          </span>
         </button>
       </div>
 
       <nav className="flex-1 space-y-6 overflow-y-auto px-3 pt-3">
         {groups.map((g) => (
           <div key={g.title || "main"}>
-            {g.title && (compact
-              ? <hr className="mx-2 border-[#E9EAEB]" />
-              : <p className="px-3 text-[11px] font-semibold uppercase tracking-widest text-[#A4A7AE]">{g.title}</p>)}
+            {g.title && (
+              <div className="relative h-4">
+                <p className="sb-label overflow-hidden whitespace-nowrap px-3 text-[11px] font-semibold uppercase tracking-widest text-[#A4A7AE]">{g.title}</p>
+                <hr className="sb-rule absolute inset-x-2 top-2 border-[#E9EAEB]" />
+              </div>
+            )}
             <div className={`space-y-1 ${g.title ? "mt-2" : ""}`}>
               {g.links.map(({ href, label, icon: Icon }) => {
                 const active = isActive(href)
@@ -162,14 +167,14 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin, defaultCollaps
                     onClick={() => setOpen(false)}
                     title={compact ? label : undefined}
                     aria-label={compact ? label : undefined}
-                    className={`flex items-center gap-3 rounded-full py-4 text-sm font-semibold transition duration-200 ${compact ? "justify-center px-0" : "px-4"} ${
+                    className={`flex items-center gap-3 overflow-hidden rounded-full py-4 pl-[17px] pr-4 text-sm font-semibold transition-colors duration-200 ${
                       active
                         ? "bg-[#181D27] text-white"
                         : "text-[#535862] hover:bg-[#F5F5F7] hover:text-[#181D27]"
                     }`}
                   >
                     <Icon size={18} strokeWidth={2} className="shrink-0" />
-                    {!compact && label}
+                    <span className="sb-label whitespace-nowrap">{label}</span>
                   </Link>
                 )
               })}
@@ -184,18 +189,14 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin, defaultCollaps
           href="/admin/profile"
           onClick={() => setOpen(false)}
           title={compact ? userName : undefined}
-          className={`flex items-center gap-3 rounded-full border border-[#E9EAEB] bg-[#FAFAFA] py-2 hover:bg-[#F5F5F7] ${compact ? "justify-center px-0" : "pl-2 pr-3"}`}
+          className="flex items-center gap-3 overflow-hidden rounded-full border border-[#E9EAEB] bg-[#FAFAFA] py-2 pl-2 pr-3 hover:bg-[#F5F5F7]"
         >
           <Image src="/avatar-admin.webp" alt={compact ? userName : ""} width={36} height={36} className="h-9 w-9 shrink-0 rounded-full object-cover" />
-          {!compact && (
-            <>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-[#181D27]">{userName}</p>
-                <p className="truncate text-xs text-[#717680]">{roleLabel}</p>
-              </div>
-              <ChevronRight size={16} className="text-[#A4A7AE]" />
-            </>
-          )}
+          <div className="sb-label min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold text-[#181D27]">{userName}</p>
+            <p className="truncate text-xs text-[#717680]">{roleLabel}</p>
+          </div>
+          <ChevronRight size={16} className="sb-label shrink-0 text-[#A4A7AE]" />
         </Link>
       </div>
     </div>
@@ -219,7 +220,7 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin, defaultCollaps
       </header>
 
       {/* Desktop sidebar */}
-      <aside className={`sticky top-0 hidden h-dvh shrink-0 border-r border-white/60 glass transition-[width] duration-200 lg:block print:hidden ${collapsed ? "w-[76px]" : "w-60"}`}>
+      <aside data-compact={collapsed} className={`sticky top-0 hidden h-dvh shrink-0 overflow-hidden border-r border-white/60 glass transition-[width] duration-300 ease-[cubic-bezier(.2,0,0,1)] lg:block print:hidden ${collapsed ? "w-[76px]" : "w-60"}`}>
         {renderNav(collapsed)}
       </aside>
 
@@ -270,19 +271,17 @@ function ThemeMenu({ theme, onPick, compact }: { theme: ThemeId; onPick: (t: The
         aria-expanded={open}
         aria-label={compact ? `Tema: ${current.label}` : undefined}
         title={compact ? `Tema: ${current.label}` : undefined}
-        className={`flex w-full items-center gap-3 rounded-full py-3 text-sm font-semibold text-[#535862] hover:bg-[#F5F5F7] hover:text-[#181D27] ${compact ? "justify-center px-0" : "px-4"}`}
+        className="flex w-full items-center gap-3 overflow-hidden rounded-full py-3 pl-[17px] pr-4 text-sm font-semibold text-[#535862] hover:bg-[#F5F5F7] hover:text-[#181D27]"
       >
         <Palette size={18} className="shrink-0" />
-        {!compact && (
-          <>
-            <span className="flex-1 text-left">Tema</span>
-            <span className="flex items-center gap-1.5 text-xs font-medium text-[#717680]">
-              <span className="h-3.5 w-3.5 rounded-full border border-black/10" style={{ background: current.swatch }} />
-              {current.label}
-            </span>
-            <ChevronDown size={14} className={`text-[#A4A7AE] transition duration-200 ${open ? "rotate-180" : ""}`} />
-          </>
-        )}
+        <span className="sb-label flex flex-1 items-center gap-1.5 whitespace-nowrap">
+          <span className="flex-1 text-left">Tema</span>
+          <span className="flex items-center gap-1.5 text-xs font-medium text-[#717680]">
+            <span className="h-3.5 w-3.5 rounded-full border border-black/10" style={{ background: current.swatch }} />
+            {current.label}
+          </span>
+          <ChevronDown size={14} className={`text-[#A4A7AE] transition duration-200 ${open ? "rotate-180" : ""}`} />
+        </span>
       </button>
         <ul role="listbox" aria-label="Tema" data-open={open} className={`dropdown absolute bg-white bottom-full left-0 z-30 mb-2 rounded-lg border border-[#E9EAEB] p-1.5 ${compact ? "w-44" : "right-0"}`}>
           {THEMES.map((t) => (

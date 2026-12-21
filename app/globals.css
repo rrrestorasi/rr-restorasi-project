@@ -438,3 +438,11 @@ html.dark [data-no-sheet-drag] { background: #2a1212; --tw-ring-color: #4a1d1d; 
 @keyframes toast-in { from { transform: translateY(16px); opacity: 0; } }
 .toast-timer { transform-origin: left; animation: toast-timer 3s linear forwards; }
 @keyframes toast-timer { to { transform: scaleX(0); } }
+
+/* Sidebar ciut/lebar: label memudar (bukan hilang mendadak), logo menyempit, garis pemisah muncul saat ciut */
+.sb-label { transition: opacity .2s ease .1s; }
+.sb-logo { transition: width .3s cubic-bezier(.2,0,0,1), opacity .2s ease .1s; }
+.sb-rule { opacity: 0; transition: opacity .15s; }
+[data-compact="true"] .sb-label { opacity: 0; transition-delay: 0s; transition-duration: .12s; pointer-events: none; }
+[data-compact="true"] .sb-logo { width: 0; }
+[data-compact="true"] .sb-rule { opacity: 1; transition-delay: .1s; }
