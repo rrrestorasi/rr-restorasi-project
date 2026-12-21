@@ -54,7 +54,13 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin, defaultCollaps
     const dx = from - main.getBoundingClientRect().left
     if (dx) main.animate([{ transform: `translateX(${dx}px)` }, { transform: "none" }], { duration: 300, easing: "cubic-bezier(.2,0,0,1)" })
   }, [collapsed])
+  // Panel hanya memotong isinya selama animasi — kalau tidak, dropdown tema ikut terpotong saat ciut.
+  const [sliding, setSliding] = useState(false)
+  const slideTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   function toggleCollapsed() {
+    setSliding(true)
+    clearTimeout(slideTimer.current)
+    slideTimer.current = setTimeout(() => setSliding(false), 350)
     const next = !collapsed
     flipFrom.current = document.querySelector(".admin-shell > main")?.getBoundingClientRect().left ?? null
     setCollapsed(next)
@@ -234,7 +240,7 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin, defaultCollaps
 
       {/* Desktop sidebar */}
       <aside data-compact={collapsed} className={`sticky top-0 z-30 hidden h-dvh shrink-0 lg:block print:hidden ${collapsed ? "w-[76px]" : "w-60"}`}>
-        <div className={`absolute inset-y-0 left-0 overflow-hidden whitespace-nowrap border-r border-white/60 glass transition-[width] duration-300 ease-[cubic-bezier(.2,0,0,1)] ${collapsed ? "w-[76px]" : "w-60"}`}>
+        <div className={`absolute inset-y-0 left-0 whitespace-nowrap border-r ${sliding ? "overflow-hidden" : ""} border-white/60 glass transition-[width] duration-300 ease-[cubic-bezier(.2,0,0,1)] ${collapsed ? "w-[76px]" : "w-60"}`}>
           {renderNav(collapsed)}
         </div>
       </aside>
