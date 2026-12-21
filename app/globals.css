@@ -410,3 +410,10 @@ html.dark .skeleton .bg-\[\#E9EAEB\] { background-image: linear-gradient(90deg, 
 /* Semua sheet / popup: latar solid (putih; gelap di dark mode), bukan kaca tembus pandang */
 .pop-overlay > * { background-color: #fff !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 html.dark .pop-overlay > * { background-color: #0a0a0a !important; }
+
+/* FAB (mobile/iPad): muncul dengan pop, mengecil saat ditekan */
+@media (max-width: 1023px) {
+  .fab { animation: fab-in .35s cubic-bezier(.34,1.56,.64,1) .15s backwards; transition: transform .15s; }
+  .fab:active { transform: scale(.92); }
+}
+@keyframes fab-in { from { transform: scale(0); opacity: 0; } }

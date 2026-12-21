@@ -66,7 +66,7 @@ export default async function UnitsPage({
   const activeRegional = params.regional ?? ""
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pb-20 lg:pb-0">
       {/* Page header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -75,12 +75,13 @@ export default async function UnitsPage({
         </div>
         <Link
           href="/admin/units/new"
-          className="flex shrink-0 items-center justify-center gap-1.5 rounded-full btn-gradient px-3.5 py-2 text-sm font-semibold text-white sm:inline-flex"
+          aria-label="Tambah Unit"
+          className="fab fixed bottom-[calc(20px+env(safe-area-inset-bottom))] right-5 z-30 flex h-14 w-14 shrink-0 items-center justify-center gap-1.5 rounded-full btn-gradient text-sm font-semibold text-white shadow-lg lg:static lg:h-auto lg:w-auto lg:px-3.5 lg:py-2 lg:shadow-none"
         >
-          <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+          <svg viewBox="0 0 20 20" fill="none" className="h-6 w-6 lg:h-4 lg:w-4">
             <path d="M10 4v12M4 10h12" stroke="white" strokeWidth="1.8" strokeLinecap="round" />
           </svg>
-          Tambah Unit
+          <span className="hidden lg:inline">Tambah Unit</span>
         </Link>
       </div>
 
