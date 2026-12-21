@@ -23,7 +23,7 @@ export function ReceiptDocument({ r }: { r: Receipt }) {
         @media print {
           * { visibility: hidden; }
           #tt-root, #tt-root * { visibility: visible; }
-          #tt-root { position: absolute; left: 0; top: 0; width: 100%; padding: 12mm 15mm; box-sizing: border-box; }
+          #tt-root { position: absolute; left: 0; top: 0; width: 100%; padding: 0; max-width: none; /* margin cukup dari p-10 kertas, sama seperti preview */ box-sizing: border-box; }
           .print-hide { display: none !important; }
           .avoid-break { break-inside: avoid; page-break-inside: avoid; }
         }

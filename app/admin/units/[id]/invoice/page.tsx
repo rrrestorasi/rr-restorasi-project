@@ -95,7 +95,7 @@ export default async function InvoicePage({
             left: 0;
             top: 0;
             width: 100%;
-            padding: 12mm 15mm;
+            padding: 0; max-width: none; /* margin cukup dari p-10 kertas, sama seperti preview */
             box-sizing: border-box;
           }
           .print-hide { display: none !important; }
