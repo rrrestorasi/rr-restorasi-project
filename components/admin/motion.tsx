@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
-import { usePathname, useSearchParams } from "next/navigation"
+import { usePathname, useRouter, useSearchParams } from "next/navigation"
 
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
 const ease = (t: number) => 1 - Math.pow(1 - t, 3)
@@ -154,4 +154,61 @@ export function MotionRoot() {
   }, [pathname, params])
 
   return <div ref={bar} className="nav-progress print:hidden" aria-hidden onAnimationEnd={(e) => e.currentTarget.dataset.state === "done" && e.currentTarget.removeAttribute("data-state")} />
+}
+
+/** Geser kiri/kanan (layar sentuh) untuk pindah ke tab sebelah. `hrefs` urut sesuai tab, `index` = tab aktif.
+ *  Isi baru meluncur masuk dari arah perpindahan (juga saat tab di-tap). */
+export function SwipeNav({ hrefs, index, children }: { hrefs: string[]; index: number; children: React.ReactNode }) {
+  const router = useRouter()
+  const box = useRef<HTMLDivElement>(null)
+  const prevIndex = useRef(index)
+  const drag = useRef<{ x: number; y: number; dx: number; on: boolean | null } | null>(null)
+
+  // Isi meluncur masuk dari arah tab baru.
+  useLayoutEffect(() => {
+    const el = box.current
+    const dir = Math.sign(index - prevIndex.current)
+    prevIndex.current = index
+    if (!el || !dir || reduced()) return
+    el.animate([{ transform: `translateX(${dir * 40}px)`, opacity: 0.4 }, { transform: "none", opacity: 1 }], { duration: 320, easing: "cubic-bezier(.2,0,0,1)" })
+  }, [index])
+
+  function scrollsSideways(t: EventTarget | null) {
+    for (let n = t as HTMLElement | null; n && n !== box.current; n = n.parentElement) {
+      const ox = getComputedStyle(n).overflowX
+      if ((ox === "auto" || ox === "scroll") && n.scrollWidth > n.clientWidth) return true
+    }
+    return false
+  }
+  function start(e: React.TouchEvent) {
+    const t = e.touches[0]
+    // Abaikan tepi layar (gestur "kembali" iOS) dan area yang bisa di-scroll menyamping.
+    if (e.touches.length > 1 || t.clientX < 24 || t.clientX > innerWidth - 24 || scrollsSideways(e.target)) return
+    drag.current = { x: t.clientX, y: t.clientY, dx: 0, on: null }
+  }
+  function move(e: React.TouchEvent) {
+    const d = drag.current
+    if (!d) return
+    const dx = e.touches[0].clientX - d.x
+    const dy = e.touches[0].clientY - d.y
+    if (d.on === null && Math.hypot(dx, dy) > 10) d.on = Math.abs(dx) > Math.abs(dy) * 1.5
+    if (!d.on) return
+    const edge = (dx > 0 && index === 0) || (dx < 0 && index === hrefs.length - 1)
+    d.dx = dx
+    const el = box.current!
+    el.style.transition = "none"
+    el.style.transform = `translateX(${dx * (edge ? 0.12 : 0.35)}px)`
+  }
+  function end() {
+    const d = drag.current
+    drag.current = null
+    const el = box.current
+    if (!el || !d?.on) return
+    el.style.transition = "transform .3s cubic-bezier(.2,0,0,1)"
+    el.style.transform = ""
+    const to = d.dx < -70 ? index + 1 : d.dx > 70 ? index - 1 : index
+    if (to !== index && hrefs[to]) router.push(hrefs[to], { scroll: false })
+  }
+
+  return <div ref={box} onTouchStart={start} onTouchMove={move} onTouchEnd={end} onTouchCancel={end} style={{ touchAction: "pan-y pinch-zoom" }}>{children}</div>
 }

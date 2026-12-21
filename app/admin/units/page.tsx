@@ -1,7 +1,7 @@
 import { requireAuth } from "@/lib/session"
 import { scopedRegional } from "@/lib/permissions"
 import { getUnits } from "@/lib/db/units"
-import { SlidePill } from "@/components/admin/motion"
+import { SlidePill, SwipeNav } from "@/components/admin/motion"
 import { UnitTable } from "@/components/admin/unit-table"
 import Link from "next/link"
 import { SearchInput } from "@/components/admin/search-input"
@@ -134,6 +134,10 @@ export default async function UnitsPage({
 
       <UnitListControls month={month} monthBy={monthBy} pay={pay} sort={sort} max={thisMonth} />
 
+      <SwipeNav
+        hrefs={STATUS_FILTERS.map((f) => buildUnitsHref({ regional: activeRegional || undefined, status: f.value || undefined, ...keep }))}
+        index={Math.max(0, STATUS_FILTERS.findIndex((f) => f.value === activeStatus))}
+      >
       <UnitTable
         data={result.data}
         showRegional={isSuperAdmin}
@@ -142,6 +146,7 @@ export default async function UnitsPage({
         page={result.page}
         totalPages={result.totalPages}
       />
+      </SwipeNav>
     </div>
   )
 }

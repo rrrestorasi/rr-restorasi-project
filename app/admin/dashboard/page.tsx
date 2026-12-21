@@ -1,4 +1,5 @@
-import { CountUp } from "@/components/admin/motion"
+import { CountUp, SwipeNav } from "@/components/admin/motion"
+import { PERIODS } from "@/lib/db/dashboard-periods"
 import { InfoTip } from "@/components/admin/info-tip"
 import { EmptyState } from "@/components/admin/empty-state"
 import Link from "next/link"
@@ -32,6 +33,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <PeriodPicker period={period} month={ymd(asOf).slice(0, 7)} max={ymd(now).slice(0, 7)} />
       </div>
 
+      <SwipeNav hrefs={PERIODS.map((o) => `?period=${o.value}`)} index={PERIODS.findIndex((o) => o.value === period)}>
+      <div className="space-y-5">
       {/* KPI row */}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
         <Kpi tone="violet" label="Mobil Masuk" hint="Jumlah unit yang masuk bengkel (berdasarkan tanggal masuk) di periode ini." icon={Car} value={d.carsIn.now.toLocaleString("id-ID")} unit="unit" now={d.carsIn.now} prev={d.carsIn.prev} compare={d.compareLabel} spark={cum(d.paceNow)} />
@@ -173,6 +176,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             </table>
           </div>
         </Card>
+      </div>
+      </SwipeNav>
     </div>
   )
 }
