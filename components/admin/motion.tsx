@@ -183,6 +183,8 @@ export function SwipeNav({ hrefs, index, children }: { hrefs: string[]; index: n
   function start(e: React.TouchEvent) {
     const t = e.touches[0]
     // Abaikan tepi layar (gestur "kembali" iOS) dan area yang bisa di-scroll menyamping.
+    // Popup / sheet / slider ada di dalam pohon ini (React) — sentuhan di sana bukan geser tab.
+    if ((e.target as Element).closest(".pop-overlay, [data-no-sheet-drag], [role=status]")) return
     if (e.touches.length > 1 || t.clientX < 24 || t.clientX > innerWidth - 24 || scrollsSideways(e.target)) return
     drag.current = { x: t.clientX, y: t.clientY, dx: 0, on: null }
   }
