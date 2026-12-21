@@ -179,7 +179,7 @@ export function UnitTable({ data, page, totalPages, showRegional, searching, sor
       </div>
 
       {/* Mobile/tablet cards */}
-      <div ref={cardsRef} className="space-y-3 md:hidden">
+      <div ref={cardsRef} className="stagger space-y-3 md:hidden">
         {filtered.length === 0 && (
           empty
         )}
@@ -379,7 +379,7 @@ function MobileUnitCard({ unit, regional, onPreview, onDelete }: {
   const pill = "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#D5D7DA] bg-white pl-2 pr-2.5 pt-px pb-[3px] text-xs font-medium text-[#414651]"
   const icon = "rounded-full p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
   return (
-    <div data-flip={unit.id} className="glass rounded-lg border border-[#E9EAEB] p-4">
+    <div data-flip={unit.id} className="tap-card glass rounded-lg border border-[#E9EAEB] p-4">
       <div className="flex items-start justify-between gap-3">
         <p className="line-clamp-2 min-w-0 font-semibold leading-snug text-[#181D27]">
           {unit.unitBrand} {unit.unitModel}

@@ -111,11 +111,40 @@ export function MotionRoot() {
       if (url.origin !== location.origin || url.href === location.href || url.pathname.startsWith("/api")) return
       bar.current?.setAttribute("data-state", "loading")
     }
+    // Bottom sheet (popup di HP): tarik ke bawah dari bagian atas sheet untuk menutup.
+    let sheet: { el: HTMLElement; y: number; t: number; dy: number } | null = null
+    const tStart = (e: TouchEvent) => {
+      const el = (e.target as Element).closest?.<HTMLElement>(".pop-overlay > *")
+      if (!el || innerWidth >= 640 || el.scrollTop > 0) return
+      sheet = { el, y: e.touches[0].clientY, t: e.timeStamp, dy: 0 }
+    }
+    const tMove = (e: TouchEvent) => {
+      if (!sheet) return
+      sheet.dy = Math.max(0, e.touches[0].clientY - sheet.y)
+      sheet.el.style.transition = "none"
+      sheet.el.style.transform = `translateY(${sheet.dy}px)`
+    }
+    const tEnd = (e: TouchEvent) => {
+      if (!sheet) return
+      const { el, dy, t } = sheet
+      sheet = null
+      el.style.transition = ""
+      el.style.transform = ""
+      if (dy > 110 || (dy > 50 && dy / Math.max(1, e.timeStamp - t) > 0.6)) (el.parentElement as HTMLElement).click()
+    }
     document.addEventListener("pointermove", move, { passive: true })
     document.addEventListener("click", click, true)
+    document.addEventListener("touchstart", tStart, { passive: true })
+    document.addEventListener("touchmove", tMove, { passive: true })
+    document.addEventListener("touchend", tEnd)
+    document.addEventListener("touchcancel", tEnd)
     return () => {
       document.removeEventListener("pointermove", move)
       document.removeEventListener("click", click, true)
+      document.removeEventListener("touchstart", tStart)
+      document.removeEventListener("touchmove", tMove)
+      document.removeEventListener("touchend", tEnd)
+      document.removeEventListener("touchcancel", tEnd)
     }
   }, [])
 

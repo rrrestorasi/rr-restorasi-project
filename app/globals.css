@@ -354,3 +354,41 @@ html.dark .skeleton .bg-\[\#E9EAEB\] { background-image: linear-gradient(90deg, 
   .dropdown[data-open="true"] { opacity: 0; transform: translateY(-4px) scale(.98); }
   .dropdown.bottom-full[data-open="true"] { transform: translateY(4px) scale(.98); }
 }
+
+/* ================= Sentuh (HP / iPad) ================= */
+@media (hover: none) {
+  /* Tap feedback: elemen yang bisa ditekan sedikit mengecil, tanpa kotak biru bawaan */
+  a, button, [role="button"] { -webkit-tap-highlight-color: transparent; }
+  a:active, [role="button"]:active { transform: scale(0.97); }
+  .tap-card { transition: transform .2s cubic-bezier(.2,0,0,1); }
+  .tap-card:active { transform: scale(0.985); }
+}
+
+/* Header HP bersembunyi saat scroll ke bawah, muncul lagi saat scroll ke atas */
+.mobile-header { transition: transform .3s cubic-bezier(.2,0,0,1); }
+.mobile-header[data-hide="true"] { transform: translateY(-100%); }
+
+/* Kartu unit muncul berurutan dari bawah */
+.stagger > * { animation: rise .45s cubic-bezier(.2,0,0,1) backwards; }
+.stagger > :nth-child(2) { animation-delay: 40ms; }
+.stagger > :nth-child(3) { animation-delay: 80ms; }
+.stagger > :nth-child(4) { animation-delay: 120ms; }
+.stagger > :nth-child(5) { animation-delay: 160ms; }
+.stagger > :nth-child(6) { animation-delay: 200ms; }
+.stagger > :nth-child(7) { animation-delay: 240ms; }
+.stagger > :nth-child(n+8) { animation-delay: 280ms; }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+
+/* Popup di HP jadi bottom sheet: muncul dari bawah, ada pegangan untuk ditarik */
+@media (max-width: 639px) {
+  .pop-overlay { align-items: flex-end; padding: 0; }
+  .pop-overlay > * { position: relative; width: 100%; max-width: none; border-radius: 20px 20px 0 0; padding-top: 28px; padding-bottom: calc(env(safe-area-inset-bottom) + 24px); max-height: 90dvh; overflow-y: auto; touch-action: pan-y; }
+  .pop-overlay > *::before { content: ""; position: absolute; top: 10px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: #D5D7DA; }
+  html.dark .pop-overlay > *::before { background: #333; }
+  .pop-overlay > * { transition: opacity .2s ease, transform .35s cubic-bezier(.2,0,0,1); }
+  @starting-style { .pop-overlay > * { opacity: 1; transform: translateY(100%); } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stagger > * { animation: none; }
+}

@@ -70,6 +70,39 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin, defaultCollaps
   }
   const pathname = usePathname()
 
+  // Header HP sembunyi saat scroll ke bawah, muncul saat scroll ke atas.
+  const [hideHeader, setHideHeader] = useState(false)
+  useEffect(() => {
+    let last = window.scrollY
+    const onScroll = () => {
+      const y = window.scrollY
+      if (Math.abs(y - last) < 6) return
+      setHideHeader(y > last && y > 80)
+      last = y
+    }
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => window.removeEventListener("scroll", onScroll)
+  }, [])
+
+  // Drawer ikut jari saat digeser ke kiri; lepas > 70px atau cepat = tutup.
+  const drag = useRef<{ x: number; t: number; dx: number } | null>(null)
+  function onDrawerTouchStart(e: React.TouchEvent<HTMLElement>) {
+    drag.current = { x: e.touches[0].clientX, t: e.timeStamp, dx: 0 }
+    e.currentTarget.style.transition = "none"
+  }
+  function onDrawerTouchMove(e: React.TouchEvent<HTMLElement>) {
+    if (!drag.current) return
+    drag.current.dx = Math.min(0, e.touches[0].clientX - drag.current.x)
+    e.currentTarget.style.translate = `${drag.current.dx}px 0`
+  }
+  function onDrawerTouchEnd(e: React.TouchEvent<HTMLElement>) {
+    const d = drag.current
+    drag.current = null
+    e.currentTarget.style.transition = ""
+    e.currentTarget.style.translate = ""
+    if (d && (d.dx < -90 || (d.dx < -40 && d.dx / Math.max(1, e.timeStamp - d.t) < -0.5))) setOpen(false)
+  }
+
   const groups: { title: string; links: NavLink[] }[] = [
     {
       title: "",
@@ -171,7 +204,7 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin, defaultCollaps
   return (
     <>
       {/* Mobile top bar */}
-      <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-white/60 glass-strong px-4 lg:hidden print:hidden">
+      <header data-hide={hideHeader && !open} className="mobile-header sticky top-0 z-40 flex h-16 items-center justify-between border-b border-white/60 glass-strong px-4 lg:hidden print:hidden">
         <Link href="/admin/dashboard">
           <Image src="/logo.png" alt="RR Restorasi" width={110} height={28} priority />
         </Link>
@@ -193,7 +226,7 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin, defaultCollaps
       {/* Mobile drawer: selalu ter-mount, buka/tutup pakai transition supaya bisa disela di tengah animasi */}
       <div className={`fixed inset-0 z-50 lg:hidden print:hidden ${open ? "" : "pointer-events-none"}`} inert={!open}>
         <div className={`absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0"}`} onClick={() => setOpen(false)} />
-        <aside className={`absolute inset-y-0 left-0 w-72 glass-strong transition-transform duration-300 ease-[cubic-bezier(.2,0,0,1)] ${open ? "translate-x-0" : "-translate-x-full"}`}>
+        <aside onTouchStart={onDrawerTouchStart} onTouchMove={onDrawerTouchMove} onTouchEnd={onDrawerTouchEnd} onTouchCancel={onDrawerTouchEnd} className={`absolute inset-y-0 left-0 w-72 glass-strong transition-transform duration-300 ease-[cubic-bezier(.2,0,0,1)] ${open ? "translate-x-0" : "-translate-x-full"}`}>
           <button
             onClick={() => setOpen(false)}
             className="burger absolute right-3 top-5 rounded-lg p-2.5 text-[#414651] hover:bg-[#F6F6F6]"
