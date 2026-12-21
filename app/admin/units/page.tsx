@@ -86,7 +86,7 @@ export default async function UnitsPage({
       </div>
 
       {/* Toolbar: filters left, search right */}
-      <div className="glass flex flex-col gap-2 rounded-3xl border border-white/70 p-1.5 lg:flex-row lg:rounded-full lg:items-center lg:justify-between">
+      <div className="glass flex flex-col gap-2 rounded-3xl border border-white/70 p-1.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <div className="relative flex gap-1">
             <SlidePill />
