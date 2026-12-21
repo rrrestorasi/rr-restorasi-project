@@ -234,7 +234,7 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin, defaultCollaps
 
       {/* Desktop sidebar */}
       <aside data-compact={collapsed} className={`sticky top-0 z-30 hidden h-dvh shrink-0 lg:block print:hidden ${collapsed ? "w-[76px]" : "w-60"}`}>
-        <div className={`absolute inset-y-0 left-0 overflow-hidden border-r border-white/60 glass transition-[width] duration-300 ease-[cubic-bezier(.2,0,0,1)] ${collapsed ? "w-[76px]" : "w-60"}`}>
+        <div className={`absolute inset-y-0 left-0 overflow-hidden whitespace-nowrap border-r border-white/60 glass transition-[width] duration-300 ease-[cubic-bezier(.2,0,0,1)] ${collapsed ? "w-[76px]" : "w-60"}`}>
           {renderNav(collapsed)}
         </div>
       </aside>
