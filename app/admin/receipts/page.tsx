@@ -121,7 +121,7 @@ export default async function ReceiptsPage({
               </Link>
               <div className="flex items-center gap-2">
                 <UnitLink r={r} />
-                <ReceiptDeleteButton id={r.id} />
+                <ReceiptDeleteButton id={r.id} info={r} />
               </div>
             </div>
           </div>
@@ -168,7 +168,7 @@ export default async function ReceiptsPage({
                         <IconInvoice />
                       </Link>
                       <UnitLink r={r} />
-                      <ReceiptDeleteButton id={r.id} />
+                      <ReceiptDeleteButton id={r.id} info={r} />
                     </div>
                   </td>
                 </tr>
