@@ -208,7 +208,7 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin, defaultCollaps
           href="/admin/profile"
           onClick={() => setOpen(false)}
           title={compact ? userName : undefined}
-          className={`flex items-center gap-3 overflow-hidden rounded-full border border-[#E9EAEB] bg-[#FAFAFA] p-[7px] pr-3 transition-[width] duration-300 ease-[cubic-bezier(.2,0,0,1)] hover:bg-[#F5F5F7] ${compact ? "w-[52px]" : "w-full"}`}
+          className={`flex items-center gap-3 overflow-hidden rounded-full border border-[#E9EAEB] bg-[#FAFAFA] h-[52px] shrink-0 p-[7px] pr-3 transition-[width] duration-300 ease-[cubic-bezier(.2,0,0,1)] hover:bg-[#F5F5F7] ${compact ? "w-[52px]" : "w-full"}`}
         >
           <Image src="/avatar-admin.webp" alt={compact ? userName : ""} width={36} height={36} className="h-9 w-9 shrink-0 rounded-full object-cover" />
           <div className="sb-label min-w-0 flex-1">
