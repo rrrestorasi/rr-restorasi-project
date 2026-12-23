@@ -31,7 +31,7 @@ export function SlideConfirm({ label, busyLabel, busy, onConfirm }: { label: str
     >
       <div className="absolute inset-y-0 left-0 rounded-full bg-red-600/15" style={{ width: (busy ? max() : x) + 52, transition: drag ? "none" : "width .35s cubic-bezier(.34,1.4,.64,1)" }} />
       <span
-        className="slide-shimmer pointer-events-none absolute inset-0 flex items-center justify-center pl-12 text-sm font-semibold text-red-600"
+        className="slide-shimmer pointer-events-none absolute inset-0 flex items-center justify-center text-sm font-semibold text-red-600"
         style={{ opacity: 1 - progress * 1.6 }}
       >
         {busy ? busyLabel : label}
