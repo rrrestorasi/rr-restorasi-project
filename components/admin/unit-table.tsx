@@ -16,6 +16,7 @@ import { format } from "date-fns"
 import { id } from "date-fns/locale"
 import type { AdminUnit, PaymentStatus } from "@/types"
 import { PAYMENT_LABEL } from "@/lib/utils/payment"
+import { rupiah } from "@/lib/utils/rupiah"
 
 const REGIONAL_LABEL: Record<string, string> = {
   JKT: "Jakarta",
@@ -170,7 +171,8 @@ export function UnitTable({ data, page, totalPages, showRegional, searching, sor
                 <td className="px-4 py-3">
                   <Progress unit={unit} onClick={() => setPreviewUnit(unit)} />
                 </td>
-                <td className="px-4 py-3">
+                <td className="whitespace-nowrap px-4 py-3">
+                  <p className="text-sm font-medium tabular-nums text-[#181D27]">{unit.total ? rupiah(unit.total) : "—"}</p>
                   <PayBadge status={unit.paymentStatus} />
                 </td>
                 <td className="px-4 py-3">
@@ -501,7 +503,7 @@ const PAY_DOT: Record<PaymentStatus, string> = { UNPAID: "#F04438", PARTIAL: "#F
 
 function PayBadge({ status }: { status: PaymentStatus }) {
   return (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-medium text-[#414651]">
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs text-[#717680]">
       <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ backgroundColor: PAY_DOT[status] }} />
       {PAYMENT_LABEL[status]}
     </span>

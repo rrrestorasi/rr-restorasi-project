@@ -1,6 +1,7 @@
 import { monthRange, monthColumn, payWhere, type MonthField, type PayFilter, type UnitSort } from "@/lib/db/unit-sort"
 import { prisma } from "@/lib/prisma"
 import { Prisma } from "@prisma/client"
+import { unitTotal } from "@/lib/db/dashboard"
 import { tokenWhere } from "@/lib/utils/search"
 import { computeOverallStatus } from "@/lib/utils/status"
 import type { Regional } from "@prisma/client"
@@ -141,7 +142,7 @@ export async function getUnits({
 
   const seqs = await docSeqs(raw.map((r) => r.id))
   return {
-    data: raw.map((r) => ({ ...toAdminUnit(r), invoiceNo: docNumber("INV", r.regional, seqs.get(r.id) ?? 0) })),
+    data: raw.map((r) => ({ ...toAdminUnit(r), invoiceNo: docNumber("INV", r.regional, seqs.get(r.id) ?? 0), total: unitTotal(r) })),
     total,
     page,
     pageSize,

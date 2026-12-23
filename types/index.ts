@@ -60,6 +60,8 @@ export type AdminUnit = {
   _count: { tasks: number }
   /** Hanya diisi di daftar unit */
   invoiceNo?: string
+  /** Total tagihan (task + penyesuaian); hanya di daftar unit */
+  total?: number
 }
 
 /** Admin-facing task data */
