@@ -108,7 +108,7 @@ export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperN
       {/* Card container */}
       <div className="overflow-hidden rounded-lg border border-[#E9EAEB] glass ">
         {/* Card header */}
-        <div className="flex items-start justify-between px-6 py-4">
+        <div className="flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4">
           <div>
             <h2 className="text-base font-semibold text-[#181D27]">Daftar Pengerjaan</h2>
             <span className="mt-0.5 block text-xs font-medium text-[#717680]">
@@ -137,7 +137,7 @@ export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperN
 
         {/* Sub-cards area */}
         {(showForm || tasks.length > 0) && (
-          <div className="space-y-4 border-t border-[#E9EAEB] p-6">
+          <div className="space-y-3 border-t border-[#E9EAEB] p-3 sm:p-4">
             {/* Add form */}
             {showForm && (
               <TaskForm
@@ -170,7 +170,7 @@ export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperN
               return (
                 <div
                   key={task.id}
-                  className="rounded-lg border border-[#E9EAEB] p-4 "
+                  className="rounded-lg border border-[#E9EAEB] bg-white/60 p-3.5"
                 >
                   {/* Row 1: status badge + action icons */}
                   <div className="flex items-center justify-between gap-2">
@@ -249,7 +249,7 @@ export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperN
 
         {/* Stepper footer */}
         {stepperMode && !showForm && !editingTaskId && (
-          <div className="flex items-center justify-end gap-3 border-t border-[#E9EAEB] px-6 py-4">
+          <div className="flex items-center justify-end gap-3 border-t border-[#E9EAEB] px-4 py-3 sm:px-6">
             <button
               onClick={onStepperBack}
               className="rounded-full border border-[#D5D7DA] bg-white px-4 py-2 text-sm font-semibold text-[#414651] hover:bg-zinc-50"

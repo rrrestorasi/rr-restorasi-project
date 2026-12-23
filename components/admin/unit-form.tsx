@@ -154,9 +154,6 @@ export function UnitForm({ unit, isSuperAdmin, defaultRegional, stepperMode, onS
               <Field label="Nomor Polisi" error={errors.plateNumber?.message}>
                 <input {...register("plateNumber")} placeholder="B 1234 ABC" className={inputClass} />
               </Field>
-              <Field label="Tanggal Masuk" error={errors.entryDate?.message}>
-                <input type="date" {...register("entryDate")} className={inputClass} />
-              </Field>
             </div>
           </div>
 
@@ -188,9 +185,14 @@ export function UnitForm({ unit, isSuperAdmin, defaultRegional, stepperMode, onS
                   </svg>
                 </div>
               </Field>
-              <Field label="Est. Tanggal Keluar" error={errors.estimatedExit?.message}>
-                <input type="date" {...register("estimatedExit")} className={inputClass} />
-              </Field>
+              <div className="col-span-full grid grid-cols-2 gap-3 sm:gap-5">
+                <Field label="Tanggal Masuk" error={errors.entryDate?.message}>
+                  <input type="date" {...register("entryDate")} className={inputClass} />
+                </Field>
+                <Field label="Est. Keluar" error={errors.estimatedExit?.message}>
+                  <input type="date" {...register("estimatedExit")} className={inputClass} />
+                </Field>
+              </div>
             </div>
           </div>
         </div>

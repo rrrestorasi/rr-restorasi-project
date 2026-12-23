@@ -118,9 +118,9 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
       className="rounded-lg border border-[#E9EAEB] glass "
     >
       {/* Form header */}
-      <div className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2">
-          <h3 className="text-lg font-semibold text-[#181D27]">
+          <h3 className="text-base font-semibold text-[#181D27]">
             {isEdit ? "Edit Pengerjaan" : "Tambah Pengerjaan"}
           </h3>
           {!isEdit && (
@@ -152,7 +152,7 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
       </div>
 
       {/* Form fields */}
-      <div className="space-y-5 border-t border-[#E9EAEB] p-6">
+      <div className="space-y-4 border-t border-[#E9EAEB] p-4">
         {/* Row 1: Nama + Status */}
         <div className="grid gap-5 sm:grid-cols-2">
           <div>

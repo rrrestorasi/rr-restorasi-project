@@ -3,7 +3,6 @@ import { canAccessUnit } from "@/lib/permissions"
 import { getUnitById } from "@/lib/db/units"
 import { getTasksByUnit } from "@/lib/db/tasks"
 import { UnitEditTabs } from "@/components/admin/unit-edit-tabs"
-import { CopyPortalLink } from "@/components/admin/copy-portal-link"
 import { notFound, redirect } from "next/navigation"
 import { BackButton } from "@/components/admin/back-button"
 
@@ -42,7 +41,6 @@ export default async function EditUnitPage({
               <h1 className="text-2xl font-semibold text-[#181D27]">Tambah Unit</h1>
               <p className="mt-1 text-base text-[#535862]">Manage keseluruhan unit kendaraan</p>
             </div>
-            <CopyPortalLink unitId={id} regional={unit.regional} />
           </div>
 
         </>
@@ -60,7 +58,6 @@ export default async function EditUnitPage({
                 {REGIONAL_LABEL[unit.regional]} · {unit.plateNumber}
               </p>
             </div>
-            <CopyPortalLink unitId={id} regional={unit.regional} />
           </div>
         </>
       )}
