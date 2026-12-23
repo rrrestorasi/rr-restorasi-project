@@ -408,9 +408,6 @@ html.dark .skeleton .bg-\[\#E9EAEB\] { background-image: linear-gradient(90deg, 
 }
 
 /* iOS Safari men-zoom halaman saat input < 16px disentuh (dan tidak kembali). 16px di layar sentuh mencegahnya. */
-@media (hover: none) {
-  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; }
-}
 
 /* Semua sheet / popup: latar solid (putih; gelap di dark mode), bukan kaca tembus pandang */
 .pop-overlay > * { background-color: #fff !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }

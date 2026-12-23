@@ -1,4 +1,4 @@
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import { Plus_Jakarta_Sans, Montserrat } from "next/font/google"
 import "./globals.css"
 import { ErrorMotion } from "@/components/admin/motion"
@@ -14,6 +14,9 @@ const montserrat = Montserrat({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
 })
+
+// maximumScale 1: iOS tidak auto-zoom saat fokus input <16px (pinch-zoom tetap bisa di iOS)
+export const viewport: Viewport = { width: "device-width", initialScale: 1, maximumScale: 1 }
 
 export const metadata: Metadata = {
   title: { default: "RR Restorasi", template: "%s | RR Restorasi" },

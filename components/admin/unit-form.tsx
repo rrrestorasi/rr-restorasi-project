@@ -143,7 +143,7 @@ export function UnitForm({ unit, isSuperAdmin, defaultRegional, stepperMode, onS
         <div className="space-y-8 p-6">
           {/* Section: Data Pemilik */}
           <div className="space-y-5">
-            <h2 className="text-lg font-semibold text-[#181D27]">Data Pemilik</h2>
+            <h2 className="text-base font-semibold text-[#181D27]">Data Pemilik</h2>
             <div className="grid gap-5 sm:grid-cols-2">
               <Field label="Nama Pemilik" error={errors.ownerName?.message}>
                 <input {...register("ownerName")} placeholder="Budi Santoso" className={inputClass} />
@@ -163,7 +163,7 @@ export function UnitForm({ unit, isSuperAdmin, defaultRegional, stepperMode, onS
           {/* Section: Data Kendaraan */}
           <div className="space-y-5">
             <div className="flex w-full items-center justify-between gap-3">
-              <h2 className="text-lg font-semibold text-[#181D27]">Data Kendaraan</h2>
+              <h2 className="text-base font-semibold text-[#181D27]">Data Kendaraan</h2>
               <DataGuideModal />
             </div>
             <div className="grid gap-5 sm:grid-cols-2">
@@ -238,4 +238,4 @@ function Field({
 }
 
 const inputClass =
-  "w-full appearance-none rounded-lg border border-[#D5D7DA] bg-white px-3.5 py-2.5 text-base text-[#181D27] outline-none placeholder:text-[#717680] focus:border-[#414651] focus:ring-2 focus:ring-[#181D27]/10 disabled:bg-zinc-50 disabled:text-[#A4A7AE]"
+  "w-full appearance-none rounded-lg border border-[#D5D7DA] bg-white px-3.5 py-2.5 text-sm text-[#181D27] outline-none placeholder:text-[#717680] focus:border-[#414651] focus:ring-2 focus:ring-[#181D27]/10 disabled:bg-zinc-50 disabled:text-[#A4A7AE]"

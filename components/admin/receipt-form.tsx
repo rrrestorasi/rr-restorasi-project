@@ -3,6 +3,7 @@
 import { useRef, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { format } from "date-fns"
+import { Car, Package } from "lucide-react"
 import { createReceiptAction } from "@/app/actions/receipts"
 
 const REGIONALS = [
@@ -52,27 +53,36 @@ export function ReceiptForm({ isSuperAdmin, defaultRegional }: { isSuperAdmin: b
       <div className="space-y-8 p-6">
         {/* Jenis penerimaan */}
         <div className="space-y-3">
-          <h2 className="text-lg font-semibold text-[#181D27]">Jenis Penerimaan</h2>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <h2 className="text-base font-semibold text-[#181D27]">Jenis Penerimaan</h2>
+          <div role="radiogroup" className="grid grid-cols-2 gap-3">
             {([
-              { value: "UNIT", label: "Unit Mobil", desc: "Customer mengantar mobil" },
-              { value: "BARANG", label: "Barang", desc: "Customer mengantar barang / part" },
-            ] as const).map((o) => (
-              <label
-                key={o.value}
-                className={`cursor-pointer rounded-lg border p-4 ${type === o.value ? "border-[#181D27] bg-[#FAFAFA] ring-2 ring-[#181D27]/10" : "border-[#D5D7DA] hover:bg-zinc-50"}`}
-              >
-                <input type="radio" className="sr-only" checked={type === o.value} onChange={() => setType(o.value)} />
-                <p className="text-sm font-semibold text-[#181D27]">{o.label}</p>
-                <p className="mt-0.5 text-sm text-[#717680]">{o.desc}</p>
-              </label>
-            ))}
+              { value: "UNIT", label: "Unit Mobil", desc: "Customer mengantar mobil", Icon: Car },
+              { value: "BARANG", label: "Barang", desc: "Barang / part", Icon: Package },
+            ] as const).map((o) => {
+              const on = type === o.value
+              return (
+                <label
+                  key={o.value}
+                  className={`relative cursor-pointer rounded-xl border p-3.5 transition ${on ? "border-[#181D27] bg-white ring-2 ring-[#181D27]/10" : "border-[#D5D7DA] hover:bg-zinc-50"}`}
+                >
+                  <input type="radio" name="receiptType" className="sr-only" checked={on} onChange={() => setType(o.value)} />
+                  <span aria-hidden className={`absolute right-3 top-3 grid h-[18px] w-[18px] place-items-center rounded-full border-2 transition ${on ? "border-[#181D27]" : "border-[#D5D7DA]"}`}>
+                    <span className={`h-2 w-2 rounded-full bg-[#181D27] transition ${on ? "scale-100" : "scale-0"}`} />
+                  </span>
+                  <span className={`grid h-9 w-9 place-items-center rounded-lg transition ${on ? "bg-[#181D27] text-white" : "bg-zinc-100 text-[#717680]"}`}>
+                    <o.Icon size={18} />
+                  </span>
+                  <p className="mt-2.5 text-sm font-semibold text-[#181D27]">{o.label}</p>
+                  <p className="mt-0.5 text-xs text-[#717680]">{o.desc}</p>
+                </label>
+              )
+            })}
           </div>
         </div>
 
         {/* Data */}
         <div className="space-y-5">
-          <h2 className="text-lg font-semibold text-[#181D27]">Data Customer</h2>
+          <h2 className="text-base font-semibold text-[#181D27]">Data Customer</h2>
           <div className="grid gap-5 sm:grid-cols-2">
             <Field label="Nama">
               <input name="customerName" required placeholder="Budi Santoso" className={inputClass} />
@@ -113,7 +123,7 @@ export function ReceiptForm({ isSuperAdmin, defaultRegional }: { isSuperAdmin: b
 
         {/* Foto */}
         <div className="space-y-3">
-          <h2 className="text-lg font-semibold text-[#181D27]">Foto</h2>
+          <h2 className="text-base font-semibold text-[#181D27]">Foto</h2>
           <input
             ref={fileRef}
             type="file"
@@ -183,4 +193,4 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 }
 
 const inputClass =
-  "w-full appearance-none rounded-lg border border-[#D5D7DA] bg-white px-3.5 py-2.5 text-base text-[#181D27] outline-none placeholder:text-[#717680] focus:border-[#414651] focus:ring-2 focus:ring-[#181D27]/10 disabled:bg-zinc-50 disabled:text-[#A4A7AE]"
+  "w-full appearance-none rounded-lg border border-[#D5D7DA] bg-white px-3.5 py-2.5 text-sm text-[#181D27] outline-none placeholder:text-[#717680] focus:border-[#414651] focus:ring-2 focus:ring-[#181D27]/10 disabled:bg-zinc-50 disabled:text-[#A4A7AE]"
