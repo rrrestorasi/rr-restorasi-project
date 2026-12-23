@@ -1,5 +1,6 @@
 import { monthRange, monthColumn, payWhere, type MonthField, type PayFilter, type UnitSort } from "@/lib/db/unit-sort"
 import { prisma } from "@/lib/prisma"
+import { Prisma } from "@prisma/client"
 import { tokenWhere } from "@/lib/utils/search"
 import { computeOverallStatus } from "@/lib/utils/status"
 import type { Regional } from "@prisma/client"
@@ -49,6 +50,22 @@ const ADMIN_UNIT_SELECT = {
   },
   _count: { select: { tasks: true } },
 } as const
+
+/** Nomor dokumen (INV/WO): urutan unit per cabang menurut createdAt; Bali 3 digit, cabang lain +100 & 5 digit. */
+export function docNumber(prefix: string, regional: string, seq: number) {
+  const bali = regional === "BALI"
+  return `${prefix}/${regional}/${String(bali ? seq : seq + 100).padStart(bali ? 3 : 5, "0")}`
+}
+
+/** Urutan (seq) tiap unit di cabangnya — sama dengan count(createdAt <= unit.createdAt) di halaman invoice. */
+async function docSeqs(ids: string[]) {
+  if (!ids.length) return new Map<string, number>()
+  const rows = await prisma.$queryRaw<{ id: string; seq: bigint }[]>`
+    SELECT id, seq FROM (
+      SELECT id, COUNT(*) OVER (PARTITION BY regional ORDER BY "createdAt") AS seq FROM workshop_units
+    ) t WHERE id IN (${Prisma.join(ids)})`
+  return new Map(rows.map((r) => [r.id, Number(r.seq)]))
+}
 
 function toAdminUnit(raw: Awaited<ReturnType<typeof prisma.workshopUnit.findMany>>[number] & {
   tasks: { id: string; unitId: string; taskName: string; description: string | null; photoUrl: string | null; photoAfterUrl: string | null; price: number | null; taskStatus: import("@prisma/client").TaskStatus; createdAt: Date; updatedAt: Date }[]
@@ -122,8 +139,9 @@ export async function getUnits({
     prisma.workshopUnit.count({ where }),
   ])
 
+  const seqs = await docSeqs(raw.map((r) => r.id))
   return {
-    data: raw.map(toAdminUnit),
+    data: raw.map((r) => ({ ...toAdminUnit(r), invoiceNo: docNumber("INV", r.regional, seqs.get(r.id) ?? 0) })),
     total,
     page,
     pageSize,

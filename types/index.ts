@@ -58,6 +58,8 @@ export type AdminUnit = {
   tasks: AdminTask[]
   overallStatus: "PENDING" | "COMPLETED"
   _count: { tasks: number }
+  /** Hanya diisi di daftar unit */
+  invoiceNo?: string
 }
 
 /** Admin-facing task data */

@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation"
 import type { Metadata } from "next"
-import { getUnitById } from "@/lib/db/units"
+import { docNumber, getUnitById } from "@/lib/db/units"
 import { prisma } from "@/lib/prisma"
 import { requireAuth } from "@/lib/session"
 import { canAccessUnit } from "@/lib/permissions"
@@ -23,10 +23,7 @@ async function getWorkOrderNumber(unitId: string): Promise<string> {
   const seq = await prisma.workshopUnit.count({
     where: { regional: unit.regional, createdAt: { lte: unit.createdAt } },
   })
-  const isBali = unit.regional === "BALI"
-  const num = isBali ? seq : seq + 100
-  const pad = isBali ? 3 : 5
-  return `WO/${unit.regional}/${String(num).padStart(pad, "0")}`
+  return docNumber("WO", unit.regional, seq)
 }
 
 export async function generateMetadata({

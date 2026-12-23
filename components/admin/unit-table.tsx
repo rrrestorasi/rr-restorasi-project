@@ -127,22 +127,21 @@ export function UnitTable({ data, page, totalPages, showRegional, searching, sor
         <table className="w-full">
           <thead>
             <tr className="border-b border-black/5 bg-white/50">
+              <th className="whitespace-nowrap px-4 py-2.5 text-left text-xs font-medium text-[#717680]">No. Invoice</th>
               <th className="px-4 py-2.5 text-left text-xs font-medium text-[#717680]">Kendaraan</th>
-              <th className="px-4 py-2.5 text-left text-xs font-medium text-[#717680]">Pemilik</th>
-              <th className="whitespace-nowrap px-4 py-2.5 text-left text-xs font-medium text-[#717680]">Nomor Polisi</th>
+              <th className="px-4 py-2.5 text-left text-xs font-medium text-[#717680]">Nopol</th>
               {showRegional && <th className="px-4 py-2.5 text-left text-xs font-medium text-[#717680]">Cabang</th>}
               <SortTh label="Tgl. Masuk" desc="entry_desc" asc="entry_asc" />
               <SortTh label="Est. Keluar" desc="exit_desc" asc="exit_asc" />
-              <th className="px-4 py-2.5 text-left text-xs font-medium text-[#717680]">Status</th>
+              <th className="px-4 py-2.5 text-left text-xs font-medium text-[#717680]">Pengerjaan</th>
               <th className="px-4 py-2.5 text-left text-xs font-medium text-[#717680]">Pembayaran</th>
-              <th className="px-4 py-2.5 text-left text-xs font-medium text-[#717680]">Task</th>
               <th className="px-4 py-2.5" />
             </tr>
           </thead>
           <tbody ref={tableRef}>
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={showRegional ? 10 : 9}>{empty}</td>
+                <td colSpan={showRegional ? 9 : 8}>{empty}</td>
               </tr>
             )}
             {filtered.map((unit) => (
@@ -151,10 +150,11 @@ export function UnitTable({ data, page, totalPages, showRegional, searching, sor
                 data-flip={unit.id}
                 className="border-b border-black/5 transition duration-200 last:border-0 hover:bg-white/60"
               >
-                <td className="px-4 py-3 text-sm font-medium text-[#181D27]">
-                  {unit.unitBrand} {unit.unitModel}
+                <td className="whitespace-nowrap px-4 py-3 text-sm tabular-nums text-[#717680]">{unit.invoiceNo}</td>
+                <td className="px-4 py-3">
+                  <p className="text-sm font-medium text-[#181D27]">{unit.unitBrand} {unit.unitModel}</p>
+                  <p className="text-xs text-[#717680]">{unit.ownerName}</p>
                 </td>
-                <td className="px-4 py-3 text-sm text-[#414651]">{unit.ownerName}</td>
                 <td className="whitespace-nowrap px-4 py-3 text-sm text-[#414651]">{unit.plateNumber}</td>
                 {showRegional && (
                   <td className="px-4 py-3 text-sm text-[#414651]">
@@ -168,20 +168,10 @@ export function UnitTable({ data, page, totalPages, showRegional, searching, sor
                   {format(new Date(unit.estimatedExit), "d MMM yyyy", { locale: id })}
                 </td>
                 <td className="px-4 py-3">
-                  <StatusBadge status={unit.overallStatus} />
+                  <Progress unit={unit} onClick={() => setPreviewUnit(unit)} />
                 </td>
                 <td className="px-4 py-3">
                   <PayBadge status={unit.paymentStatus} />
-                </td>
-                <td className="px-4 py-3">
-                  <button
-                    onClick={() => setPreviewUnit(unit)}
-                    className="text-sm font-medium text-[#414651] hover:text-[#181D27] hover:underline"
-                    title="Lihat daftar pengerjaan"
-                  >
-                    {unit.tasks.filter((t) => t.taskStatus === "COMPLETED").length}/
-                    {unit.tasks.length}
-                  </button>
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex items-center justify-end gap-2">
@@ -189,7 +179,7 @@ export function UnitTable({ data, page, totalPages, showRegional, searching, sor
                       href={`/admin/units/${unit.id}/work-order`}
                       target="_blank"
                       title="Work Order Teknisi"
-                      className="rounded-full p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
+                      className="act rounded-full p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
                     >
                       <IconWorkOrder />
                     </Link>
@@ -197,21 +187,21 @@ export function UnitTable({ data, page, totalPages, showRegional, searching, sor
                       href={`/admin/units/${unit.id}/invoice`}
                       target="_blank"
                       title="Download Invoice"
-                      className="rounded-full p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
+                      className="act rounded-full p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
                     >
                       <IconInvoice />
                     </Link>
                     <Link
                       href={`/admin/units/${unit.id}/edit`}
                       title="Edit unit"
-                      className="rounded-full p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
+                      className="act rounded-full p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
                     >
                       <IconEdit />
                     </Link>
                     <button
                       onClick={() => setDeleteTarget(unit)}
                       title="Hapus unit"
-                      className="rounded-full p-1.5 text-[#717680] hover:bg-red-50 hover:text-red-500"
+                      className="act rounded-full p-1.5 text-[#F04438] hover:bg-red-50"
                     >
                       <IconTrash />
                     </button>
@@ -388,12 +378,10 @@ function IconWorkOrder() {
 }
 
 export function IconInvoice() {
-  // struk dengan tanda uang — beda dari ikon work order (clipboard)
   return (
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
-      <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" />
-      <path d="M12 17.5v-11" />
+      <line x1="12" x2="12" y1="2" y2="22" />
+      <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
     </svg>
   )
 }
@@ -429,7 +417,7 @@ function MobileUnitCard({ unit, regional, onPreview, onDelete }: {
   const total = unit.tasks.length
   // Optical centring: Plus Jakarta lowercase sits ~1px low and the dot side reads wider, so 1px up and pl-2.
   const pill = "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#D5D7DA] bg-white pl-2 pr-2.5 pt-px pb-[3px] text-xs font-medium text-[#414651]"
-  const icon = "rounded-full p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
+  const icon = "act rounded-full p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
   return (
     <div data-flip={unit.id} className="tap-card glass rounded-lg border border-[#E9EAEB] p-4">
       <div className="flex items-start justify-between gap-3">
@@ -440,7 +428,7 @@ function MobileUnitCard({ unit, regional, onPreview, onDelete }: {
           {unit.plateNumber}
         </span>
       </div>
-      <p className="mt-0.5 truncate text-xs text-[#717680]">{unit.ownerName}</p>
+      <p className="mt-0.5 truncate text-xs text-[#717680]">{unit.invoiceNo && <span className="tabular-nums">{unit.invoiceNo} · </span>}{unit.ownerName}</p>
 
       <div className="mt-2 flex flex-wrap gap-1.5">
         <span className={pill}>
@@ -484,24 +472,28 @@ function MobileUnitCard({ unit, regional, onPreview, onDelete }: {
         <Link href={`/admin/units/${unit.id}/edit`} className="btn-gradient inline-flex items-center rounded-full px-3 py-1.5 text-xs font-semibold text-white">
           Kelola
         </Link>
-        <div className="flex items-center gap-1">
+        <div className="-mr-2 flex items-center gap-1">
           <Link href={`/admin/units/${unit.id}/work-order`} target="_blank" title="Work Order Teknisi" className={icon}><IconWorkOrder /></Link>
           <Link href={`/admin/units/${unit.id}/invoice`} target="_blank" title="Download Invoice" className={icon}><IconInvoice /></Link>
-          <button onClick={onDelete} title="Hapus unit" className="rounded-full p-1.5 text-[#717680] hover:bg-red-50 hover:text-red-500"><IconTrash /></button>
+          <button onClick={onDelete} title="Hapus unit" className="act rounded-full p-1.5 text-[#F04438] hover:bg-red-50"><IconTrash /></button>
         </div>
       </div>
     </div>
   )
 }
 
-function StatusBadge({ status }: { status: "PENDING" | "COMPLETED" }) {
-  const dot = status === "COMPLETED" ? "#17B26A" : "#F79009"
-  const label = status === "COMPLETED" ? "Selesai" : "Proses"
+/** Status + jumlah task jadi satu: bar progres (hijau = selesai, oranye = proses) dan angka n/total. */
+function Progress({ unit, onClick }: { unit: AdminUnit; onClick: () => void }) {
+  const done = unit.tasks.filter((t) => t.taskStatus === "COMPLETED").length
+  const total = unit.tasks.length
+  const complete = unit.overallStatus === "COMPLETED"
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D5D7DA] bg-white pl-2 pr-2.5 pt-[3px] pb-[5px] text-sm font-medium text-[#414651]">
-      <span className="inline-block h-1.5 w-1.5 translate-y-px rounded-full" style={{ backgroundColor: dot }} />
-      {label}
-    </span>
+    <button onClick={onClick} title="Lihat daftar pengerjaan" className="group flex items-center gap-2 whitespace-nowrap">
+      <span className="relative h-1.5 w-16 overflow-hidden rounded-full bg-[#E9EAEB]">
+        <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: total ? `${(done / total) * 100}%` : "0%", backgroundColor: complete ? "#17B26A" : "#F79009" }} />
+      </span>
+      <span className="text-sm font-medium tabular-nums text-[#414651] group-hover:underline">{complete ? "Selesai" : `${done}/${total}`}</span>
+    </button>
   )
 }
 

@@ -476,3 +476,6 @@ html.dark .celebrate-card { background: #141414; }
 html.dark .celebrate-title { color: #fff; }
 .celebrate-badge path { stroke-dasharray: 21; animation: celebrate-check .4s .45s ease-out backwards; }
 @keyframes celebrate-check { from { stroke-dashoffset: 21; } }
+
+/* Ikon aksi: area sentuh 40px di perangkat sentuh (ikon tetap 15px) */
+@media (hover: none) { .act { display: inline-grid; place-items: center; min-width: 40px; min-height: 40px; } }

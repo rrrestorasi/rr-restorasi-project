@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation"
 import { PAYMENT_LABEL } from "@/lib/utils/payment"
 import type { Metadata } from "next"
-import { getUnitById } from "@/lib/db/units"
+import { docNumber, getUnitById } from "@/lib/db/units"
 import { prisma } from "@/lib/prisma"
 import { requireAuth } from "@/lib/session"
 import { canAccessUnit } from "@/lib/permissions"
@@ -20,10 +20,7 @@ async function buildDocNumber(unitId: string, prefix: string): Promise<string> {
   const seq = await prisma.workshopUnit.count({
     where: { regional: unit.regional, createdAt: { lte: unit.createdAt } },
   })
-  const isBali = unit.regional === "BALI"
-  const num = isBali ? seq : seq + 100
-  const pad = isBali ? 3 : 5
-  return `${prefix}/${unit.regional}/${String(num).padStart(pad, "0")}`
+  return docNumber(prefix, unit.regional, seq)
 }
 
 async function getInvoiceNumber(unitId: string): Promise<string> {
