@@ -488,3 +488,30 @@ input[type="date"] { position: relative; padding-right: 2.25rem !important; }
 input[type="date"]::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: auto; height: auto; opacity: 0; cursor: pointer; }
 input[type="date"]::-webkit-date-and-time-value { text-align: left; }
 html.dark input[type="date"] { color-scheme: dark; }
+
+/* ---------- Login: ikut warna tema + ornamen ---------- */
+.login-bg, html[data-accent] .admin-shell.login-bg { background-color: color-mix(in srgb, var(--btn-1, #4f8ff7) 12%, #fff); isolation: isolate; }
+.login-blob {
+  position: absolute; z-index: -1; width: 26rem; height: 26rem; border-radius: 999px; pointer-events: none;
+  background: radial-gradient(circle at 30% 30%, var(--btn-1, #4f8ff7), var(--btn-2, #2563eb));
+  opacity: .28; filter: blur(70px); animation: login-float 14s ease-in-out infinite alternate;
+}
+.login-blob-2 { width: 30rem; height: 30rem; opacity: .2; animation-duration: 18s; animation-direction: alternate-reverse; }
+@keyframes login-float { to { transform: translate(3rem, 2rem) scale(1.08); } }
+.login-grid {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image: radial-gradient(color-mix(in srgb, var(--btn-2, #2563eb) 30%, transparent) 1px, transparent 1.5px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(ellipse 60% 50% at 50% 50%, #000 10%, transparent 75%);
+  mask-image: radial-gradient(ellipse 60% 50% at 50% 50%, #000 10%, transparent 75%);
+}
+/* Cincin dekoratif di pojok kiri bawah kartu */
+.login-ring {
+  position: absolute; z-index: -1; left: -95px; bottom: -105px; width: 170px; height: 170px; border-radius: 999px; pointer-events: none;
+  border: 22px solid color-mix(in srgb, var(--btn-1, #4f8ff7) 14%, transparent);
+}
+html.dark .admin-shell.login-bg { background-color: #000; }
+html.dark .login-blob { opacity: .16; }
+html.dark .login-grid { opacity: .5; }
+html.dark .admin-shell .login-card { box-shadow: 0 0 0 1px #1f1f1f; }
+@media (prefers-reduced-motion: reduce) { .login-blob { animation: none; } }
