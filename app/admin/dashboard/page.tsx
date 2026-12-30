@@ -11,7 +11,6 @@ import { PeriodPicker } from "@/components/admin/period-picker"
 import { OmsetChart, PaceChart, PaymentGauge, BrandBars, Sparkline, BusyCalendar } from "@/components/admin/dashboard-charts"
 import { rupiah } from "@/lib/utils/rupiah"
 
-const MONTH_LABEL = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
 const pct = (now: number, prev: number) => (prev === 0 ? 0 : ((now - prev) / prev) * 100)
 const cum = (a: number[]) => a.reduce<number[]>((acc, v) => [...acc, (acc.at(-1) ?? 0) + v], [])
 
@@ -61,7 +60,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       {/* Calendar + payment + brands */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
         <Card>
-          <CardHeader title={`Kalender Kesibukan · ${MONTH_LABEL[d.calendar.month]} ${d.calendar.year}`} />
+          <CardHeader title="Kalender Kesibukan" />
           <div className="mt-4"><BusyCalendar {...d.calendar} /></div>
         </Card>
         <Card className="flex flex-col">
@@ -178,7 +177,7 @@ function Kpi({ tone, label, hint, icon: Icon, value, unit, now, prev, compare, s
   const up = change >= 0
   const good = upIsBad ? !up : up
   return (
-    <Card className="relative isolate hover:z-30 focus-within:z-30 has-aria-expanded:z-30">
+    <Card className="relative isolate hover:z-10 focus-within:z-10 has-aria-expanded:z-10">
       <span aria-hidden className="plus-corner" style={{ "--tone": TONES[tone].fg } as React.CSSProperties} />
       <div className="flex items-center gap-2">
         <span className="kpi-icon flex h-7 w-7 items-center justify-center rounded-full" style={{ background: `color-mix(in srgb, ${TONES[tone].fg} 13%, transparent)`, color: TONES[tone].fg }}>
