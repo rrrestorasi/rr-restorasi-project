@@ -4,6 +4,7 @@ import { EmptyState } from "@/components/admin/empty-state"
 import { Car, Wallet } from "lucide-react"
 import { useEffect, useId, useRef, useState } from "react"
 import { rupiah } from "@/lib/utils/rupiah"
+import { CountUp } from "@/components/admin/motion"
 
 // Chart tokens. Violet + orange validated together (all categorical checks pass on white).
 // Gradients only lighten toward the top; the base stop is the validated hue.
@@ -419,13 +420,22 @@ const PETALS = 13
 
 /** Meteran setengah lingkaran: kelopak terisi = persentase unit lunas; rincian tiap status di bawahnya. */
 export function PaymentGauge({ parts }: { parts: { label: string; value: number }[] }) {
+  // Animasi masuk dimulai saat kartu terlihat, bukan saat halaman dimuat (kartunya di bawah layar awal).
+  const box = useRef<HTMLDivElement>(null)
+  const [seen, setSeen] = useState(false)
+  useEffect(() => {
+    if (!box.current) return
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect() } }, { threshold: 0.4 })
+    io.observe(box.current)
+    return () => io.disconnect()
+  }, [])
   const total = parts.reduce((s, p) => s + p.value, 0)
   if (total === 0) return <EmptyState icon={Wallet} title="Belum ada unit" hint="Tidak ada unit masuk di periode ini" className="py-6" />
   const paid = parts.find((p) => p.label === "Lunas")?.value ?? 0
   const pct = Math.round((paid / total) * 100)
   const filled = (paid / total) * PETALS
   return (
-    <div className="flex h-full flex-col justify-between gap-5">
+    <div ref={box} className="flex h-full flex-col justify-between gap-5">
       <div className="relative mx-auto w-full max-w-[300px]">
         <svg viewBox="0 0 260 140" className="w-full" role="img" aria-label={`${pct}% lunas, ${paid} dari ${total} unit`}>
           {Array.from({ length: PETALS }, (_, i) => {
@@ -433,14 +443,14 @@ export function PaymentGauge({ parts }: { parts: { label: string; value: number 
             const at = (r: number) => [(130 + r * Math.cos(a)).toFixed(2), (130 - r * Math.sin(a)).toFixed(2)]
             const [x1, y1] = at(89)
             const [x2, y2] = at(115)
-            const on = Math.min(1, Math.max(0, filled - i)) // kelopak terakhir bisa terisi sebagian
+            const on = seen ? Math.min(1, Math.max(0, filled - i)) : 0 // kelopak terakhir bisa terisi sebagian
             const green = `color-mix(in srgb, ${STATUS.Lunas}, #fff ${Math.round(38 * Math.sin(a))}%)`
-            return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} strokeWidth="18" strokeLinecap="round" style={{ stroke: `color-mix(in srgb, ${green} ${Math.round(on * 100)}%, ${C.grid})` }} />
+            return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} strokeWidth="18" strokeLinecap="round" className="transition-[stroke] duration-300 motion-reduce:transition-none" style={{ transitionDelay: `${i * 50}ms`, stroke: `color-mix(in srgb, ${green} ${Math.round(on * 100)}%, ${C.grid})` }} />
           })}
         </svg>
         <div className="absolute inset-x-0 bottom-0 flex flex-col items-center">
           <span className="rounded-full bg-[#ECFDF3] px-2.5 py-0.5 text-xs font-medium text-[#067647]">Lunas</span>
-          <p className="mt-1 text-4xl font-semibold leading-none tabular-nums tracking-tight text-[#181D27]">{pct}%</p>
+          <p className="mt-1 text-4xl font-semibold leading-none tabular-nums tracking-tight text-[#181D27]"><CountUp text={`${seen ? pct : 0}%`} duration={900} /></p>
         </div>
       </div>
       <div className="space-y-3">
@@ -451,7 +461,7 @@ export function PaymentGauge({ parts }: { parts: { label: string; value: number 
               <span className="text-xs text-[#98A2B3]"><span className="font-semibold tabular-nums text-[#181D27]">{p.value.toLocaleString("id-ID")}</span> unit</span>
             </div>
             <div className="mt-1.5 h-1.5 rounded-full" style={{ background: `color-mix(in srgb, ${STATUS[p.label]} 12%, transparent)` }}>
-              <div className="h-full rounded-full" style={{ width: `${(p.value / total) * 100}%`, background: STATUS[p.label] }} />
+              <div className="h-full rounded-full transition-[width] duration-[900ms] ease-out motion-reduce:transition-none" style={{ width: seen ? `${(p.value / total) * 100}%` : 0, background: STATUS[p.label] }} />
             </div>
           </div>
         ))}
