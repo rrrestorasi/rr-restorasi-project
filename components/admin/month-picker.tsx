@@ -55,14 +55,14 @@ export function MonthPicker({ value, max, onPick, emptyLabel, prefix, header, al
         {value ? <>{prefix && <span className="font-medium text-[#717680]">{prefix}</span>}{MONTHS_LONG[m - 1]} {y}</> : emptyLabel}
         <ChevronDown size={15} className={`text-[#717680] transition duration-200 ${open ? "rotate-180" : ""}`} />
       </button>
-        <div data-open={open} className={`dropdown absolute bg-white left-0 top-full z-30 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-lg border border-[#E9EAEB] p-3 ${align === "end" ? "sm:left-auto sm:right-0" : ""}`}>
+        <div data-open={open} className={`dropdown menu-card absolute left-0 top-full z-30 mt-2 w-80 max-w-[calc(100vw-2rem)] p-3 ${align === "end" ? "sm:left-auto sm:right-0" : ""}`}>
           {header}
           <div className="mb-2 flex items-center justify-between">
-            <button type="button" onClick={() => setYear(year - 1)} aria-label="Tahun sebelumnya" className="rounded-full p-1.5 text-[#535862] hover:bg-[#F5F5F7]">
+            <button type="button" onClick={() => setYear(year - 1)} aria-label="Tahun sebelumnya" className="rounded-xl p-2 text-[#535862] hover:bg-[#F5F5F7]">
               <ChevronLeft size={16} />
             </button>
             <span className="text-sm font-semibold text-[#181D27]">{year}</span>
-            <button type="button" onClick={() => setYear(year + 1)} disabled={year >= maxY} aria-label="Tahun berikutnya" className="rounded-full p-1.5 text-[#535862] hover:bg-[#F5F5F7] disabled:opacity-30">
+            <button type="button" onClick={() => setYear(year + 1)} disabled={year >= maxY} aria-label="Tahun berikutnya" className="rounded-xl p-2 text-[#535862] hover:bg-[#F5F5F7] disabled:opacity-30">
               <ChevronRight size={16} />
             </button>
           </div>
@@ -76,7 +76,7 @@ export function MonthPicker({ value, max, onPick, emptyLabel, prefix, header, al
                   type="button"
                   disabled={future}
                   onClick={() => pick(`${year}-${String(i + 1).padStart(2, "0")}`)}
-                  className={`rounded-full py-1.5 text-sm font-medium disabled:opacity-30 ${
+                  className={`rounded-xl py-2 text-sm font-medium disabled:opacity-30 ${
                     active ? "bg-[#181D27] text-white" : "text-[#414651] hover:bg-[#F5F5F7]"
                   }`}
                 >
@@ -89,7 +89,7 @@ export function MonthPicker({ value, max, onPick, emptyLabel, prefix, header, al
             <button
               type="button"
               onClick={() => pick(null)}
-              className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-full py-1.5 text-sm font-medium text-[#535862] hover:bg-[#F5F5F7]"
+              className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl py-2 text-sm font-medium text-[#535862] hover:bg-[#F5F5F7]"
             >
               <X size={14} /> {emptyLabel}
             </button>

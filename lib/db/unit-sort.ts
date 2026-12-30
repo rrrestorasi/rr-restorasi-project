@@ -31,7 +31,7 @@ export const monthColumn = (f: MonthField) => MONTH_FIELDS.find((x) => x.value =
 /** Payment filter (`?bayar=`). "unsettled" = not fully paid (Belum Bayar + Bayar Sebagian). */
 export const PAY_FILTERS = [
   { value: "", label: "Semua pembayaran" },
-  { value: "unsettled", label: "Belum lunas" },
+  { value: "unsettled", label: "Belum Lunas" },
   { value: "unpaid", label: "Belum Bayar" },
   { value: "partial", label: "Bayar Sebagian" },
   { value: "paid", label: "Lunas" },
