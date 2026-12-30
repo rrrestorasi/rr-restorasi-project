@@ -8,7 +8,7 @@ import { requireAuth } from "@/lib/session"
 import { scopedRegional } from "@/lib/permissions"
 import { getDashboardData, endOfMonth, rupiahCompact, type Period } from "@/lib/db/dashboard"
 import { PeriodPicker } from "@/components/admin/period-picker"
-import { OmsetChart, PaceChart, PaymentSegmentBar, BrandBars, Sparkline, BusyCalendar } from "@/components/admin/dashboard-charts"
+import { OmsetChart, PaceChart, PaymentDonut, BrandBars, Sparkline, BusyCalendar } from "@/components/admin/dashboard-charts"
 import { rupiah } from "@/lib/utils/rupiah"
 
 const MONTH_LABEL = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
@@ -64,9 +64,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <CardHeader title={`Kalender Kesibukan · ${MONTH_LABEL[d.calendar.month]} ${d.calendar.year}`} />
           <div className="mt-4"><BusyCalendar {...d.calendar} /></div>
         </Card>
-        <Card>
+        <Card className="flex flex-col">
           <CardHeader title="Status Pembayaran" />
-          <div className="mt-4"><PaymentSegmentBar parts={d.paymentStatus} /></div>
+          <div className="mt-4 flex-1"><PaymentDonut parts={d.paymentStatus} /></div>
         </Card>
         <Card>
           <CardHeader title="Merek Mobil" />
@@ -74,108 +74,49 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </Card>
       </div>
 
-      {/* Finished but not fully paid (all time) */}
-      <Card flush>
-        <div className="px-5 pt-5">
-          <CardHeader
-            title="Selesai, Belum Lunas"
-            action={d.unsettled.count > 0 ? <Link href="/admin/units?status=completed&bayar=unsettled" className="text-sm font-semibold text-[#181D27] underline-offset-4 hover:underline">Lihat semua</Link> : undefined}
-          />
-          {d.unsettled.count > 0 && (
-            <p className="mt-1 text-sm text-[#717680]">
-              <span className="font-semibold text-[#181D27]">{d.unsettled.count} mobil</span> sudah selesai dikerjakan · sisa tagihan{" "}
-              <span className="font-semibold text-[#B42318]">{rupiah(d.unsettled.remaining)}</span>
-            </p>
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+        {/* Finished but not fully paid (all time) */}
+        <Card flush className="flex flex-col">
+          <div className="px-5 pb-4 pt-5">
+            <CardHeader title="Selesai, Belum Lunas" action={d.unsettled.count > 0 ? <SeeAll href="/admin/units?status=completed&bayar=unsettled" /> : undefined} />
+            {d.unsettled.count > 0 && (
+              <div className="mt-2 flex flex-wrap items-baseline gap-x-2.5">
+                <p className="text-3xl font-semibold tabular-nums tracking-tight text-[#B42318]">{rupiah(d.unsettled.remaining)}</p>
+                <p className="text-sm text-[#717680]">dari <span className="font-semibold text-[#181D27]">{d.unsettled.count} mobil</span></p>
+              </div>
+            )}
+          </div>
+          {d.unsettled.count === 0 ? (
+            <EmptyState icon={CircleCheck} title="Semua mobil yang selesai sudah lunas" className="py-6" />
+          ) : (
+            <ul className="flex flex-1 flex-col divide-y divide-black/5 border-t border-black/5">
+              {d.unsettled.oldest.map((o) => (
+                <OrderRow key={o.id} id={o.id} car={o.car} owner={o.owner} plate={o.plate} amount={o.remaining} date={`Est. keluar ${o.exit}`}>
+                  <Status tone={o.paid === "Bayar Sebagian" ? "warning" : "critical"}>{o.paid}</Status>
+                </OrderRow>
+              ))}
+            </ul>
           )}
-        </div>
-        {d.unsettled.count === 0 ? (
-          <EmptyState icon={CircleCheck} title="Semua mobil yang selesai sudah lunas" className="py-6" />
-        ) : (
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full min-w-[720px] whitespace-nowrap text-sm">
-              <thead>
-                <tr className="border-y border-black/5 bg-white/40 text-left text-xs text-[#717680]">
-                  <th className="px-5 py-2.5 font-medium">Customer</th>
-                  <th className="px-3 py-2.5 font-medium">Kendaraan</th>
-                  <th className="px-3 py-2.5 font-medium">Nomor Polisi</th>
-                  <th className="px-3 py-2.5 font-medium">Pembayaran</th>
-                  <th className="min-w-[120px] px-3 py-2.5 text-right font-medium">Sisa Tagihan</th>
-                  <th className="px-5 py-2.5 text-right font-medium">Est. Keluar</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-black/5">
-                {d.unsettled.oldest.map((o) => (
-                  <tr key={o.id} className="hover:bg-white/50">
-                    <td className="px-5 py-3.5">
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F2F4F7] text-[11px] font-bold text-[#475467]">
-                          {o.owner.split(" ").map((w) => w[0]).join("").slice(0, 2)}
-                        </div>
-                        <Link href={`/admin/units/${o.id}`} className="font-medium text-[#181D27] hover:underline">{o.owner}</Link>
-                      </div>
-                    </td>
-                    <td className="px-3 py-3.5 text-[#414651]">{o.car}</td>
-                    <td className="px-3 py-3.5 text-[#414651]">{o.plate}</td>
-                    <td className="px-3 py-3.5"><Status tone={o.paid === "Bayar Sebagian" ? "warning" : "critical"}>{o.paid}</Status></td>
-                    <td className="px-3 py-3.5 text-right font-semibold tabular-nums text-[#B42318]">{rupiah(o.remaining)}</td>
-                    <td className="px-5 py-3.5 text-right text-xs text-[#717680]">{o.exit}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </Card>
-
-      {/* Recent orders, full width */}
-        <Card flush>
-          <div className="px-5 pt-5">
-            <CardHeader
-              title="Order Terbaru"
-              action={<Link href="/admin/units" className="text-sm font-semibold text-[#181D27] underline-offset-4 hover:underline">Lihat semua</Link>}
-            />
-          </div>
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full min-w-[820px] whitespace-nowrap text-sm">
-              <thead>
-                <tr className="border-y border-black/5 bg-white/40 text-left text-xs text-[#717680]">
-                  <th className="px-5 py-2.5 font-medium">Customer</th>
-                  <th className="px-3 py-2.5 font-medium">Kendaraan</th>
-                  <th className="px-3 py-2.5 font-medium">Nomor Polisi</th>
-                  <th className="px-3 py-2.5 font-medium">Status</th>
-                  <th className="px-3 py-2.5 font-medium">Pembayaran</th>
-                  <th className="min-w-[120px] px-3 py-2.5 text-right font-medium">Jumlah</th>
-                  <th className="px-5 py-2.5 text-right font-medium">Tanggal</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-black/5">
-                {d.recentOrders.length === 0 && (
-                  <tr><td colSpan={7}><EmptyState icon={ClipboardList} title="Belum ada order" hint="Unit yang baru masuk akan muncul di sini" /></td></tr>
-                )}
-                {d.recentOrders.map((o) => (
-                  <tr key={o.id} className="hover:bg-white/50">
-                    <td className="px-5 py-3.5">
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F2F4F7] text-[11px] font-bold text-[#475467]">
-                          {o.owner.split(" ").map((w) => w[0]).join("").slice(0, 2)}
-                        </div>
-                        <div>
-                          <Link href={`/admin/units/${o.id}`} className="font-medium text-[#181D27] hover:underline">{o.owner}</Link>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-3 py-3.5 text-[#414651]">{o.car}</td>
-                    <td className="px-3 py-3.5 text-[#414651]">{o.plate}</td>
-                    <td className="px-3 py-3.5"><Status tone={o.status === "Selesai" ? "good" : "warning"}>{o.status}</Status></td>
-                    <td className="px-3 py-3.5"><Status tone={o.paid === "Lunas" ? "good" : o.paid === "Bayar Sebagian" ? "warning" : "critical"}>{o.paid}</Status></td>
-                    <td className="px-3 py-3.5 text-right tabular-nums text-[#181D27]">{rupiah(o.amount)}</td>
-                    <td className="px-5 py-3.5 text-right text-xs text-[#717680]">{o.date}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
         </Card>
+
+        <Card flush className="flex flex-col">
+          <div className="px-5 pb-4 pt-5">
+            <CardHeader title="Order Terbaru" action={<SeeAll href="/admin/units" />} />
+          </div>
+          {d.recentOrders.length === 0 ? (
+            <EmptyState icon={ClipboardList} title="Belum ada order" hint="Unit yang baru masuk akan muncul di sini" />
+          ) : (
+            <ul className="flex flex-1 flex-col divide-y divide-black/5 border-t border-black/5">
+              {d.recentOrders.map((o) => (
+                <OrderRow key={o.id} id={o.id} car={o.car} owner={o.owner} plate={o.plate} amount={o.amount} date={o.date}>
+                  <Status tone={o.status === "Selesai" ? "good" : "warning"}>{o.status}</Status>
+                  <Status tone={o.paid === "Lunas" ? "good" : o.paid === "Bayar Sebagian" ? "warning" : "critical"}>{o.paid}</Status>
+                </OrderRow>
+              ))}
+            </ul>
+          )}
+        </Card>
+      </div>
       </div>
       </SwipeNav>
     </div>
@@ -183,6 +124,31 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 }
 
 /* ---------- building blocks ---------- */
+
+function SeeAll({ href }: { href: string }) {
+  return <Link href={href} className="shrink-0 text-xs font-semibold text-[#535862] underline-offset-4 hover:text-[#181D27] hover:underline">Lihat semua</Link>
+}
+
+/** Baris ringkas: kendaraan + nopol · pemilik | status | nominal + tanggal. Di HP status turun ke bawah. */
+function OrderRow({ id, car, owner, plate, amount, date, children }: {
+  id: string; car: string; owner: string; plate: string; amount: number; date: string; children: React.ReactNode
+}) {
+  return (
+    <li className="flex flex-1">
+      <Link href={`/admin/units/${id}`} className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 px-5 py-2.5 hover:bg-white/50 sm:grid-cols-[minmax(0,1fr)_6.5rem_8.5rem]">
+        <div className="min-w-0">
+          <p className="truncate text-sm font-medium text-[#181D27]">{car}</p>
+          <p className="truncate text-xs text-[#717680]">{plate} · {owner}</p>
+        </div>
+        <div className="order-last col-span-2 flex gap-x-3 whitespace-nowrap sm:order-none sm:col-span-1 sm:flex-col">{children}</div>
+        <div className="whitespace-nowrap text-right">
+          <p className="text-sm font-semibold tabular-nums text-[#181D27]">{rupiah(amount)}</p>
+          <p className="text-xs text-[#717680]">{date}</p>
+        </div>
+      </Link>
+    </li>
+  )
+}
 
 function Card({ children, className = "", flush }: { children: React.ReactNode; className?: string; flush?: boolean }) {
   return <div className={`glass spotlight rounded-lg border border-white/70 ${flush ? "pb-2" : "p-5"} ${className}`}>{children}</div>

@@ -409,42 +409,56 @@ export function Sparkline({ values, color = C.s1 }: { values: number[]; color?: 
 
 /* ---------- Status pembayaran: tall segmented bar ---------- */
 
-const STATUS: Record<string, { bg: string; top: string; fg: string }> = {
-  Lunas: { bg: C.good, top: "#3fc23f", fg: "#ffffff" },
-  "Bayar Sebagian": { bg: C.warning, top: "#fcc955", fg: "#0b0b0b" },
-  "Belum Bayar": { bg: C.critical, top: "#e2706f", fg: "#ffffff" },
+const STATUS: Record<string, string> = {
+  Lunas: C.good,
+  "Bayar Sebagian": C.warning,
+  "Belum Bayar": C.critical,
 }
 
-export function PaymentSegmentBar({ parts }: { parts: { label: string; value: number }[] }) {
+export function PaymentDonut({ parts }: { parts: { label: string; value: number }[] }) {
   const [hover, setHover] = useState<string | null>(null)
   const total = parts.reduce((s, p) => s + p.value, 0)
   if (total === 0) return <EmptyState icon={Wallet} title="Belum ada unit" hint="Tidak ada unit masuk di periode ini" className="py-6" />
+  const share = (v: number) => Math.round((v / total) * 100)
+  const shown = parts.find((p) => p.label === hover) ?? parts[0] // default: Lunas
+  const R = 66
+  const len = 2 * Math.PI * R
+  const gap = parts.filter((p) => p.value > 0).length > 1 ? 2 : 0
+  let start = 0
   return (
-    <div>
-      <div className="flex h-7 gap-[2px] overflow-hidden rounded-full" role="img" aria-label={parts.map((p) => `${p.label} ${p.value}`).join(", ")}>
-        {parts.filter((p) => p.value > 0).map((p) => {
-          const share = p.value / total
-          const s = STATUS[p.label]
-          return (
-            <div
-              key={p.label}
-              className="flex items-center px-2.5 text-[11px] font-semibold transition-opacity"
-              style={{ width: `${share * 100}%`, background: `linear-gradient(180deg, ${s.top}, ${s.bg})`, color: s.fg, opacity: hover && hover !== p.label ? 0.4 : 1 }}
-              onMouseEnter={() => setHover(p.label)}
-              onMouseLeave={() => setHover(null)}
-              title={`${p.label}: ${p.value} unit (${Math.round(share * 100)}%)`}
-            >
-              {share >= 0.15 ? `${Math.round(share * 100)}%` : ""}
-            </div>
-          )
-        })}
+    <div className="flex h-full flex-col justify-between gap-5">
+      <div className="relative mx-auto flex w-full max-w-[184px] flex-1 items-center">
+        <svg viewBox="0 0 160 160" className="w-full -rotate-90" role="img" aria-label={parts.map((p) => `${p.label} ${p.value} unit (${share(p.value)}%)`).join(", ")}>
+          {parts.filter((p) => p.value > 0).map((p) => {
+            const arc = (p.value / total) * len
+            const offset = -start
+            start += arc
+            return (
+              <circle
+                key={p.label}
+                cx="80" cy="80" r={R} fill="none" strokeWidth="22"
+                stroke={STATUS[p.label]}
+                strokeDasharray={`${Math.max(1, arc - gap)} ${len}`}
+                strokeDashoffset={offset}
+                className="transition-opacity"
+                style={{ opacity: hover && hover !== p.label ? 0.35 : 1 }}
+                onMouseEnter={() => setHover(p.label)}
+                onMouseLeave={() => setHover(null)}
+              />
+            )
+          })}
+        </svg>
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+          <p className="text-3xl font-semibold tabular-nums tracking-tight text-[#181D27]">{share(shown.value)}%</p>
+          <p className="text-xs text-[#717680]">{shown.label}</p>
+        </div>
       </div>
-      <div className="mt-4 space-y-3">
+      <div className="space-y-2">
         {parts.map((p) => (
-          <div key={p.label} className="flex items-center justify-between text-sm">
-            <LegendItem color={STATUS[p.label].bg} label={p.label} />
+          <div key={p.label} className="flex items-center justify-between text-sm" onMouseEnter={() => setHover(p.value > 0 ? p.label : null)} onMouseLeave={() => setHover(null)}>
+            <LegendItem color={STATUS[p.label]} label={p.label} />
             <span className="tabular-nums text-[#181D27]">
-              {p.value.toLocaleString("id-ID")} <span className="text-[#98A2B3]">unit · {Math.round((p.value / total) * 100)}%</span>
+              {p.value.toLocaleString("id-ID")} <span className="text-[#98A2B3]">unit · {share(p.value)}%</span>
             </span>
           </div>
         ))}
