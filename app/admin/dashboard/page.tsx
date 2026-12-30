@@ -78,10 +78,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         {/* Finished but not fully paid (all time) */}
         <Card flush className="flex flex-col">
           <div className="px-5 pb-4 pt-5">
-            <CardHeader title="Selesai, Belum Lunas" action={d.unsettled.count > 0 ? <SeeAll href="/admin/units?status=completed&bayar=unsettled" /> : undefined} />
+            <CardHeader title="Outstanding" action={d.unsettled.count > 0 ? <SeeAll href="/admin/units?status=completed&bayar=unsettled" /> : undefined} />
             {d.unsettled.count > 0 && (
               <div className="mt-2 flex flex-wrap items-baseline gap-x-2.5">
-                <p className="text-3xl font-semibold tabular-nums tracking-tight text-[#B42318]">{rupiah(d.unsettled.remaining)}</p>
+                <p className="text-3xl font-semibold tabular-nums tracking-tight text-[#181D27]">{rupiah(d.unsettled.remaining)}</p>
                 <p className="text-sm text-[#717680]">{d.unsettled.count} mobil</p>
               </div>
             )}
