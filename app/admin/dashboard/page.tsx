@@ -68,9 +68,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <CardHeader title="Status Pembayaran" />
           <div className="mt-4 flex-1"><PaymentGauge parts={d.paymentStatus} /></div>
         </Card>
-        <Card>
+        <Card className="flex flex-col">
           <CardHeader title="Merek Mobil" />
-          <div className="mt-4"><BrandBars data={d.brands} /></div>
+          <div className="mt-4 flex-1"><BrandBars data={d.brands} /></div>
         </Card>
       </div>
 

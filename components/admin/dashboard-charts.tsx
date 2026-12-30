@@ -506,7 +506,7 @@ export function BrandBars({ data }: { data: { brand: string; count: number }[] }
   const total = data.reduce((s, b) => s + b.count, 0)
   const colors = brandColors(data.map((b) => b.brand))
   return (
-    <div className="space-y-3.5">
+    <div className={`flex h-full flex-col gap-3.5 ${data.length >= 5 ? "justify-between" : ""}`}>
       {data.map((b) => (
         <div key={b.brand} className="flex items-center gap-3">
           <BrandLogo brand={b.brand} />
@@ -517,7 +517,7 @@ export function BrandBars({ data }: { data: { brand: string; count: number }[] }
                 <span className="font-semibold text-[#181D27]">{b.count.toLocaleString("id-ID")}</span> · {Math.round((b.count / total) * 100)}%
               </span>
             </div>
-            <div className="mt-1.5 h-1.5 rounded-full" style={{ background: `color-mix(in srgb, ${colors[b.brand]} 12%, transparent)` }}>
+            <div className="mt-1.5 h-2.5 rounded-full" style={{ background: `color-mix(in srgb, ${colors[b.brand]} 12%, transparent)` }}>
               <div className="h-full rounded-full" style={{ width: `${(b.count / max) * 100}%`, background: colors[b.brand] }} />
             </div>
           </div>
