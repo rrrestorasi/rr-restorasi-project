@@ -37,6 +37,7 @@ export function ChangePasswordForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="grid gap-3 md:grid-cols-3">
       {[
         { name: "currentPassword", label: "Password Lama" },
         { name: "newPassword", label: "Password Baru" },
@@ -55,6 +56,7 @@ export function ChangePasswordForm() {
           />
         </div>
       ))}
+      </div>
 
       {error && (
         <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-600">

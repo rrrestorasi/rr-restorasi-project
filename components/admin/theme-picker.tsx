@@ -1,17 +1,27 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { Check, Moon, Sun } from "lucide-react"
+import { Section } from "@/components/admin/section"
 
 type ThemeId = "light" | "dark" | "blue" | "pink" | "green" | "yellow" | "orange" | "purple"
-const THEMES: { id: ThemeId; label: string; swatch: string }[] = [
-  { id: "light", label: "Terang", swatch: "linear-gradient(135deg, #ffffff 50%, #E9EAEB 50%)" },
-  { id: "dark", label: "Gelap", swatch: "#0a0a0a" },
-  { id: "blue", label: "Biru", swatch: "#2563eb" },
-  { id: "pink", label: "Pink", swatch: "#db2777" },
-  { id: "green", label: "Hijau", swatch: "#16a34a" },
-  { id: "yellow", label: "Kuning", swatch: "#eab308" },
-  { id: "orange", label: "Oren", swatch: "#ea580c" },
-  { id: "purple", label: "Ungu", swatch: "#7b2cbf" }, // ungu BTS (borahae)
+type Option = { id: ThemeId; label: string; icon: React.ReactNode }
+
+/** Bola gradasi: kilau terang di kiri atas, pekat di kanan bawah. */
+const ball = (light: string, base: string, deep: string) => (
+  <span className="h-9 w-9 shrink-0 rounded-full" style={{ background: `radial-gradient(circle at 28% 22%, ${light}, ${base} 58%, ${deep})` }} />
+)
+const MODES: Option[] = [
+  { id: "light", label: "Terang", icon: <Sun size={20} /> },
+  { id: "dark", label: "Gelap", icon: <Moon size={20} /> },
+]
+const COLORS: Option[] = [
+  { id: "blue", label: "Biru", icon: ball("#93c5fd", "#2563eb", "#1e3a8a") },
+  { id: "pink", label: "Pink", icon: ball("#fbcfe8", "#db2777", "#831843") },
+  { id: "green", label: "Hijau", icon: ball("#bbf7d0", "#16a34a", "#14532d") },
+  { id: "yellow", label: "Kuning", icon: ball("#fef08a", "#eab308", "#a16207") },
+  { id: "orange", label: "Oren", icon: ball("#fed7aa", "#ea580c", "#7c2d12") },
+  { id: "purple", label: "Ungu", icon: ball("#e9d5ff", "#7b2cbf", "#3b0764") }, // ungu BTS (borahae)
 ]
 
 /** Same logic as the pre-paint script in app/layout.tsx. */
@@ -49,28 +59,34 @@ export function ThemePicker() {
     }).catch(() => {}) // transisi dilewati (mis. ganti tema cepat berturut-turut); tema tetap terpasang
   }
 
+  // Terang/Gelap dan warna adalah satu pilihan (satu grup radio), hanya ditampilkan di dua bagian.
+  const option = (t: Option, shape: string) => (
+    <label
+      key={t.id}
+      className={`flex cursor-pointer items-center gap-3 border border-[#E9EAEB] bg-white text-sm font-medium text-[#414651] shadow-sm hover:bg-zinc-50 has-checked:border-[var(--series-1)]! has-checked:font-semibold has-checked:text-[#181D27] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[var(--series-1)] ${shape}`}
+    >
+      <input
+        type="radio"
+        name="theme"
+        value={t.id}
+        checked={theme === t.id}
+        onChange={(e) => pick(t.id, e.currentTarget.parentElement!)}
+        className="sr-only"
+      />
+      {t.icon}
+      <span className="min-w-0 flex-1 truncate">{t.label}</span>
+      {theme === t.id && <Check size={16} className="shrink-0 text-[var(--series-1)]" />}
+    </label>
+  )
+
   return (
-    <fieldset className="flex max-w-xs items-center justify-between">
-      <legend className="sr-only">Tema</legend>
-      {THEMES.map((t) => (
-        <label
-          key={t.id}
-          title={t.label}
-          className="h-8 w-8 shrink-0 xl:h-7 xl:w-7 2xl:h-8 2xl:w-8 cursor-pointer rounded-full border border-[#98A2B3]/50 outline-offset-2 transition-transform hover:scale-110 has-checked:outline-2 has-focus-visible:outline-4"
-          // Terang/Gelap: cincin abu supaya terlihat di latar putih maupun hitam
-          style={{ background: t.swatch, outlineColor: t.id === "light" || t.id === "dark" ? "#98A2B3" : t.swatch }}
-        >
-          <input
-            type="radio"
-            name="theme"
-            value={t.id}
-            aria-label={t.label}
-            checked={theme === t.id}
-            onChange={(e) => pick(t.id, e.currentTarget.parentElement!)}
-            className="sr-only"
-          />
-        </label>
-      ))}
-    </fieldset>
+    <>
+      <Section title="Mode Tampilan" hint="Terang atau gelap. Berlaku di perangkat ini saja.">
+        <div className="grid grid-cols-2 gap-3">{MODES.map((t) => option(t, "rounded-xl px-4 py-4"))}</div>
+      </Section>
+      <Section title="Tema Warna" hint="Mode terang dengan warna pilihan untuk tombol, latar, dan grafik.">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-6">{COLORS.map((t) => option(t, "rounded-full py-2.5 pl-3 pr-5"))}</div>
+      </Section>
+    </>
   )
 }
