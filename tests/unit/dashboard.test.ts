@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { buildDashboard, unitTotal, shortDate, endOfMonth, type DashUnit } from "@/lib/db/dashboard"
+import { buildDashboard, unitTotal, endOfMonth, type DashUnit } from "@/lib/db/dashboard"
 
 // "now" = Mon 30 Nov 2026, 10:00 WIB (03:00 UTC)
 const NOW = new Date("2026-11-30T03:00:00Z")
@@ -80,12 +80,6 @@ describe("buildDashboard — week & year", () => {
     expect(d.paceNow).toHaveLength(11)
     expect(d.paceNow[2]).toBe(1)
     expect(d.carsIn).toEqual({ now: 1, prev: 0 }) // Dec 2025 is after "to date"
-  })
-})
-
-describe("shortDate", () => {
-  it("formats in WIB", () => {
-    expect(shortDate(new Date("2026-10-31T18:00:00Z"))).toBe("1 Nov 2026") // 01:00 WIB
   })
 })
 

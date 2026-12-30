@@ -192,11 +192,6 @@ export function rupiahCompact(n: number) {
   return "Rp" + n.toLocaleString("id-ID")
 }
 
-export function shortDate(d: Date) {
-  const p = wib(d)
-  return `${p.d} ${MONTHS[p.m]} ${p.y}`
-}
-
 /* ---------- query ---------- */
 
 export async function getDashboardData(period: Period, regional?: Regional, asOf = new Date()) {
@@ -228,8 +223,8 @@ export async function getDashboardData(period: Period, regional?: Regional, asOf
       orderBy: { createdAt: "desc" },
       take: 5,
       select: {
-        id: true, ownerName: true, unitBrand: true, unitModel: true, plateNumber: true,
-        paymentStatus: true, createdAt: true,
+        id: true, unitBrand: true, unitModel: true, plateNumber: true,
+        paymentStatus: true,
         tasks: { select: { price: true, taskStatus: true } },
         adjustments: { select: { type: true, value: true } },
       },
@@ -243,8 +238,8 @@ export async function getDashboardData(period: Period, regional?: Regional, asOf
       },
       orderBy: { estimatedExit: "asc" },
       select: {
-        id: true, ownerName: true, unitBrand: true, unitModel: true, plateNumber: true, estimatedExit: true,
-        paidAmount: true, paymentStatus: true,
+        id: true, unitBrand: true, unitModel: true, plateNumber: true,
+        paidAmount: true,
         tasks: { select: { price: true, taskStatus: true } },
         adjustments: { select: { type: true, value: true } },
       },
@@ -253,11 +248,8 @@ export async function getDashboardData(period: Period, regional?: Regional, asOf
   const owed = unsettled
     .map((u) => ({
       id: u.id,
-      owner: u.ownerName,
       car: `${u.unitBrand} ${u.unitModel}`,
       plate: u.plateNumber,
-      exit: shortDate(u.estimatedExit),
-      paid: PAY_LABEL[u.paymentStatus],
       remaining: Math.max(0, unitTotal(u) - u.paidAmount),
     }))
     .filter((o) => o.remaining > 0)
@@ -267,13 +259,11 @@ export async function getDashboardData(period: Period, regional?: Regional, asOf
     unsettled: { count: owed.length, remaining: owed.reduce((s, o) => s + o.remaining, 0), oldest: owed.slice(0, 5) },
     recentOrders: recent.map((u) => ({
       id: u.id,
-      owner: u.ownerName,
       car: `${u.unitBrand} ${u.unitModel}`,
       plate: u.plateNumber,
       status: computeOverallStatus(u.tasks) === "COMPLETED" ? "Selesai" : "Proses",
       amount: unitTotal(u),
       paid: PAY_LABEL[u.paymentStatus],
-      date: shortDate(u.createdAt),
     })),
   }
 }

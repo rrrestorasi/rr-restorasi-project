@@ -82,7 +82,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             {d.unsettled.count > 0 && (
               <div className="mt-2 flex flex-wrap items-baseline gap-x-2.5">
                 <p className="text-3xl font-semibold tabular-nums tracking-tight text-[#B42318]">{rupiah(d.unsettled.remaining)}</p>
-                <p className="text-sm text-[#717680]">dari <span className="font-semibold text-[#181D27]">{d.unsettled.count} mobil</span></p>
+                <p className="text-sm text-[#717680]">{d.unsettled.count} mobil</p>
               </div>
             )}
           </div>
@@ -91,9 +91,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           ) : (
             <ul className="flex flex-1 flex-col divide-y divide-black/5 border-t border-black/5">
               {d.unsettled.oldest.map((o) => (
-                <OrderRow key={o.id} id={o.id} car={o.car} owner={o.owner} plate={o.plate} amount={o.remaining} date={`Est. keluar ${o.exit}`}>
-                  <Status tone={o.paid === "Bayar Sebagian" ? "warning" : "critical"}>{o.paid}</Status>
-                </OrderRow>
+                <OrderRow key={o.id} id={o.id} car={o.car} plate={o.plate} amount={o.remaining} />
               ))}
             </ul>
           )}
@@ -108,9 +106,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           ) : (
             <ul className="flex flex-1 flex-col divide-y divide-black/5 border-t border-black/5">
               {d.recentOrders.map((o) => (
-                <OrderRow key={o.id} id={o.id} car={o.car} owner={o.owner} plate={o.plate} amount={o.amount} date={o.date}>
-                  <Status tone={o.status === "Selesai" ? "good" : "warning"}>{o.status}</Status>
-                  <Status tone={o.paid === "Lunas" ? "good" : o.paid === "Bayar Sebagian" ? "warning" : "critical"}>{o.paid}</Status>
+                <OrderRow key={o.id} id={o.id} car={o.car} plate={o.plate} amount={o.amount}>
+                  {/* Satu status saja: belum selesai → Proses, sudah selesai → status bayarnya */}
+                  {o.status === "Selesai"
+                    ? <Status tone={o.paid === "Lunas" ? "good" : o.paid === "Bayar Sebagian" ? "warning" : "critical"}>{o.paid}</Status>
+                    : <Status tone="warning">{o.status}</Status>}
                 </OrderRow>
               ))}
             </ul>
@@ -126,24 +126,21 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 /* ---------- building blocks ---------- */
 
 function SeeAll({ href }: { href: string }) {
-  return <Link href={href} className="shrink-0 text-xs font-semibold text-[#535862] underline-offset-4 hover:text-[#181D27] hover:underline">Lihat semua</Link>
+  return <Link href={href} className="shrink-0 text-xs font-semibold leading-5 text-[#535862] underline-offset-4 hover:text-[#181D27] hover:underline">Lihat semua</Link>
 }
 
-/** Baris ringkas: kendaraan + nopol · pemilik | status | nominal + tanggal. Di HP status turun ke bawah. */
-function OrderRow({ id, car, owner, plate, amount, date, children }: {
-  id: string; car: string; owner: string; plate: string; amount: number; date: string; children: React.ReactNode
-}) {
+/** Baris ringkas: kendaraan + nopol di kiri, nominal (+ status) di kanan. */
+function OrderRow({ id, car, plate, amount, children }: { id: string; car: string; plate: string; amount: number; children?: React.ReactNode }) {
   return (
     <li className="flex flex-1">
-      <Link href={`/admin/units/${id}`} className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 px-5 py-2.5 hover:bg-white/50 sm:grid-cols-[minmax(0,1fr)_6.5rem_8.5rem]">
+      <Link href={`/admin/units/${id}`} className="flex w-full items-center justify-between gap-4 px-5 py-2.5 hover:bg-white/50">
         <div className="min-w-0">
           <p className="truncate text-sm font-medium text-[#181D27]">{car}</p>
-          <p className="truncate text-xs text-[#717680]">{plate} · {owner}</p>
+          <p className="text-xs text-[#717680]">{plate}</p>
         </div>
-        <div className="order-last col-span-2 flex gap-x-3 whitespace-nowrap sm:order-none sm:col-span-1 sm:flex-col">{children}</div>
-        <div className="whitespace-nowrap text-right">
+        <div className="flex shrink-0 flex-col items-end whitespace-nowrap">
           <p className="text-sm font-semibold tabular-nums text-[#181D27]">{rupiah(amount)}</p>
-          <p className="text-xs text-[#717680]">{date}</p>
+          {children}
         </div>
       </Link>
     </li>
