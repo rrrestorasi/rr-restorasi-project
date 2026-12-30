@@ -105,7 +105,7 @@ export function PaymentForm({ unit, onBack, stepperMode }: PaymentFormProps) {
         alert(result.error)
         return
       }
-      if (paid >= totalPrice && totalPrice > 0) celebrate({ title: "LUNAS", sub: rupiah(totalPrice), stamp: true })
+      if (paid >= totalPrice && totalPrice > 0) celebrate({ title: rupiah(totalPrice), sub: "Pembayaran lunas" })
       if (stepperMode) {
         setShowToast(true)
         setTimeout(() => router.push("/admin/units"), 1800)

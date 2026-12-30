@@ -467,10 +467,8 @@ html.dark [data-no-sheet-drag] { background: #2a1212; --tw-ring-color: #4a1d1d; 
 @keyframes celebrate-in { from { opacity: 0; transform: translate(-50%, -50%) scale(.6); } }
 .celebrate-badge { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 999px; background: #17B26A; color: #fff; animation: celebrate-badge .6s .15s cubic-bezier(.34,1.56,.64,1) backwards; }
 .celebrate-badge svg { width: 34px; height: 34px; }
-.celebrate-badge.is-stamp { width: auto; height: auto; padding: 8px 20px; border-radius: 10px; background: none; color: #17B26A; border: 4px solid currentColor; transform: rotate(-8deg); font: 800 34px/1 var(--font-montserrat), sans-serif; letter-spacing: .08em; animation-name: celebrate-stamp; }
 @keyframes celebrate-badge { from { transform: scale(0); } }
-@keyframes celebrate-stamp { 0% { opacity: 0; transform: rotate(-8deg) scale(2.4); } 60% { opacity: 1; transform: rotate(-8deg) scale(.92); } 100% { transform: rotate(-8deg) scale(1); } }
-.celebrate-title { font-weight: 700; font-size: 16px; color: #181D27; }
+.celebrate-title { margin-top: 8px; font-weight: 600; font-size: 22px; line-height: 1.25; letter-spacing: -.01em; white-space: nowrap; font-variant-numeric: tabular-nums; color: #181D27; }
 .celebrate-sub { font-size: 13px; color: #717680; }
 html.dark .celebrate-card { background: #141414; }
 html.dark .celebrate-title { color: #fff; }

@@ -258,11 +258,11 @@ export function ErrorMotion() {
 }
 
 /**
- * Peak-end: momen penutup yang berkesan — hujan konfeti dari atas + kartu stempel di tengah layar
+ * Peak-end: momen penutup yang berkesan — hujan konfeti dari atas + kartu centang di tengah layar
  * (masuk memantul, garis centang tergambar, lalu memudar). Dipakai saat semua pengerjaan selesai
  * dan saat unit lunas. Tidak menghalangi klik.
  */
-export function celebrate({ title, sub, stamp }: { title: string; sub?: string; stamp?: boolean }) {
+export function celebrate({ title, sub }: { title: string; sub?: string }) {
   navigator.vibrate?.([20, 60, 40])
   if (reduced()) return
   const colors = ["#17B26A", "#2563eb", "#F79009", "#db2777", "#7c3aed"]
@@ -285,13 +285,12 @@ export function celebrate({ title, sub, stamp }: { title: string; sub?: string; 
   card.setAttribute("role", "status")
   card.className = "celebrate-card"
   card.innerHTML = `
-    <div class="celebrate-badge${stamp ? " is-stamp" : ""}">
-      ${stamp ? `<span>${title}</span>` : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`}
+    <div class="celebrate-badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
     </div>
-    ${stamp ? "" : `<p class="celebrate-title"></p>`}
+    <p class="celebrate-title"></p>
     ${sub ? `<p class="celebrate-sub"></p>` : ""}`
-  const t = card.querySelector(".celebrate-title")
-  if (t) t.textContent = title
+  card.querySelector(".celebrate-title")!.textContent = title
   const s = card.querySelector(".celebrate-sub")
   if (s) s.textContent = sub ?? ""
   document.body.appendChild(card)
