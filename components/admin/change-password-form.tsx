@@ -38,14 +38,16 @@ export function ChangePasswordForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-5 rounded-lg border border-[#E9EAEB] glass p-5 "
+      className="space-y-5 rounded-lg border border-[#E9EAEB] glass p-5 lg:p-6"
     >
+      <h2 className="text-base font-semibold text-[#181D27]">Ganti Password</h2>
+      <div className="grid gap-5 lg:grid-cols-2">
       {[
         { name: "currentPassword", label: "Password Lama" },
         { name: "newPassword", label: "Password Baru" },
         { name: "confirmPassword", label: "Konfirmasi Password Baru" },
       ].map(({ name, label }) => (
-        <div key={name}>
+        <div key={name} className={name === "currentPassword" ? "lg:col-span-2" : ""}>
           <label className="mb-1.5 block text-sm font-medium text-[#414651]">{label}</label>
           <input
             type={inputType}
@@ -58,6 +60,7 @@ export function ChangePasswordForm() {
           />
         </div>
       ))}
+      </div>
 
       <label className="flex cursor-pointer items-center gap-2 text-sm text-[#535862]">
         <input
@@ -83,7 +86,7 @@ export function ChangePasswordForm() {
       <button
         type="submit"
         disabled={isPending}
-        className="w-full rounded-full btn-gradient py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+        className="block w-full rounded-full btn-gradient py-2.5 lg:ml-auto lg:w-auto lg:px-8 text-sm font-semibold text-white disabled:opacity-50"
       >
         {isPending ? "Menyimpan..." : "Ganti Password"}
       </button>

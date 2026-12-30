@@ -17,41 +17,43 @@ export default async function ProfilePage() {
       : `Admin Regional — ${REGIONAL_LABEL[session.user.regional ?? ""] ?? ""}`
 
   return (
-    <div className="mx-auto max-w-md space-y-6">
+    <div className="mx-auto max-w-md space-y-6 lg:max-w-none">
       <div>
         <h1 className="text-2xl font-semibold text-[#181D27]">Profil Saya</h1>
         <p className="mt-1 text-base text-[#535862]">Informasi akun dan keamanan</p>
       </div>
 
-      {/* Info */}
-      <div className="rounded-lg border border-[#E9EAEB] glass p-5 ">
-        <h2 className="mb-4 text-base font-semibold text-[#181D27]">Informasi Akun</h2>
-        <div className="space-y-4">
-          <div>
-            <p className="text-xs font-medium text-[#717680]">Nama</p>
-            <p className="mt-0.5 text-sm font-semibold text-[#181D27]">{session.user.name}</p>
-          </div>
-          <div className="border-t border-[#E9EAEB] pt-4">
-            <p className="text-xs font-medium text-[#717680]">Email</p>
-            <p className="mt-0.5 text-sm font-semibold text-[#181D27]">{session.user.email}</p>
-          </div>
-          <div className="border-t border-[#E9EAEB] pt-4">
-            <p className="text-xs font-medium text-[#717680]">Role</p>
-            <p className="mt-0.5 text-sm font-semibold text-[#181D27]">{roleLabel}</p>
+      {/* HP: satu kolom. Desktop: info + sesi di kiri, ganti password di kanan. */}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:grid-rows-[auto_1fr] lg:items-start">
+        {/* Info */}
+        <div className="rounded-lg border border-[#E9EAEB] glass p-5 lg:p-6">
+          <h2 className="mb-4 text-base font-semibold text-[#181D27]">Informasi Akun</h2>
+          <div className="space-y-4">
+            <div>
+              <p className="text-xs font-medium text-[#717680]">Nama</p>
+              <p className="mt-0.5 text-sm font-semibold text-[#181D27]">{session.user.name}</p>
+            </div>
+            <div className="border-t border-[#E9EAEB] pt-4">
+              <p className="text-xs font-medium text-[#717680]">Email</p>
+              <p className="mt-0.5 break-words text-sm font-semibold text-[#181D27]">{session.user.email}</p>
+            </div>
+            <div className="border-t border-[#E9EAEB] pt-4">
+              <p className="text-xs font-medium text-[#717680]">Role</p>
+              <p className="mt-0.5 text-sm font-semibold text-[#181D27]">{roleLabel}</p>
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Change password */}
-      <div>
-        <h2 className="mb-3 text-base font-semibold text-[#181D27]">Ganti Password</h2>
-        <ChangePasswordForm />
-      </div>
+        <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <ChangePasswordForm />
+        </div>
 
-      {/* Sign out */}
-      <div>
-        <h2 className="mb-3 text-base font-semibold text-[#181D27]">Sesi</h2>
-        <SignOutButton />
+        {/* Sign out */}
+        <div className="rounded-lg border border-[#E9EAEB] glass p-5 lg:p-6">
+          <h2 className="text-base font-semibold text-[#181D27]">Sesi</h2>
+          <p className="mb-4 mt-1 text-sm text-[#535862]">Akhiri sesi di perangkat ini.</p>
+          <SignOutButton />
+        </div>
       </div>
     </div>
   )
