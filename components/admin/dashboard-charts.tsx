@@ -423,6 +423,7 @@ export function PaymentGauge({ parts }: { parts: { label: string; value: number 
   // Animasi masuk dimulai saat kartu terlihat, bukan saat halaman dimuat (kartunya di bawah layar awal).
   const box = useRef<HTMLDivElement>(null)
   const [seen, setSeen] = useState(false)
+  const gid = useId()
   useEffect(() => {
     if (!box.current) return
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect() } }, { threshold: 0.4 })
@@ -438,14 +439,24 @@ export function PaymentGauge({ parts }: { parts: { label: string; value: number 
     <div ref={box} className="flex h-full flex-col justify-between gap-5">
       <div className="relative mx-auto w-full max-w-[300px]">
         <svg viewBox="0 0 260 140" className="w-full" role="img" aria-label={`${pct}% lunas, ${paid} dari ${total} unit`}>
+          {/* Tiap kelopak: hijau pekat di pangkal, memudar terang ke ujung luar */}
+          <radialGradient id={gid} gradientUnits="userSpaceOnUse" cx="130" cy="130" r="124">
+            <stop offset="0.64" stopColor={STATUS.Lunas} />
+            <stop offset="1" style={{ stopColor: `color-mix(in srgb, ${STATUS.Lunas}, #fff 58%)` }} />
+          </radialGradient>
           {Array.from({ length: PETALS }, (_, i) => {
             const a = Math.PI * (1 - i / (PETALS - 1))
             const at = (r: number) => [(130 + r * Math.cos(a)).toFixed(2), (130 - r * Math.sin(a)).toFixed(2)]
             const [x1, y1] = at(89)
             const [x2, y2] = at(115)
             const on = seen ? Math.min(1, Math.max(0, filled - i)) : 0 // kelopak terakhir bisa terisi sebagian
-            const green = `color-mix(in srgb, ${STATUS.Lunas}, #fff ${Math.round(38 * Math.sin(a))}%)`
-            return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} strokeWidth="18" strokeLinecap="round" className="transition-[stroke] duration-300 motion-reduce:transition-none" style={{ transitionDelay: `${i * 50}ms`, stroke: `color-mix(in srgb, ${green} ${Math.round(on * 100)}%, ${C.grid})` }} />
+            const line = { x1, y1, x2, y2, strokeWidth: 18, strokeLinecap: "round" as const }
+            return (
+              <g key={i}>
+                <line {...line} stroke={C.grid} />
+                <line {...line} stroke={`url(#${gid})`} className="transition-opacity duration-300 motion-reduce:transition-none" style={{ opacity: on, transitionDelay: `${i * 50}ms` }} />
+              </g>
+            )
           })}
         </svg>
         <div className="absolute inset-x-0 bottom-0 flex flex-col items-center">
