@@ -1,10 +1,10 @@
 "use client"
 
 import { useState, useTransition } from "react"
-import { createPortal } from "react-dom"
 import { useRouter } from "next/navigation"
 import { deleteReceiptAction } from "@/app/actions/receipts"
 import { IconTrash } from "@/components/admin/unit-table"
+import { Sheet } from "@/components/admin/sheet"
 import { SlideConfirm } from "@/components/admin/slide-confirm"
 
 type Info = { customerName: string; vehicleType: string; plateNumber: string | null }
@@ -36,16 +36,10 @@ export function ReceiptDeleteButton({ id, info }: { id: string; info: Info }) {
       >
         <IconTrash />
       </button>
-      {open &&
-        createPortal(
-          <div
-            className="pop-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm"
-            onClick={() => !isPending && setOpen(false)}
-          >
-            <div className="w-full max-w-sm rounded-lg border border-[#E9EAEB] bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
-              <h3 className="text-base font-semibold text-[#181D27]">Hapus Tanda Terima Ini?</h3>
+      {open && (
+        <Sheet title="Hapus Tanda Terima Ini?" onClose={() => !isPending && setOpen(false)}>
               <p className="mt-1 text-sm text-[#535862]">Tanda terima akan dihapus secara permanen.</p>
-              <div className="mt-4 space-y-1.5 rounded-lg bg-[#F9FAFB] p-4 text-sm">
+              <div className="mt-4 space-y-1.5 rounded-lg bg-zinc-50 p-4 text-sm">
                 {[
                   ["Customer", info.customerName],
                   ["Kendaraan", info.vehicleType],
@@ -67,10 +61,8 @@ export function ReceiptDeleteButton({ id, info }: { id: string; info: Info }) {
                   Batal
                 </button>
               </div>
-            </div>
-          </div>,
-          document.body,
-        )}
+        </Sheet>
+      )}
     </>
   )
 }

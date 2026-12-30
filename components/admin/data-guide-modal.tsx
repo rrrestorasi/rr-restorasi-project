@@ -1,5 +1,6 @@
 "use client"
 
+import { Sheet } from "@/components/admin/sheet"
 import { useState } from "react"
 
 const CheckIcon = () => (
@@ -95,22 +96,8 @@ export function DataGuideModal() {
       </button>
 
       {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-6 sm:p-8">
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setOpen(false)} />
-
-          <div className="relative flex max-h-full w-full max-w-lg flex-col overflow-hidden rounded-lg border border-[#E9EAEB] glass ">
-            {/* Header */}
-            <div className="flex shrink-0 items-center justify-between border-b border-[#E9EAEB] px-6 py-4">
-              <h2 className="text-base font-semibold text-[#181D27]">Panduan Pengisian Data Kendaraan</h2>
-              <button onClick={() => setOpen(false)} className="rounded-full p-1 text-[#717680] hover:bg-[#F6F6F6]">
-                <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-                  <path d="M13.5 4.5L4.5 13.5M4.5 4.5l9 9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                </svg>
-              </button>
-            </div>
-
-            {/* Body */}
-            <div className="space-y-6 overflow-y-auto px-6 py-5">
+        <Sheet title="Panduan Pengisian Data Kendaraan" onClose={() => setOpen(false)}>
+            <div className="mt-5 space-y-6">
               <GuideSection
                 title="Merk Kendaraan"
                 rules={[
@@ -142,17 +129,14 @@ export function DataGuideModal() {
               </p>
             </div>
 
-            {/* Footer */}
-            <div className="shrink-0 border-t border-[#E9EAEB] px-6 py-4">
               <button
+                type="button"
                 onClick={() => setOpen(false)}
-                className="w-full rounded-full btn-gradient py-2 text-sm font-semibold text-white"
+                className="mt-6 w-full rounded-full btn-gradient py-2 text-sm font-semibold text-white"
               >
                 Mengerti
               </button>
-            </div>
-          </div>
-        </div>
+        </Sheet>
       )}
     </>
   )

@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useTransition } from "react"
+import { Sheet } from "@/components/admin/sheet"
 import { DataGuideModal } from "@/components/admin/data-guide-modal"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -106,15 +107,7 @@ export function UnitForm({ unit, isSuperAdmin, defaultRegional, stepperMode, onS
     <>
       {/* Cancel confirmation modal */}
       {showCancelConfirm && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4 pop-overlay"
-          onClick={() => setShowCancelConfirm(false)}
-        >
-          <div
-            className="w-full max-w-sm rounded-lg border border-white/70 glass-strong p-6 "
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h2 className="text-base font-semibold text-[#181D27]">Batalkan Penambahan Unit?</h2>
+        <Sheet title="Batalkan Penambahan Unit?" onClose={() => setShowCancelConfirm(false)}>
             <p className="mt-1 text-sm text-[#535862]">
               Data yang sudah Anda isi akan hilang dan unit tidak akan tersimpan.
             </p>
@@ -132,8 +125,7 @@ export function UnitForm({ unit, isSuperAdmin, defaultRegional, stepperMode, onS
                 Lanjutkan Isi
               </button>
             </div>
-          </div>
-        </div>
+        </Sheet>
       )}
 
       <form

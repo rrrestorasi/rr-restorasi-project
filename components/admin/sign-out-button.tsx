@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { signOut } from "next-auth/react"
+import { Sheet } from "@/components/admin/sheet"
 
 export function SignOutButton() {
   const [open, setOpen] = useState(false)
@@ -17,15 +18,7 @@ export function SignOutButton() {
 
       {/* Modal */}
       {open && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4 pop-overlay"
-          onClick={() => setOpen(false)}
-        >
-          <div
-            className="w-full max-w-sm rounded-lg border border-white/70 glass-strong p-6 "
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h2 className="text-base font-semibold text-zinc-800">Keluar dari Akun?</h2>
+        <Sheet title="Keluar dari Akun?" onClose={() => setOpen(false)}>
             <p className="mt-1 text-sm text-zinc-500">
               Sesi Anda akan diakhiri dan Anda perlu login kembali.
             </p>
@@ -43,8 +36,7 @@ export function SignOutButton() {
                 Batal
               </button>
             </div>
-          </div>
-        </div>
+        </Sheet>
       )}
     </>
   )

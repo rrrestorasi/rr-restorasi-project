@@ -2,6 +2,7 @@
 
 import { EmptyState } from "@/components/admin/empty-state"
 import { SearchX, Car, EllipsisVertical, ArrowDown, ArrowUp, ArrowDownUp } from "lucide-react"
+import { Sheet } from "@/components/admin/sheet"
 import { SlideConfirm } from "@/components/admin/slide-confirm"
 import { useSetParam } from "@/components/admin/unit-list-controls"
 import type { UnitSort } from "@/lib/db/unit-sort"
@@ -206,30 +207,8 @@ export function UnitTable({ data, page, totalPages, showRegional, searching, sor
 
       {/* Task preview modal */}
       {previewUnit && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4 pop-overlay"
-          onClick={() => setPreviewUnit(null)}
-        >
-          <div
-            className="w-full max-w-sm rounded-lg border border-[#E9EAEB] bg-white p-6 shadow-xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-xs font-medium uppercase tracking-wide text-[#717680]">Daftar Pengerjaan</p>
-                <h3 className="mt-0.5 text-base font-semibold text-[#181D27]">
-                  {previewUnit.unitBrand} {previewUnit.unitModel}
-                </h3>
-              </div>
-              <button
-                onClick={() => setPreviewUnit(null)}
-                className="shrink-0 rounded-full p-1 text-[#717680] hover:bg-zinc-100"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
-                </svg>
-              </button>
-            </div>
+        <Sheet title={`${previewUnit.unitBrand} ${previewUnit.unitModel}`} onClose={() => setPreviewUnit(null)}>
+            <p className="mt-1 text-sm text-[#717680]">Daftar Pengerjaan</p>
 
             <div className="mt-4 space-y-2">
               {previewUnit.tasks.length === 0 ? (
@@ -274,8 +253,7 @@ export function UnitTable({ data, page, totalPages, showRegional, searching, sor
                 Kelola Pengerjaan →
               </Link>
             </div>
-          </div>
-        </div>
+        </Sheet>
       )}
 
       {/* Delete confirmation modal */}
@@ -294,15 +272,7 @@ export function UnitTable({ data, page, totalPages, showRegional, searching, sor
       )}
 
       {deleteTarget && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4 pop-overlay"
-          onClick={() => !isPending && setDeleteTarget(null)}
-        >
-          <div
-            className="w-full max-w-sm rounded-lg border border-[#E9EAEB] bg-white p-6 shadow-xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h2 className="text-base font-semibold text-[#181D27]">Hapus Unit Ini?</h2>
+        <Sheet title="Hapus Unit Ini?" onClose={() => !isPending && setDeleteTarget(null)}>
             <p className="mt-1 text-sm text-[#535862]">
               Semua data pengerjaan akan ikut terhapus secara permanen.
             </p>
@@ -323,8 +293,7 @@ export function UnitTable({ data, page, totalPages, showRegional, searching, sor
                 Batal
               </button>
             </div>
-          </div>
-        </div>
+        </Sheet>
       )}
     </div>
   )

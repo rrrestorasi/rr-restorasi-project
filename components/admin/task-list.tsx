@@ -1,5 +1,6 @@
 "use client"
 
+import { Sheet, inShell } from "@/components/admin/sheet"
 import { EmptyState } from "@/components/admin/empty-state"
 import { Wrench } from "lucide-react"
 
@@ -269,15 +270,7 @@ export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperN
 
       {/* Foto After modal */}
       {completeTaskId && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4 pop-overlay"
-          onClick={() => { setCompleteTaskId(null); setPhotoAfterUrl(null) }}
-        >
-          <div
-            className="w-full max-w-sm rounded-lg border border-white/70 glass-strong p-6 "
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h2 className="text-base font-semibold text-[#181D27]">Tandai Selesai</h2>
+        <Sheet title="Tandai Selesai" onClose={() => { setCompleteTaskId(null); setPhotoAfterUrl(null) }}>
             <p className="mt-1 text-sm text-[#535862]">
               Upload foto hasil pengerjaan sebelum menandai selesai.
             </p>
@@ -350,21 +343,12 @@ export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperN
                 Batal
               </button>
             </div>
-          </div>
-        </div>
+        </Sheet>
       )}
 
       {/* Done confirmation modal */}
       {showDoneConfirm && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4 pop-overlay"
-          onClick={() => setShowDoneConfirm(false)}
-        >
-          <div
-            className="w-full max-w-sm rounded-lg border border-white/70 glass-strong p-6 "
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h2 className="text-base font-semibold text-[#181D27]">Konfirmasi Selesai</h2>
+        <Sheet title="Konfirmasi Selesai" onClose={() => setShowDoneConfirm(false)}>
             <p className="mt-1 text-sm text-[#535862]">
               Pastikan semua daftar pengerjaan sudah lengkap. Apakah Anda yakin ingin menyelesaikan proses ini?
             </p>
@@ -382,8 +366,7 @@ export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperN
                 Kembali
               </button>
             </div>
-          </div>
-        </div>
+        </Sheet>
       )}
 
       {/* Toast */}
@@ -402,37 +385,14 @@ export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperN
 
       {/* Task preview modal */}
       {previewTask && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4 pop-overlay"
-          onClick={() => setPreviewTask(null)}
-        >
-          <div
-            className="w-full max-w-md rounded-lg border border-white/70 glass-strong p-6 "
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Header */}
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex-1">
-                <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${
-                  previewTask.taskStatus === "COMPLETED"
-                    ? "border-[#ABEFC6] bg-[#ECFDF3] text-[#067647]"
-                    : "border-[#FEDF89] bg-[#FFFAEB] text-[#B54708]"
-                }`}>
-                  {previewTask.taskStatus === "COMPLETED" ? "Selesai" : "Dalam Proses"}
-                </span>
-                <h3 className="mt-2 text-base font-semibold text-[#181D27]">
-                  {previewTask.taskName}
-                </h3>
-              </div>
-              <button
-                onClick={() => setPreviewTask(null)}
-                className="shrink-0 rounded-lg p-1.5 text-[#A4A7AE] hover:bg-[#F6F6F6]"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
-                </svg>
-              </button>
-            </div>
+        <Sheet title={previewTask.taskName} onClose={() => setPreviewTask(null)}>
+            <span className={`mt-2 inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${
+              previewTask.taskStatus === "COMPLETED"
+                ? "border-[#ABEFC6] bg-[#ECFDF3] text-[#067647]"
+                : "border-[#FEDF89] bg-[#FFFAEB] text-[#B54708]"
+            }`}>
+              {previewTask.taskStatus === "COMPLETED" ? "Selesai" : "Dalam Proses"}
+            </span>
 
             {/* Description */}
             {previewTask.description && (
@@ -498,13 +458,12 @@ export function TaskList({ tasks, unitId, stepperMode, onStepperBack, onStepperN
                 Tutup
               </button>
             </div>
-          </div>
-        </div>
+        </Sheet>
       )}
 
       {/* Lightbox */}
-      {lightboxUrl && (
-        <div
+      {lightboxUrl && inShell(
+        <div data-lightbox
           className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-4"
           onClick={() => setLightboxUrl(null)}
         >

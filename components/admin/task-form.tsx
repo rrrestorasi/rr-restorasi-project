@@ -1,5 +1,6 @@
 "use client"
 
+import { inShell } from "@/components/admin/sheet"
 import { useRef, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
@@ -353,8 +354,8 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
           )}
         </div>
       </div>
-      {lightboxUrl && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4" onClick={() => setLightboxUrl(null)}>
+      {lightboxUrl && inShell(
+        <div data-lightbox className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-4" onClick={() => setLightboxUrl(null)}>
           <div className="relative max-h-full max-w-4xl w-full" onClick={(e) => e.stopPropagation()}>
             <button onClick={() => setLightboxUrl(null)} className="absolute -top-10 right-0 text-white/70 hover:text-white">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
