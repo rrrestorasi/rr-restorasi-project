@@ -415,51 +415,44 @@ const STATUS: Record<string, string> = {
   "Belum Bayar": C.critical,
 }
 
-export function PaymentDonut({ parts }: { parts: { label: string; value: number }[] }) {
-  const [hover, setHover] = useState<string | null>(null)
+const PETALS = 13
+
+/** Meteran setengah lingkaran: kelopak terisi = persentase unit lunas; rincian tiap status di bawahnya. */
+export function PaymentGauge({ parts }: { parts: { label: string; value: number }[] }) {
   const total = parts.reduce((s, p) => s + p.value, 0)
   if (total === 0) return <EmptyState icon={Wallet} title="Belum ada unit" hint="Tidak ada unit masuk di periode ini" className="py-6" />
-  const share = (v: number) => Math.round((v / total) * 100)
-  const shown = parts.find((p) => p.label === hover) ?? parts[0] // default: Lunas
-  const R = 66
-  const len = 2 * Math.PI * R
-  const gap = parts.filter((p) => p.value > 0).length > 1 ? 2 : 0
-  let start = 0
+  const paid = parts.find((p) => p.label === "Lunas")?.value ?? 0
+  const pct = Math.round((paid / total) * 100)
+  const filled = (paid / total) * PETALS
   return (
     <div className="flex h-full flex-col justify-between gap-5">
-      <div className="relative mx-auto flex w-full max-w-[184px] flex-1 items-center">
-        <svg viewBox="0 0 160 160" className="w-full -rotate-90" role="img" aria-label={parts.map((p) => `${p.label} ${p.value} unit (${share(p.value)}%)`).join(", ")}>
-          {parts.filter((p) => p.value > 0).map((p) => {
-            const arc = (p.value / total) * len
-            const offset = -start
-            start += arc
-            return (
-              <circle
-                key={p.label}
-                cx="80" cy="80" r={R} fill="none" strokeWidth="22"
-                stroke={STATUS[p.label]}
-                strokeDasharray={`${Math.max(1, arc - gap)} ${len}`}
-                strokeDashoffset={offset}
-                className="transition-opacity"
-                style={{ opacity: hover && hover !== p.label ? 0.35 : 1 }}
-                onMouseEnter={() => setHover(p.label)}
-                onMouseLeave={() => setHover(null)}
-              />
-            )
+      <div className="relative mx-auto w-full max-w-[300px]">
+        <svg viewBox="0 0 260 140" className="w-full" role="img" aria-label={`${pct}% lunas, ${paid} dari ${total} unit`}>
+          {Array.from({ length: PETALS }, (_, i) => {
+            const a = Math.PI * (1 - i / (PETALS - 1))
+            const at = (r: number) => [(130 + r * Math.cos(a)).toFixed(2), (130 - r * Math.sin(a)).toFixed(2)]
+            const [x1, y1] = at(89)
+            const [x2, y2] = at(115)
+            const on = Math.min(1, Math.max(0, filled - i)) // kelopak terakhir bisa terisi sebagian
+            const green = `color-mix(in srgb, ${STATUS.Lunas}, #fff ${Math.round(38 * Math.sin(a))}%)`
+            return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} strokeWidth="18" strokeLinecap="round" style={{ stroke: `color-mix(in srgb, ${green} ${Math.round(on * 100)}%, ${C.grid})` }} />
           })}
         </svg>
-        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <p className="text-3xl font-semibold tabular-nums tracking-tight text-[#181D27]">{share(shown.value)}%</p>
-          <p className="text-xs text-[#717680]">{shown.label}</p>
+        <div className="absolute inset-x-0 bottom-0 flex flex-col items-center">
+          <span className="rounded-full bg-[#ECFDF3] px-2.5 py-0.5 text-xs font-medium text-[#067647]">Lunas</span>
+          <p className="mt-1 text-4xl font-semibold leading-none tabular-nums tracking-tight text-[#181D27]">{pct}%</p>
         </div>
       </div>
-      <div className="space-y-2">
+      <div className="space-y-3">
         {parts.map((p) => (
-          <div key={p.label} className="flex items-center justify-between text-sm" onMouseEnter={() => setHover(p.value > 0 ? p.label : null)} onMouseLeave={() => setHover(null)}>
-            <LegendItem color={STATUS[p.label]} label={p.label} />
-            <span className="tabular-nums text-[#181D27]">
-              {p.value.toLocaleString("id-ID")} <span className="text-[#98A2B3]">unit · {share(p.value)}%</span>
-            </span>
+          <div key={p.label}>
+            <div className="flex items-baseline justify-between text-sm">
+              <span className="font-medium text-[#414651]">{p.label}</span>
+              <span className="text-xs text-[#98A2B3]"><span className="font-semibold tabular-nums text-[#181D27]">{p.value.toLocaleString("id-ID")}</span> unit</span>
+            </div>
+            <div className="mt-1.5 h-1.5 rounded-full" style={{ background: `color-mix(in srgb, ${STATUS[p.label]} 12%, transparent)` }}>
+              <div className="h-full rounded-full" style={{ width: `${(p.value / total) * 100}%`, background: STATUS[p.label] }} />
+            </div>
           </div>
         ))}
       </div>

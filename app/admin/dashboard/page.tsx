@@ -8,7 +8,7 @@ import { requireAuth } from "@/lib/session"
 import { scopedRegional } from "@/lib/permissions"
 import { getDashboardData, endOfMonth, rupiahCompact, type Period } from "@/lib/db/dashboard"
 import { PeriodPicker } from "@/components/admin/period-picker"
-import { OmsetChart, PaceChart, PaymentDonut, BrandBars, Sparkline, BusyCalendar } from "@/components/admin/dashboard-charts"
+import { OmsetChart, PaceChart, PaymentGauge, BrandBars, Sparkline, BusyCalendar } from "@/components/admin/dashboard-charts"
 import { rupiah } from "@/lib/utils/rupiah"
 
 const MONTH_LABEL = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
@@ -66,7 +66,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </Card>
         <Card className="flex flex-col">
           <CardHeader title="Status Pembayaran" />
-          <div className="mt-4 flex-1"><PaymentDonut parts={d.paymentStatus} /></div>
+          <div className="mt-4 flex-1"><PaymentGauge parts={d.paymentStatus} /></div>
         </Card>
         <Card>
           <CardHeader title="Merek Mobil" />
