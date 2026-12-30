@@ -63,7 +63,7 @@ export function ThemePicker() {
   const option = (t: Option, shape: string) => (
     <label
       key={t.id}
-      className={`flex cursor-pointer items-center gap-3 border border-[#E9EAEB] bg-white text-sm font-medium text-[#414651] shadow-sm hover:bg-zinc-50 has-checked:border-[var(--series-1)]! has-checked:font-semibold has-checked:text-[#181D27] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[var(--series-1)] ${shape}`}
+      className={`glass spotlight flex cursor-pointer items-center gap-3 border border-white/70 text-sm font-medium text-[#414651] has-checked:border-[var(--series-1)]! has-checked:font-semibold has-checked:text-[#181D27] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[var(--series-1)] ${shape}`}
     >
       <input
         type="radio"
@@ -82,7 +82,7 @@ export function ThemePicker() {
   return (
     <>
       <Section title="Mode Tampilan" hint="Terang atau gelap. Berlaku di perangkat ini saja.">
-        <div className="grid grid-cols-2 gap-3">{MODES.map((t) => option(t, "rounded-xl px-4 py-4"))}</div>
+        <div className="grid grid-cols-2 gap-3">{MODES.map((t) => option(t, "rounded-lg p-4"))}</div>
       </Section>
       <Section title="Tema Warna" hint="Mode terang dengan warna pilihan untuk tombol, latar, dan grafik.">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-6">{COLORS.map((t) => option(t, "rounded-full py-2.5 pl-3 pr-5"))}</div>

@@ -47,7 +47,6 @@ export function ExportForm() {
                 <option key={y} value={y}>{y}</option>
               ))}
             </select>
-            <Chevron />
           </div>
         </div>
 
@@ -64,7 +63,6 @@ export function ExportForm() {
                 <option key={i + 1} value={i + 1}>{name}</option>
               ))}
             </select>
-            <Chevron />
           </div>
         </div>
       </div>
@@ -81,7 +79,6 @@ export function ExportForm() {
               <option key={r.value} value={r.value}>{r.label}</option>
             ))}
           </select>
-          <Chevron />
         </div>
       </div>
 
@@ -100,16 +97,5 @@ export function ExportForm() {
   )
 }
 
-function Chevron() {
-  return (
-    <svg
-      className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#A4A7AE]"
-      width="16" height="16" viewBox="0 0 16 16" fill="none"
-    >
-      <path d="M4 6L8 10L12 6" stroke="currentColor" strokeWidth="1.33" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
-}
-
 const selectClass =
-  "w-full appearance-none rounded-lg border border-[#D5D7DA] bg-white px-3.5 py-2.5 text-base text-[#181D27] outline-none placeholder:text-[#717680] focus:border-[#414651] focus:ring-2 focus:ring-[#181D27]/10"
+  "w-full appearance-none rounded-lg border border-[#D5D7DA] bg-white px-3.5 py-2.5 text-base sm:text-sm text-[#181D27] outline-none placeholder:text-[#717680] focus:border-[#414651] focus:ring-2 focus:ring-[#181D27]/10"

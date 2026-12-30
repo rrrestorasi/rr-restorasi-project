@@ -1,10 +1,25 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, X } from "lucide-react"
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]
 const MONTHS_LONG = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
+
+/** Dropdown yang baru dibuka digeser secukupnya supaya tidak keluar layar (kiri, kanan, maupun bawah). */
+export function useKeepOnScreen<T extends HTMLElement>(open: boolean) {
+  const ref = useRef<T>(null)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!open || !el) return
+    // offset*, bukan getBoundingClientRect: tidak terpengaruh animasi buka
+    const left = el.offsetParent!.getBoundingClientRect().left + el.offsetLeft
+    const max = document.documentElement.clientWidth - 16 - el.offsetWidth
+    el.style.translate = `${Math.max(16, Math.min(left, max)) - left}px 0`
+    el.scrollIntoView({ block: "nearest", behavior: "smooth" })
+  }, [open])
+  return ref
+}
 
 /** Pill button + 12-month grid. `value`/`max` are "YYYY-MM"; value "" = none (needs `emptyLabel`). */
 export function MonthPicker({ value, max, onPick, emptyLabel, prefix, header, align = "end" }: {
@@ -24,6 +39,7 @@ export function MonthPicker({ value, max, onPick, emptyLabel, prefix, header, al
   const [y, m] = value ? value.split("-").map(Number) : [maxY, 0]
   const [year, setYear] = useState(y)
   const box = useRef<HTMLDivElement>(null)
+  const menu = useKeepOnScreen<HTMLDivElement>(open)
 
   useEffect(() => {
     if (!open) return
@@ -55,7 +71,7 @@ export function MonthPicker({ value, max, onPick, emptyLabel, prefix, header, al
         {value ? <>{prefix && <span className="font-medium text-[#717680]">{prefix}</span>}{MONTHS_LONG[m - 1]} {y}</> : emptyLabel}
         <ChevronDown size={15} className={`text-[#717680] transition duration-200 ${open ? "rotate-180" : ""}`} />
       </button>
-        <div data-open={open} className={`dropdown menu-card absolute left-0 top-full z-30 mt-2 w-80 max-w-[calc(100vw-2rem)] p-3 ${align === "end" ? "sm:left-auto sm:right-0" : ""}`}>
+        <div ref={menu} data-open={open} className={`dropdown scroll-m-4 menu-card absolute left-0 top-full z-30 mt-2 w-80 max-w-[calc(100vw-2rem)] p-3 ${align === "end" ? "sm:left-auto sm:right-0" : ""}`}>
           {header}
           <div className="mb-2 flex items-center justify-between">
             <button type="button" onClick={() => setYear(year - 1)} aria-label="Tahun sebelumnya" className="rounded-xl p-2 text-[#535862] hover:bg-[#F5F5F7]">

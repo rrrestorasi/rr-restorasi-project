@@ -353,6 +353,37 @@ html.dark .skeleton .bg-\[\#E9EAEB\] { background-image: linear-gradient(90deg, 
 .menu-card { border: 1px solid #E9EAEB; border-radius: 18px; background-color: #fff; box-shadow: 0 12px 32px -8px rgb(16 24 40 / .16), 0 2px 6px -2px rgb(16 24 40 / .08); }
 html.dark .menu-card { border-color: #262626; background-color: #0f0f0f; box-shadow: 0 16px 40px -8px rgb(0 0 0 / .8); }
 
+/* <select> bawaan: panah seragam di semua browser. Di Chrome/Edge daftar pilihannya ikut gaya .menu-card;
+   Safari/iPhone memakai pemilih bawaan sistem (tidak bisa digayakan, tapi tidak pernah terpotong). */
+select {
+  padding-right: 2.5rem !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23717680' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right .75rem center;
+}
+@supports (appearance: base-select) {
+  select, ::picker(select) { appearance: base-select; }
+  select::picker-icon { display: none; }
+  ::picker(select) {
+    margin-block: 8px; padding: 6px; max-height: 20rem; overflow-y: auto; overscroll-behavior: contain;
+    border: 1px solid #E9EAEB; border-radius: 18px; background: #fff;
+    box-shadow: 0 12px 32px -8px rgb(16 24 40 / .16), 0 2px 6px -2px rgb(16 24 40 / .08);
+    opacity: 0; translate: 0 -4px; transition: opacity .16s ease, translate .18s cubic-bezier(.2,0,0,1), overlay .18s allow-discrete, display .18s allow-discrete;
+  }
+  select:open::picker(select) { opacity: 1; translate: 0; }
+  @starting-style { select:open::picker(select) { opacity: 0; translate: 0 -4px; } }
+  option { gap: 12px; padding: 10px 12px; border-radius: 12px; font-size: 14px; font-weight: 500; color: #414651; cursor: pointer; }
+  option:is(:hover, :focus-visible, :checked) { background: #F5F5F7; outline: none; }
+  option:checked { color: #181D27; }
+  option::checkmark {
+    order: 1; margin-left: auto; width: 16px; height: 16px; background: currentColor; content: "";
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  html.dark .admin-shell select::picker(select) { border-color: #262626; background: #0f0f0f; box-shadow: 0 16px 40px -8px rgb(0 0 0 / .8); }
+  html.dark .admin-shell option { color: #D4D4D4; }
+  html.dark .admin-shell option:is(:hover, :focus-visible, :checked) { background: #1a1a1a; }
+  html.dark .admin-shell option:checked { color: #fff; }
+}
+
 /* Dropdown: fade + sedikit geser saat buka/tutup (tetap ter-mount, disembunyikan pakai display) */
 .dropdown { transition: opacity .16s ease, transform .18s cubic-bezier(.2,0,0,1), display .18s allow-discrete; }
 .dropdown[data-open="false"] { display: none; opacity: 0; transform: translateY(-4px) scale(.98); }

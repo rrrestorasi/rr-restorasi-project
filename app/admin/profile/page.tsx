@@ -28,7 +28,7 @@ export default async function ProfilePage() {
       <Section title="Informasi Akun" hint="Data akun yang sedang dipakai.">
         <dl className="grid gap-3 md:grid-cols-3">
           {[["Nama", session.user.name], ["Email", session.user.email], ["Role", roleLabel]].map(([k, v]) => (
-            <div key={k} className="min-w-0 rounded-xl border border-[#E9EAEB] bg-white px-4 py-4 shadow-sm">
+            <div key={k} className="glass spotlight min-w-0 rounded-lg border border-white/70 p-4">
               <dt className="text-xs font-medium text-[#717680]">{k}</dt>
               <dd className="mt-1 break-words text-sm font-semibold text-[#181D27]">{v}</dd>
             </div>

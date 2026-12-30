@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { ArrowDownUp, CalendarArrowDown, CalendarArrowUp, CalendarCheck, CalendarPlus, Check, ChevronDown, CircleAlert, CircleCheck, CircleDashed, CircleX, ClockArrowDown, ClockArrowUp, History, Layers, LogIn, Wallet, type LucideIcon } from "lucide-react"
-import { MonthPicker } from "@/components/admin/month-picker"
+import { MonthPicker, useKeepOnScreen } from "@/components/admin/month-picker"
 import { UNIT_SORTS, MONTH_FIELDS, PAY_FILTERS, type MonthField, type PayFilter, type UnitSort } from "@/lib/db/unit-sort"
 
 /** Updates URL params (null = remove) and resets pagination. */
@@ -61,9 +61,9 @@ export function UnitListControls({ month, monthBy, pay, sort, max }: { month: st
                     setBy(f.value)
                     if (month) setParam("by", byParam(f.value))
                   }}
-                  className={`flex flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-2 text-xs font-semibold ${by === f.value ? "bg-white text-[#181D27] shadow-sm ring-1 ring-black/5" : "text-[#717680] hover:text-[#181D27]"}`}
+                  className={`flex flex-auto items-center justify-center gap-1 whitespace-nowrap rounded-lg px-1.5 min-[360px]:gap-1.5 min-[360px]:px-2 py-2 text-xs font-semibold ${by === f.value ? "bg-white text-[#181D27] shadow-sm ring-1 ring-black/5" : "text-[#717680] hover:text-[#181D27]"}`}
                 >
-                  <Icon size={14} className={by === f.value ? "text-[var(--series-1)]" : ""} />
+                  <Icon size={14} className={`max-[359px]:hidden ${by === f.value ? "text-[var(--series-1)]" : ""}`} />
                   {f.short}
                 </button>
                 )
@@ -108,6 +108,7 @@ function PillSelect<T extends string>({ icon: Icon, label, options, icons, group
 }) {
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
+  const menu = useKeepOnScreen<HTMLUListElement>(open)
   const current = options.find((o) => o.value === value) ?? options[0]
 
   useEffect(() => {
@@ -137,7 +138,7 @@ function PillSelect<T extends string>({ icon: Icon, label, options, icons, group
         {current.label}
         <ChevronDown size={15} className={`text-[#717680] transition duration-200 ${open ? "rotate-180" : ""}`} />
       </button>
-        <ul role="listbox" aria-label={label} data-open={open} className="dropdown menu-card absolute left-0 top-full z-30 mt-2 w-64 p-1.5">
+        <ul ref={menu} role="listbox" aria-label={label} data-open={open} className="dropdown scroll-m-4 menu-card absolute left-0 top-full z-30 mt-2 w-64 p-1.5">
           {options.map((o, i) => {
             const OptIcon: LucideIcon = icons[o.value]
             const on = o.value === value

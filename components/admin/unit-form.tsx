@@ -169,12 +169,6 @@ export function UnitForm({ unit, isSuperAdmin, defaultRegional, stepperMode, onS
                       <option key={r.value} value={r.value}>{r.label}</option>
                     ))}
                   </select>
-                  <svg
-                    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#A4A7AE]"
-                    width="16" height="16" viewBox="0 0 16 16" fill="none"
-                  >
-                    <path d="M4 6L8 10L12 6" stroke="currentColor" strokeWidth="1.33" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
                 </div>
               </Field>
               <div className="col-span-full grid grid-cols-2 gap-3 sm:gap-5">

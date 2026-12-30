@@ -177,12 +177,6 @@ export function TaskForm({ unitId, task, taskCount = 0, onDone }: TaskFormProps)
                 <option value="PENDING">Dalam Proses</option>
                 <option value="COMPLETED">Selesai</option>
               </select>
-              <svg
-                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#A4A7AE]"
-                width="16" height="16" viewBox="0 0 16 16" fill="none"
-              >
-                <path d="M4 6L8 10L12 6" stroke="currentColor" strokeWidth="1.33" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
             </div>
           </div>
         </div>

@@ -80,7 +80,7 @@ export default function HomePage() {
             Pilih Cabang
           </p>
 
-          {/* Native dropdown with custom chevron */}
+          {/* Gaya dropdown: lihat "select" di globals.css */}
           <div className="relative w-full">
             <select
               value={regional}
@@ -92,12 +92,6 @@ export default function HomePage() {
                 <option key={r.value} value={r.value}>{r.label}</option>
               ))}
             </select>
-            {/* Chevron 16×9 #181818 */}
-            <div className="pointer-events-none absolute inset-y-0 right-3 flex items-center">
-              <svg width="16" height="9" viewBox="0 0 16 9" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M7.99824 4.87354L0 0L7.99824 9L16 0L7.99824 4.87354Z" fill="#181818"/>
-              </svg>
-            </div>
           </div>
 
           <button

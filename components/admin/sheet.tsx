@@ -16,7 +16,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !document.querySelector("[data-lightbox]")) onClose()
+      if (e.key === "Escape" && !(e.target as Element).closest("select") && !document.querySelector("[data-lightbox]")) onClose()
     }
     document.addEventListener("keydown", key)
     return () => document.removeEventListener("keydown", key)
