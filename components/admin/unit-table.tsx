@@ -178,9 +178,7 @@ export function UnitTable({ data, page, totalPages, showRegional, searching, sor
                   <PayBadge status={unit.paymentStatus} />
                 </td>
                 <td className="px-4 py-3">
-                  <div className="flex justify-end">
-                    <UnitActions unit={unit} onDelete={() => setDeleteTarget(unit)} />
-                  </div>
+                  <UnitActions unit={unit} onDelete={() => setDeleteTarget(unit)} />
                 </td>
               </tr>
             ))}
@@ -349,14 +347,18 @@ export function IconTrash() {
   )
 }
 
+/** Work Order & Invoice langsung terlihat; Edit & Hapus di menu titik tiga. */
 function UnitActions({ unit, onDelete }: { unit: AdminUnit; onDelete: () => void }) {
+  const icon = "act rounded-full p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
   return (
-    <ActionMenu label={`${unit.unitBrand} ${unit.unitModel}`}>
-      <Link href={`/admin/units/${unit.id}/work-order`} target="_blank" className={menuItem}><IconWorkOrder />Work Order</Link>
-      <Link href={`/admin/units/${unit.id}/invoice`} target="_blank" className={menuItem}><IconInvoice />Invoice</Link>
-      <Link href={`/admin/units/${unit.id}/edit`} className={menuItem}><IconEdit />Edit</Link>
-      <button type="button" onClick={onDelete} className={menuItemDanger}><IconTrash />Hapus</button>
-    </ActionMenu>
+    <div className="flex items-center justify-end gap-1">
+      <Link href={`/admin/units/${unit.id}/work-order`} target="_blank" title="Work Order" aria-label="Work Order" className={icon}><IconWorkOrder /></Link>
+      <Link href={`/admin/units/${unit.id}/invoice`} target="_blank" title="Invoice" aria-label="Invoice" className={icon}><IconInvoice /></Link>
+      <ActionMenu label={`${unit.unitBrand} ${unit.unitModel}`}>
+        <Link href={`/admin/units/${unit.id}/edit`} className={menuItem}><IconEdit />Edit</Link>
+        <button type="button" onClick={onDelete} className={menuItemDanger}><IconTrash />Hapus</button>
+      </ActionMenu>
+    </div>
   )
 }
 
