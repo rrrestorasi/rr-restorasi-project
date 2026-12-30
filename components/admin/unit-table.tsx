@@ -1,12 +1,12 @@
 "use client"
 
 import { EmptyState } from "@/components/admin/empty-state"
-import { SearchX, Car, ArrowDown, ArrowUp, ArrowDownUp } from "lucide-react"
+import { SearchX, Car, EllipsisVertical, ArrowDown, ArrowUp, ArrowDownUp } from "lucide-react"
 import { SlideConfirm } from "@/components/admin/slide-confirm"
 import { useSetParam } from "@/components/admin/unit-list-controls"
 import type { UnitSort } from "@/lib/db/unit-sort"
 
-import { useEffect, useRef, useState, useTransition } from "react"
+import { useEffect, useId, useRef, useState, useTransition } from "react"
 import { useFlip } from "@/components/admin/motion"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -176,37 +176,8 @@ export function UnitTable({ data, page, totalPages, showRegional, searching, sor
                   <PayBadge status={unit.paymentStatus} />
                 </td>
                 <td className="px-4 py-3">
-                  <div className="flex items-center justify-end gap-2">
-                    <Link
-                      href={`/admin/units/${unit.id}/work-order`}
-                      target="_blank"
-                      title="Work Order Teknisi"
-                      className="act rounded-full p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
-                    >
-                      <IconWorkOrder />
-                    </Link>
-                    <Link
-                      href={`/admin/units/${unit.id}/invoice`}
-                      target="_blank"
-                      title="Download Invoice"
-                      className="act rounded-full p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
-                    >
-                      <IconInvoice />
-                    </Link>
-                    <Link
-                      href={`/admin/units/${unit.id}/edit`}
-                      title="Edit unit"
-                      className="act rounded-full p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
-                    >
-                      <IconEdit />
-                    </Link>
-                    <button
-                      onClick={() => setDeleteTarget(unit)}
-                      title="Hapus unit"
-                      className="act rounded-full p-1.5 text-[#F04438] hover:bg-red-50"
-                    >
-                      <IconTrash />
-                    </button>
+                  <div className="flex justify-end">
+                    <ActionMenu unit={unit} onDelete={() => setDeleteTarget(unit)} />
                   </div>
                 </td>
               </tr>
@@ -408,6 +379,48 @@ export function IconTrash() {
   )
 }
 
+/** Tombol titik tiga. Popover bawaan browser: tampil di atas tabel (tidak terpotong overflow), tutup lewat klik luar / Esc. */
+function ActionMenu({ unit, onDelete }: { unit: AdminUnit; onDelete: () => void }) {
+  const menuId = useId()
+  const menu = useRef<HTMLDivElement>(null)
+  const close = () => menu.current?.hidePopover()
+  const item = "flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm font-medium"
+  const normal = `${item} text-[#414651] hover:bg-zinc-100`
+
+  // Dipasang sebelum popover terbuka; dibuka ke atas kalau ruang di bawah tidak cukup.
+  function place(e: React.MouseEvent<HTMLButtonElement>) {
+    const r = e.currentTarget.getBoundingClientRect()
+    const up = r.bottom + 200 > innerHeight
+    Object.assign(menu.current!.style, {
+      inset: "auto",
+      right: `${document.documentElement.clientWidth - r.right}px`,
+      ...(up ? { bottom: `${innerHeight - r.top + 4}px` } : { top: `${r.bottom + 4}px` }),
+    })
+    addEventListener("scroll", close, { capture: true, once: true })
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        popoverTarget={menuId}
+        onClick={place}
+        aria-label={`Aksi untuk ${unit.unitBrand} ${unit.unitModel}`}
+        title="Aksi"
+        className="act rounded-full p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
+      >
+        <EllipsisVertical size={18} />
+      </button>
+      <div ref={menu} id={menuId} popover="auto" onClick={close} className="w-48 rounded-xl border border-[#E9EAEB] bg-white p-1 shadow-lg">
+        <Link href={`/admin/units/${unit.id}/work-order`} target="_blank" className={normal}><IconWorkOrder />Work Order</Link>
+        <Link href={`/admin/units/${unit.id}/invoice`} target="_blank" className={normal}><IconInvoice />Invoice</Link>
+        <Link href={`/admin/units/${unit.id}/edit`} className={normal}><IconEdit />Edit</Link>
+        <button type="button" onClick={onDelete} className={`${item} text-[#F04438] hover:bg-red-50`}><IconTrash />Hapus</button>
+      </div>
+    </>
+  )
+}
+
 /** Phone list card: car (≤2 lines) + plate top-right, owner, status pills in a row, dates, progress, actions. */
 function MobileUnitCard({ unit, regional, onPreview, onDelete }: {
   unit: AdminUnit
@@ -419,7 +432,6 @@ function MobileUnitCard({ unit, regional, onPreview, onDelete }: {
   const total = unit.tasks.length
   // Optical centring: Plus Jakarta lowercase sits ~1px low and the dot side reads wider, so 1px up and pl-2.
   const pill = "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#D5D7DA] bg-white pl-2 pr-2.5 pt-px pb-[3px] text-xs font-medium text-[#414651]"
-  const icon = "act rounded-full p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
   return (
     <div data-flip={unit.id} className="tap-card glass rounded-lg border border-[#E9EAEB] p-4">
       <div className="flex items-start justify-between gap-3">
@@ -474,10 +486,8 @@ function MobileUnitCard({ unit, regional, onPreview, onDelete }: {
         <Link href={`/admin/units/${unit.id}/edit`} className="btn-gradient inline-flex items-center rounded-full px-3 py-1.5 text-xs font-semibold text-white">
           Kelola
         </Link>
-        <div className="-mr-2 flex items-center gap-1">
-          <Link href={`/admin/units/${unit.id}/work-order`} target="_blank" title="Work Order Teknisi" className={icon}><IconWorkOrder /></Link>
-          <Link href={`/admin/units/${unit.id}/invoice`} target="_blank" title="Download Invoice" className={icon}><IconInvoice /></Link>
-          <button onClick={onDelete} title="Hapus unit" className="act rounded-full p-1.5 text-[#F04438] hover:bg-red-50"><IconTrash /></button>
+        <div className="-mr-2">
+          <ActionMenu unit={unit} onDelete={onDelete} />
         </div>
       </div>
     </div>
