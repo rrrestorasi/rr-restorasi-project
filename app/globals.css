@@ -238,6 +238,7 @@ html[data-accent="pink"]   { --btn-1: #f472b6; --btn-2: #db2777; --btn-3: #be185
 html[data-accent="green"]  { --btn-1: #4ade80; --btn-2: #16a34a; --btn-3: #15803d; --accent: #15803d; --tint-1: rgba(74, 222, 128, 0.28); --tint-2: rgba(187, 247, 208, 0.45); }
 html[data-accent="yellow"] { --btn-1: #fbbf24; --btn-2: #d97706; --btn-3: #b45309; --accent: #b45309; --tint-1: rgba(250, 204, 21, 0.32); --tint-2: rgba(254, 240, 138, 0.50); }
 html[data-accent="orange"] { --btn-1: #fb923c; --btn-2: #ea580c; --btn-3: #c2410c; --accent: #c2410c; --tint-1: rgba(251, 146, 60, 0.30); --tint-2: rgba(254, 215, 170, 0.45); }
+html[data-accent="purple"] { --btn-1: #b77cf0; --btn-2: #7b2cbf; --btn-3: #6a1fa8; --accent: #6a1fa8; --tint-1: rgba(168, 85, 247, 0.28); --tint-2: rgba(221, 190, 250, 0.45); }
 html[data-accent] .admin-shell.app-bg {
   background-color: #f7f7f8;
   background-image:
@@ -252,6 +253,7 @@ html[data-accent="pink"]   { --series-1: #db2777; --series-1-top: #f472b6; --ser
 html[data-accent="green"]  { --series-1: #16a34a; --series-1-top: #4ade80; --series-1-ink: #15803d; --series-2: #2563eb; --series-2-top: #60a5fa; }
 html[data-accent="yellow"] { --series-1: #d97706; --series-1-top: #fbbf24; --series-1-ink: #b45309; --series-2: #2563eb; --series-2-top: #60a5fa; }
 html[data-accent="orange"] { --series-1: #ea580c; --series-1-top: #fb923c; --series-1-ink: #c2410c; --series-2: #2563eb; --series-2-top: #60a5fa; }
+html[data-accent="purple"] { --series-1: #7b2cbf; --series-1-top: #b77cf0; --series-1-ink: #6a1fa8; }
 
 /* Pola titik halus di pojok kanan atas kartu, ikut warna aksen tema */
 .dot-corner { position: relative; isolation: isolate; overflow: hidden; }

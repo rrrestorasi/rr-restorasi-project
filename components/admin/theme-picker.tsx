@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 
-type ThemeId = "light" | "dark" | "blue" | "pink" | "green" | "yellow" | "orange"
+type ThemeId = "light" | "dark" | "blue" | "pink" | "green" | "yellow" | "orange" | "purple"
 const THEMES: { id: ThemeId; label: string; swatch: string }[] = [
   { id: "light", label: "Terang", swatch: "linear-gradient(135deg, #ffffff 50%, #E9EAEB 50%)" },
   { id: "dark", label: "Gelap", swatch: "#0a0a0a" },
@@ -11,6 +11,7 @@ const THEMES: { id: ThemeId; label: string; swatch: string }[] = [
   { id: "green", label: "Hijau", swatch: "#16a34a" },
   { id: "yellow", label: "Kuning", swatch: "#eab308" },
   { id: "orange", label: "Oren", swatch: "#ea580c" },
+  { id: "purple", label: "Ungu", swatch: "#7b2cbf" }, // ungu BTS (borahae)
 ]
 
 /** Same logic as the pre-paint script in app/layout.tsx. */
@@ -55,7 +56,7 @@ export function ThemePicker() {
         <label
           key={t.id}
           title={t.label}
-          className="h-9 w-9 shrink-0 xl:h-8 xl:w-8 cursor-pointer rounded-full border border-[#98A2B3]/50 outline-offset-[3px] transition-transform hover:scale-110 has-checked:outline-2 has-focus-visible:outline-4"
+          className="h-8 w-8 shrink-0 xl:h-7 xl:w-7 2xl:h-8 2xl:w-8 cursor-pointer rounded-full border border-[#98A2B3]/50 outline-offset-2 transition-transform hover:scale-110 has-checked:outline-2 has-focus-visible:outline-4"
           // Terang/Gelap: cincin abu supaya terlihat di latar putih maupun hitam
           style={{ background: t.swatch, outlineColor: t.id === "light" || t.id === "dark" ? "#98A2B3" : t.swatch }}
         >
