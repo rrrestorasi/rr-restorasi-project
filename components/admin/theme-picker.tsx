@@ -1,7 +1,6 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Check } from "lucide-react"
 
 type ThemeId = "light" | "dark" | "blue" | "pink" | "green" | "yellow" | "orange"
 const THEMES: { id: ThemeId; label: string; swatch: string }[] = [
@@ -50,25 +49,25 @@ export function ThemePicker() {
   }
 
   return (
-    <fieldset className="grid grid-cols-4 gap-2 sm:grid-cols-7">
+    <fieldset className="flex flex-wrap items-center gap-2 sm:gap-4">
       <legend className="sr-only">Tema</legend>
       {THEMES.map((t) => (
         <label
           key={t.id}
-          className="relative flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-[#E9EAEB] px-1 py-3 text-xs font-medium text-[#414651] hover:bg-zinc-50 has-checked:border-[var(--btn-2,#2563eb)]! has-focus-visible:ring-2 has-focus-visible:ring-[var(--btn-2,#2563eb)]"
+          title={t.label}
+          className="h-9 w-9 cursor-pointer rounded-full border border-[#98A2B3]/50 outline-offset-[3px] transition-transform hover:scale-110 has-checked:outline-2 has-focus-visible:outline-4"
+          // Terang/Gelap: cincin abu supaya terlihat di latar putih maupun hitam
+          style={{ background: t.swatch, outlineColor: t.id === "light" || t.id === "dark" ? "#98A2B3" : t.swatch }}
         >
           <input
             type="radio"
             name="theme"
             value={t.id}
+            aria-label={t.label}
             checked={theme === t.id}
             onChange={(e) => pick(t.id, e.currentTarget.parentElement!)}
             className="sr-only"
           />
-          <span className="grid h-8 w-8 place-items-center rounded-full border border-[#D5D7DA]" style={{ background: t.swatch }}>
-            {theme === t.id && <Check size={16} strokeWidth={3} color={t.id === "light" ? "#181D27" : "#fff"} />}
-          </span>
-          {t.label}
         </label>
       ))}
     </fieldset>
