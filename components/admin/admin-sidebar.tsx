@@ -8,7 +8,6 @@ import { LayoutDashboard, Car, ClipboardCheck, Users, Download, ChevronRight, Pa
 
 interface AdminSidebarProps {
   userName: string
-  roleLabel: string
   isSuperAdmin: boolean
   /** From the "sidebar" cookie, so the server renders the right width (no flash on reload). */
   defaultCollapsed?: boolean
@@ -16,7 +15,7 @@ interface AdminSidebarProps {
 
 type NavLink = { href: string; label: string; icon: LucideIcon }
 
-export function AdminSidebar({ userName, roleLabel, isSuperAdmin, defaultCollapsed = false }: AdminSidebarProps) {
+export function AdminSidebar({ userName, isSuperAdmin, defaultCollapsed = false }: AdminSidebarProps) {
   const [open, setOpen] = useState(false)
   // Desktop/iPad sidebar collapsed to icons only; remembered in a cookie.
   const [collapsed, setCollapsed] = useState(defaultCollapsed)
@@ -163,7 +162,7 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin, defaultCollaps
           <Image src="/avatar-admin.webp" alt={compact ? userName : ""} width={36} height={36} className="h-9 w-9 shrink-0 rounded-full object-cover" />
           <div className="sb-label min-w-0 flex-1">
             <p className="truncate text-sm font-semibold text-[#181D27]">{userName}</p>
-            <p className="truncate text-xs text-[#717680]">{roleLabel}</p>
+            <p className="truncate text-xs text-[#717680]">Profil &amp; tema</p>
           </div>
           <ChevronRight size={16} className="sb-label shrink-0 text-[#A4A7AE]" />
         </Link>

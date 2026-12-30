@@ -22,7 +22,7 @@ function applyTheme(t: ThemeId) {
   else el.setAttribute("data-accent", t)
 }
 
-/** Kartu pilihan tema di halaman Profil. Tersimpan per perangkat (localStorage). */
+/** Pilihan tema di halaman Profil. Tersimpan per perangkat (localStorage). */
 export function ThemePicker() {
   const [theme, setTheme] = useState<ThemeId | null>(null)
   useEffect(() => {
@@ -50,30 +50,27 @@ export function ThemePicker() {
   }
 
   return (
-    <fieldset className="rounded-lg border border-[#E9EAEB] glass p-5 lg:p-6">
-      <legend className="float-left w-full text-base font-semibold text-[#181D27]">Tema</legend>
-      <p className="clear-both pt-1 text-sm text-[#535862]">Warna tampilan dashboard di perangkat ini.</p>
-      <div className="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-7">
-        {THEMES.map((t) => (
-          <label
-            key={t.id}
-            className="relative flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-[#E9EAEB] px-1 py-3 text-xs font-medium text-[#414651] hover:bg-zinc-50 has-checked:border-[var(--btn-2,#2563eb)]! has-focus-visible:ring-2 has-focus-visible:ring-[var(--btn-2,#2563eb)]"
-          >
-            <input
-              type="radio"
-              name="theme"
-              value={t.id}
-              checked={theme === t.id}
-              onChange={(e) => pick(t.id, e.currentTarget.parentElement!)}
-              className="sr-only"
-            />
-            <span className="grid h-8 w-8 place-items-center rounded-full border border-[#D5D7DA]" style={{ background: t.swatch }}>
-              {theme === t.id && <Check size={16} strokeWidth={3} color={t.id === "light" ? "#181D27" : "#fff"} />}
-            </span>
-            {t.label}
-          </label>
-        ))}
-      </div>
+    <fieldset className="grid grid-cols-4 gap-2 sm:grid-cols-7">
+      <legend className="sr-only">Tema</legend>
+      {THEMES.map((t) => (
+        <label
+          key={t.id}
+          className="relative flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-[#E9EAEB] px-1 py-3 text-xs font-medium text-[#414651] hover:bg-zinc-50 has-checked:border-[var(--btn-2,#2563eb)]! has-focus-visible:ring-2 has-focus-visible:ring-[var(--btn-2,#2563eb)]"
+        >
+          <input
+            type="radio"
+            name="theme"
+            value={t.id}
+            checked={theme === t.id}
+            onChange={(e) => pick(t.id, e.currentTarget.parentElement!)}
+            className="sr-only"
+          />
+          <span className="grid h-8 w-8 place-items-center rounded-full border border-[#D5D7DA]" style={{ background: t.swatch }}>
+            {theme === t.id && <Check size={16} strokeWidth={3} color={t.id === "light" ? "#181D27" : "#fff"} />}
+          </span>
+          {t.label}
+        </label>
+      ))}
     </fieldset>
   )
 }

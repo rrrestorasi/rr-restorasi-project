@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { LogOut } from "lucide-react"
 import { signOut } from "next-auth/react"
 import { Sheet } from "@/components/admin/sheet"
 
@@ -11,9 +12,9 @@ export function SignOutButton() {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="w-full rounded-lg border border-red-200 px-3 py-2 text-sm text-red-600 hover:bg-red-50"
+        className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50"
       >
-        Keluar dari Akun
+        <LogOut size={14} /> Keluar
       </button>
 
       {/* Modal */}
