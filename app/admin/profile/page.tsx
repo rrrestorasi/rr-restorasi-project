@@ -1,5 +1,6 @@
 import { requireAuth } from "@/lib/session"
 import { ChangePasswordForm } from "@/components/admin/change-password-form"
+import { ThemePicker } from "@/components/admin/theme-picker"
 import { SignOutButton } from "@/components/admin/sign-out-button"
 
 const REGIONAL_LABEL: Record<string, string> = {
@@ -20,10 +21,10 @@ export default async function ProfilePage() {
     <div className="mx-auto max-w-md space-y-6 lg:max-w-none">
       <div>
         <h1 className="text-2xl font-semibold text-[#181D27]">Profil Saya</h1>
-        <p className="mt-1 text-base text-[#535862]">Informasi akun dan keamanan</p>
+        <p className="mt-1 text-base text-[#535862]">Akun, tampilan, dan keamanan</p>
       </div>
 
-      {/* HP: satu kolom. Desktop: info + sesi di kiri, ganti password di kanan. */}
+      {/* HP: satu kolom. Desktop: info + sesi di kiri, tema + ganti password di kanan. */}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:grid-rows-[auto_1fr] lg:items-start">
         {/* Info */}
         <div className="rounded-lg border border-[#E9EAEB] glass p-5 lg:p-6">
@@ -44,7 +45,8 @@ export default async function ProfilePage() {
           </div>
         </div>
 
-        <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1 space-y-6">
+          <ThemePicker />
           <ChangePasswordForm />
         </div>
 

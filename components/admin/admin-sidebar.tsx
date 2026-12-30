@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
-import { LayoutDashboard, Car, ClipboardCheck, Users, Download,  ChevronRight, ChevronDown, Check, Palette, PanelLeftClose, PanelLeftOpen, type LucideIcon } from "lucide-react"
+import { LayoutDashboard, Car, ClipboardCheck, Users, Download, ChevronRight, PanelLeftClose, PanelLeftOpen, type LucideIcon } from "lucide-react"
 
 interface AdminSidebarProps {
   userName: string
@@ -14,34 +14,12 @@ interface AdminSidebarProps {
   defaultCollapsed?: boolean
 }
 
-type ThemeId = "light" | "dark" | "blue" | "pink" | "green" | "yellow" | "orange"
-const THEMES: { id: ThemeId; label: string; swatch: string }[] = [
-  { id: "light", label: "Terang", swatch: "linear-gradient(135deg, #ffffff 50%, #E9EAEB 50%)" },
-  { id: "dark", label: "Gelap", swatch: "#0a0a0a" },
-  { id: "blue", label: "Biru", swatch: "#2563eb" },
-  { id: "pink", label: "Pink", swatch: "#db2777" },
-  { id: "green", label: "Hijau", swatch: "#16a34a" },
-  { id: "yellow", label: "Kuning", swatch: "#eab308" },
-  { id: "orange", label: "Oren", swatch: "#ea580c" },
-]
-/** Same logic as the pre-paint script in app/layout.tsx. */
-function applyTheme(t: ThemeId) {
-  const el = document.documentElement
-  el.classList.toggle("dark", t === "dark")
-  if (t === "light" || t === "dark") el.removeAttribute("data-accent")
-  else el.setAttribute("data-accent", t)
-}
-
 type NavLink = { href: string; label: string; icon: LucideIcon }
 
 export function AdminSidebar({ userName, roleLabel, isSuperAdmin, defaultCollapsed = false }: AdminSidebarProps) {
   const [open, setOpen] = useState(false)
-  const [theme, setTheme] = useState<ThemeId>("light")
   // Desktop/iPad sidebar collapsed to icons only; remembered in a cookie.
   const [collapsed, setCollapsed] = useState(defaultCollapsed)
-  useEffect(() => {
-    try { setTheme((localStorage.getItem("theme") as ThemeId) || "light") } catch {}
-  }, [])
   // Ciut/lebar tanpa menganimasikan lebar elemen di alur halaman (itu memicu reflow seluruh dashboard
   // tiap frame). Lebar kolom berubah sekali; panel sidebar (absolute) beranimasi lebar, dan <main>
   // digeser pakai transform (FLIP) — murah, dikerjakan GPU.
@@ -54,38 +32,11 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin, defaultCollaps
     const dx = from - main.getBoundingClientRect().left
     if (dx) main.animate([{ transform: `translateX(${dx}px)` }, { transform: "none" }], { duration: 300, easing: "cubic-bezier(.2,0,0,1)" })
   }, [collapsed])
-  // Panel hanya memotong isinya selama animasi — kalau tidak, dropdown tema ikut terpotong saat ciut.
-  const [sliding, setSliding] = useState(false)
-  const slideTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   function toggleCollapsed() {
-    setSliding(true)
-    clearTimeout(slideTimer.current)
-    slideTimer.current = setTimeout(() => setSliding(false), 350)
     const next = !collapsed
     flipFrom.current = document.querySelector(".admin-shell > main")?.getBoundingClientRect().left ?? null
     setCollapsed(next)
     document.cookie = `sidebar=${next ? "collapsed" : "expanded"}; path=/; max-age=31536000; samesite=lax`
-  }
-  // Titik klik terakhir, jadi pusat lingkaran saat ganti tema.
-  const tap = useRef({ x: 0, y: 0 })
-  useEffect(() => {
-    const down = (e: PointerEvent) => { tap.current = { x: e.clientX, y: e.clientY } }
-    document.addEventListener("pointerdown", down, { passive: true })
-    return () => document.removeEventListener("pointerdown", down)
-  }, [])
-  function pickTheme(t: ThemeId) {
-    setTheme(t)
-    try { localStorage.setItem("theme", t) } catch {}
-    const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } }
-    if (!doc.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return applyTheme(t)
-    const { x, y } = tap.current
-    const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
-    doc.startViewTransition(() => applyTheme(t)).ready.then(() => {
-      document.documentElement.animate(
-        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
-        { duration: 500, easing: "cubic-bezier(.2,0,0,1)", pseudoElement: "::view-transition-new(root)" },
-      )
-    })
   }
   const pathname = usePathname()
 
@@ -202,8 +153,7 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin, defaultCollaps
         ))}
       </nav>
 
-      <div className="space-y-2 p-3">
-        <ThemeMenu theme={theme} onPick={pickTheme} compact={compact} />
+      <div className="p-3">
         <Link
           href="/admin/profile"
           onClick={() => setOpen(false)}
@@ -240,7 +190,7 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin, defaultCollaps
 
       {/* Desktop sidebar */}
       <aside data-compact={collapsed} className={`sticky top-0 z-30 hidden h-dvh shrink-0 lg:block print:hidden ${collapsed ? "w-[76px]" : "w-60"}`}>
-        <div className={`absolute inset-y-0 left-0 whitespace-nowrap border-r ${sliding ? "overflow-hidden" : ""} border-white/60 glass transition-[width] duration-300 ease-[cubic-bezier(.2,0,0,1)] ${collapsed ? "w-[76px]" : "w-60"}`}>
+        <div className={`absolute inset-y-0 left-0 whitespace-nowrap overflow-hidden border-r border-white/60 glass transition-[width] duration-300 ease-[cubic-bezier(.2,0,0,1)] ${collapsed ? "w-[76px]" : "w-60"}`}>
           {renderNav(collapsed)}
         </div>
       </aside>
@@ -261,66 +211,5 @@ export function AdminSidebar({ userName, roleLabel, isSuperAdmin, defaultCollaps
         </aside>
       </div>
     </>
-  )
-}
-
-/** Compact theme dropdown; opens upward from the sidebar footer. */
-function ThemeMenu({ theme, onPick, compact }: { theme: ThemeId; onPick: (t: ThemeId) => void; compact?: boolean }) {
-  const [open, setOpen] = useState(false)
-  const box = useRef<HTMLDivElement>(null)
-  const current = THEMES.find((t) => t.id === theme) ?? THEMES[0]
-
-  useEffect(() => {
-    if (!open) return
-    const close = (e: MouseEvent | KeyboardEvent) => {
-      if (e instanceof KeyboardEvent ? e.key === "Escape" : !box.current?.contains(e.target as Node)) setOpen(false)
-    }
-    document.addEventListener("mousedown", close)
-    document.addEventListener("keydown", close)
-    return () => {
-      document.removeEventListener("mousedown", close)
-      document.removeEventListener("keydown", close)
-    }
-  }, [open])
-
-  return (
-    <div ref={box} className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-label={compact ? `Tema: ${current.label}` : undefined}
-        title={compact ? `Tema: ${current.label}` : undefined}
-        className="flex w-full items-center gap-3 overflow-hidden rounded-full py-3 pl-[17px] pr-4 text-sm font-semibold text-[#535862] hover:bg-[#F5F5F7] hover:text-[#181D27]"
-      >
-        <Palette size={18} className="shrink-0" />
-        <span className="sb-label flex flex-1 items-center gap-1.5 whitespace-nowrap">
-          <span className="flex-1 text-left">Tema</span>
-          <span className="flex items-center gap-1.5 text-xs font-medium text-[#717680]">
-            <span className="h-3.5 w-3.5 rounded-full border border-black/10" style={{ background: current.swatch }} />
-            {current.label}
-          </span>
-          <ChevronDown size={14} className={`text-[#A4A7AE] transition duration-200 ${open ? "rotate-180" : ""}`} />
-        </span>
-      </button>
-        <ul role="listbox" aria-label="Tema" data-open={open} className={`dropdown absolute bg-white bottom-full left-0 z-30 mb-2 rounded-lg border border-[#E9EAEB] p-1.5 ${compact ? "w-44" : "right-0"}`}>
-          {THEMES.map((t) => (
-            <li key={t.id}>
-              <button
-                type="button"
-                role="option"
-                aria-selected={t.id === theme}
-                onClick={() => { onPick(t.id); setOpen(false) }}
-                className="flex w-full items-center gap-2.5 rounded-full px-3 py-2 text-sm font-medium text-[#414651] hover:bg-[#F5F5F7]"
-              >
-                <span className="h-4 w-4 rounded-full border border-black/10" style={{ background: t.swatch }} />
-                <span className="flex-1 text-left">{t.label}</span>
-                {t.id === theme && <Check size={14} className="text-[#181D27]" />}
-              </button>
-            </li>
-          ))}
-        </ul>
-    </div>
   )
 }
