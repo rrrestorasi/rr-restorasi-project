@@ -24,9 +24,9 @@ export default async function ProfilePage() {
         <SignOutButton />
       </div>
 
-      <div className="divide-y divide-[#E9EAEB] rounded-lg border border-[#E9EAEB] glass">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <Section title="Informasi Akun">
-          <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <dl className="space-y-4">
             {[["Nama", session.user.name], ["Email", session.user.email], ["Role", roleLabel]].map(([k, v]) => (
               <div key={k} className="min-w-0">
                 <dt className="text-xs font-medium text-[#717680]">{k}</dt>
@@ -38,7 +38,7 @@ export default async function ProfilePage() {
         <Section title="Tema" hint="Berlaku di perangkat ini.">
           <ThemePicker />
         </Section>
-        <Section title="Ganti Password">
+        <Section title="Ganti Password" className="md:col-span-2 xl:col-span-1">
           <ChangePasswordForm />
         </Section>
       </div>
@@ -46,15 +46,12 @@ export default async function ProfilePage() {
   )
 }
 
-/** Satu baris pengaturan: judul di kiri, isi di kanan (di HP bertumpuk). */
-function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+function Section({ title, hint, className = "", children }: { title: string; hint?: string; className?: string; children: React.ReactNode }) {
   return (
-    <section className="grid gap-4 p-5 lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-8 lg:p-6">
-      <div>
-        <h2 className="text-sm font-semibold text-[#181D27]">{title}</h2>
-        {hint && <p className="mt-0.5 text-xs text-[#717680]">{hint}</p>}
-      </div>
-      {children}
+    <section className={`min-w-0 rounded-lg border border-[#E9EAEB] glass p-5 ${className}`}>
+      <h2 className="text-base font-semibold text-[#181D27]">{title}</h2>
+      {hint && <p className="mt-0.5 text-xs text-[#717680]">{hint}</p>}
+      <div className="mt-4">{children}</div>
     </section>
   )
 }

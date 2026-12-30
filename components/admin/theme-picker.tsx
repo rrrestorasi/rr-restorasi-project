@@ -49,13 +49,13 @@ export function ThemePicker() {
   }
 
   return (
-    <fieldset className="flex flex-wrap items-center gap-2 sm:gap-4">
+    <fieldset className="flex max-w-xs items-center justify-between">
       <legend className="sr-only">Tema</legend>
       {THEMES.map((t) => (
         <label
           key={t.id}
           title={t.label}
-          className="h-9 w-9 cursor-pointer rounded-full border border-[#98A2B3]/50 outline-offset-[3px] transition-transform hover:scale-110 has-checked:outline-2 has-focus-visible:outline-4"
+          className="h-9 w-9 shrink-0 xl:h-8 xl:w-8 cursor-pointer rounded-full border border-[#98A2B3]/50 outline-offset-[3px] transition-transform hover:scale-110 has-checked:outline-2 has-focus-visible:outline-4"
           // Terang/Gelap: cincin abu supaya terlihat di latar putih maupun hitam
           style={{ background: t.swatch, outlineColor: t.id === "light" || t.id === "dark" ? "#98A2B3" : t.swatch }}
         >

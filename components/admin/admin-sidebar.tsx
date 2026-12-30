@@ -162,7 +162,7 @@ export function AdminSidebar({ userName, isSuperAdmin, defaultCollapsed = false 
           <Image src="/avatar-admin.webp" alt={compact ? userName : ""} width={36} height={36} className="h-9 w-9 shrink-0 rounded-full object-cover" />
           <div className="sb-label min-w-0 flex-1">
             <p className="truncate text-sm font-semibold text-[#181D27]">{userName}</p>
-            <p className="truncate text-xs text-[#717680]">Profil &amp; tema</p>
+            <p className="truncate text-xs text-[#717680]">Preferensi</p>
           </div>
           <ChevronRight size={16} className="sb-label shrink-0 text-[#A4A7AE]" />
         </Link>
