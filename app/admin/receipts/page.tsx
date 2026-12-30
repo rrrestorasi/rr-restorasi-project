@@ -45,8 +45,8 @@ export default async function ReceiptsPage({
     }),
   ])
 
-  const th = "whitespace-nowrap px-4 py-2.5 text-left text-xs font-medium text-[#717680]"
-  const td = "whitespace-nowrap px-4 py-3 text-sm text-[#414651]"
+  const th = "whitespace-nowrap px-3 xl:px-4 py-2.5 text-left text-xs font-medium text-[#717680]"
+  const td = "whitespace-nowrap px-3 xl:px-4 py-3 text-sm text-[#414651]"
 
   return (
     <div className="space-y-4">
@@ -126,33 +126,32 @@ export default async function ReceiptsPage({
           <thead>
             <tr className="border-b border-black/5 bg-white/50">
               <th className={th}>No. Tanda Terima</th>
+              <th className={th}>Tanggal</th>
               <th className={th}>Kendaraan</th>
               <th className={th}>Nopol</th>
-              <th className={th}>Jenis</th>
+              <th className={`${th} hidden xl:table-cell`}>Jenis</th>
               <th className="px-4 py-2.5" />
             </tr>
           </thead>
           <tbody>
             {receipts.length === 0 ? (
               <tr>
-                <td colSpan={5}><ReceiptsEmpty searching={!!q} pending={pendingOnly} /></td>
+                <td colSpan={6}><ReceiptsEmpty searching={!!q} pending={pendingOnly} /></td>
               </tr>
             ) : (
               receipts.map((r) => (
                 <tr key={r.id} className="border-b border-black/5 transition duration-200 last:border-0 hover:bg-white/60">
-                  <td className={td}>
-                    <p className="font-medium tabular-nums text-[#181D27]">{receiptNumber(r)}</p>
-                    <p className="text-xs text-[#717680]">{format(r.receivedDate, "d MMM yyyy", { locale: idLocale })}</p>
-                  </td>
-                  <td className="px-4 py-3">
+                  <td className={`${td} font-medium tabular-nums text-[#181D27]`}>{receiptNumber(r)}</td>
+                  <td className={`${td} tabular-nums`}>{format(r.receivedDate, "d MMM yyyy", { locale: idLocale })}</td>
+                  <td className="px-3 py-3 xl:px-4">
                     <p className="text-sm font-medium text-[#181D27]">{r.vehicleType}</p>
                     <p className="text-xs text-[#717680]">{r.customerName}</p>
                   </td>
                   <td className={td}>{r.plateNumber ?? "—"}</td>
-                  <td className={td}>
+                  <td className={`${td} hidden xl:table-cell`}>
                     <TypeBadge type={r.type} />
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-3 py-3 xl:px-4">
                     <div className="flex items-center justify-end gap-2">
                       <UnitLink r={r} />
                       <ReceiptActions id={r.id} info={r} />
