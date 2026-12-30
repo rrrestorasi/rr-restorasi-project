@@ -10,8 +10,7 @@ import { receiptNumber } from "@/lib/validators/receipt"
 import { tokenWhere } from "@/lib/utils/search"
 import { Pagination } from "@/components/admin/pagination"
 import { SearchInput } from "@/components/admin/search-input"
-import { ReceiptDeleteButton } from "@/components/admin/receipt-delete-button"
-import { IconInvoice } from "@/components/admin/unit-table"
+import { ReceiptActions } from "@/components/admin/receipt-actions"
 
 const PAGE_SIZE = 20
 
@@ -92,24 +91,18 @@ export default async function ReceiptsPage({
         )}
         {receipts.map((r) => (
           <div key={r.id} className="glass rounded-lg border border-[#E9EAEB] p-4">
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <p className="truncate font-semibold text-[#181D27]">{r.customerName}</p>
-                <p className="mt-0.5 text-xs text-[#717680]">
-                  {receiptNumber(r)} · {format(r.receivedDate, "d MMM yyyy", { locale: idLocale })}
-                </p>
-              </div>
-              <TypeBadge type={r.type} />
+            <div className="flex items-start justify-between gap-3">
+              <p className="line-clamp-2 min-w-0 font-semibold leading-snug text-[#181D27]">{r.vehicleType}</p>
+              {r.plateNumber && (
+                <span className="shrink-0 whitespace-nowrap rounded border border-[#D5D7DA] px-2 py-0.5 text-xs font-medium text-[#414651]">{r.plateNumber}</span>
+              )}
             </div>
-            <div className="mt-3 grid grid-cols-2 gap-4 text-sm">
-              <div className="min-w-0">
-                <p className="text-xs text-[#717680]">Kendaraan</p>
-                <p className="truncate text-[#414651]">{r.vehicleType}</p>
-              </div>
-              <div className="min-w-0">
-                <p className="text-xs text-[#717680]">Nomor Polisi</p>
-                <p className="truncate text-[#414651]">{r.plateNumber ?? "—"}</p>
-              </div>
+            <p className="mt-0.5 truncate text-xs text-[#717680]">{r.customerName}</p>
+            <div className="mt-3 flex items-center justify-between gap-3">
+              <p className="text-xs tabular-nums text-[#717680]">
+                {receiptNumber(r)} · {format(r.receivedDate, "d MMM yyyy", { locale: idLocale })}
+              </p>
+              <TypeBadge type={r.type} />
             </div>
             <div className="mt-3 flex items-center justify-between border-t border-[#E9EAEB] pt-3">
               <Link
@@ -121,7 +114,7 @@ export default async function ReceiptsPage({
               </Link>
               <div className="flex items-center gap-2">
                 <UnitLink r={r} />
-                <ReceiptDeleteButton id={r.id} info={r} />
+                <ReceiptActions id={r.id} info={r} />
               </div>
             </div>
           </div>
@@ -129,46 +122,40 @@ export default async function ReceiptsPage({
       </div>
 
       <div className="glass hidden overflow-x-auto rounded-lg border border-white/70 md:block">
-        <table className="w-full min-w-[720px]">
+        <table className="w-full min-w-[640px]">
           <thead>
             <tr className="border-b border-black/5 bg-white/50">
               <th className={th}>No. Tanda Terima</th>
-              <th className={th}>Tanggal</th>
-              <th className={th}>Jenis</th>
-              <th className={th}>Customer</th>
-              <th className={th}>Nomor Polisi</th>
               <th className={th}>Kendaraan</th>
+              <th className={th}>Nopol</th>
+              <th className={th}>Jenis</th>
               <th className="px-4 py-2.5" />
             </tr>
           </thead>
           <tbody>
             {receipts.length === 0 ? (
               <tr>
-                <td colSpan={7}><ReceiptsEmpty searching={!!q} pending={pendingOnly} /></td>
+                <td colSpan={5}><ReceiptsEmpty searching={!!q} pending={pendingOnly} /></td>
               </tr>
             ) : (
               receipts.map((r) => (
                 <tr key={r.id} className="border-b border-black/5 transition duration-200 last:border-0 hover:bg-white/60">
-                  <td className={`${td} font-medium text-[#181D27]`}>{receiptNumber(r)}</td>
-                  <td className={td}>{format(r.receivedDate, "d MMM yyyy", { locale: idLocale })}</td>
+                  <td className={td}>
+                    <p className="font-medium tabular-nums text-[#181D27]">{receiptNumber(r)}</p>
+                    <p className="text-xs text-[#717680]">{format(r.receivedDate, "d MMM yyyy", { locale: idLocale })}</p>
+                  </td>
+                  <td className="px-4 py-3">
+                    <p className="text-sm font-medium text-[#181D27]">{r.vehicleType}</p>
+                    <p className="text-xs text-[#717680]">{r.customerName}</p>
+                  </td>
+                  <td className={td}>{r.plateNumber ?? "—"}</td>
                   <td className={td}>
                     <TypeBadge type={r.type} />
                   </td>
-                  <td className={`${td} font-medium text-[#181D27]`}>{r.customerName}</td>
-                  <td className={td}>{r.plateNumber ?? "—"}</td>
-                  <td className={td}>{r.vehicleType}</td>
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-end gap-2">
-                      <Link
-                        href={`/admin/receipts/${r.id}`}
-                        target="_blank"
-                        title="Cetak tanda terima"
-                        className="rounded-full p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
-                      >
-                        <IconInvoice />
-                      </Link>
                       <UnitLink r={r} />
-                      <ReceiptDeleteButton id={r.id} info={r} />
+                      <ReceiptActions id={r.id} info={r} />
                     </div>
                   </td>
                 </tr>

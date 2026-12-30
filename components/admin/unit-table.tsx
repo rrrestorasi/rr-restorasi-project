@@ -1,13 +1,14 @@
 "use client"
 
 import { EmptyState } from "@/components/admin/empty-state"
-import { SearchX, Car, EllipsisVertical, ArrowDown, ArrowUp, ArrowDownUp } from "lucide-react"
+import { SearchX, Car, ArrowDown, ArrowUp, ArrowDownUp } from "lucide-react"
+import { ActionMenu, menuItem, menuItemDanger } from "@/components/admin/action-menu"
 import { Sheet } from "@/components/admin/sheet"
 import { SlideConfirm } from "@/components/admin/slide-confirm"
 import { useSetParam } from "@/components/admin/unit-list-controls"
 import type { UnitSort } from "@/lib/db/unit-sort"
 
-import { useEffect, useId, useRef, useState, useTransition } from "react"
+import { useEffect, useRef, useState, useTransition } from "react"
 import { useFlip } from "@/components/admin/motion"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -178,7 +179,7 @@ export function UnitTable({ data, page, totalPages, showRegional, searching, sor
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex justify-end">
-                    <ActionMenu unit={unit} onDelete={() => setDeleteTarget(unit)} />
+                    <UnitActions unit={unit} onDelete={() => setDeleteTarget(unit)} />
                   </div>
                 </td>
               </tr>
@@ -319,7 +320,7 @@ function IconWorkOrder() {
   )
 }
 
-export function IconInvoice() {
+function IconInvoice() {
   return (
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <line x1="12" x2="12" y1="2" y2="22" />
@@ -348,45 +349,14 @@ export function IconTrash() {
   )
 }
 
-/** Tombol titik tiga. Popover bawaan browser: tampil di atas tabel (tidak terpotong overflow), tutup lewat klik luar / Esc. */
-function ActionMenu({ unit, onDelete }: { unit: AdminUnit; onDelete: () => void }) {
-  const menuId = useId()
-  const menu = useRef<HTMLDivElement>(null)
-  const close = () => menu.current?.hidePopover()
-  const item = "flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm font-medium"
-  const normal = `${item} text-[#414651] hover:bg-zinc-100`
-
-  // Dipasang sebelum popover terbuka; dibuka ke atas kalau ruang di bawah tidak cukup.
-  function place(e: React.MouseEvent<HTMLButtonElement>) {
-    const r = e.currentTarget.getBoundingClientRect()
-    const up = r.bottom + 200 > innerHeight
-    Object.assign(menu.current!.style, {
-      inset: "auto",
-      right: `${document.documentElement.clientWidth - r.right}px`,
-      ...(up ? { bottom: `${innerHeight - r.top + 4}px` } : { top: `${r.bottom + 4}px` }),
-    })
-    addEventListener("scroll", close, { capture: true, once: true })
-  }
-
+function UnitActions({ unit, onDelete }: { unit: AdminUnit; onDelete: () => void }) {
   return (
-    <>
-      <button
-        type="button"
-        popoverTarget={menuId}
-        onClick={place}
-        aria-label={`Aksi untuk ${unit.unitBrand} ${unit.unitModel}`}
-        title="Aksi"
-        className="act rounded-full p-1.5 text-[#717680] hover:bg-zinc-100 hover:text-[#181D27]"
-      >
-        <EllipsisVertical size={18} />
-      </button>
-      <div ref={menu} id={menuId} popover="auto" onClick={close} className="w-48 rounded-xl border border-[#E9EAEB] bg-white p-1 shadow-lg">
-        <Link href={`/admin/units/${unit.id}/work-order`} target="_blank" className={normal}><IconWorkOrder />Work Order</Link>
-        <Link href={`/admin/units/${unit.id}/invoice`} target="_blank" className={normal}><IconInvoice />Invoice</Link>
-        <Link href={`/admin/units/${unit.id}/edit`} className={normal}><IconEdit />Edit</Link>
-        <button type="button" onClick={onDelete} className={`${item} text-[#F04438] hover:bg-red-50`}><IconTrash />Hapus</button>
-      </div>
-    </>
+    <ActionMenu label={`${unit.unitBrand} ${unit.unitModel}`}>
+      <Link href={`/admin/units/${unit.id}/work-order`} target="_blank" className={menuItem}><IconWorkOrder />Work Order</Link>
+      <Link href={`/admin/units/${unit.id}/invoice`} target="_blank" className={menuItem}><IconInvoice />Invoice</Link>
+      <Link href={`/admin/units/${unit.id}/edit`} className={menuItem}><IconEdit />Edit</Link>
+      <button type="button" onClick={onDelete} className={menuItemDanger}><IconTrash />Hapus</button>
+    </ActionMenu>
   )
 }
 
@@ -456,7 +426,7 @@ function MobileUnitCard({ unit, regional, onPreview, onDelete }: {
           Kelola
         </Link>
         <div className="-mr-2">
-          <ActionMenu unit={unit} onDelete={onDelete} />
+          <UnitActions unit={unit} onDelete={onDelete} />
         </div>
       </div>
     </div>

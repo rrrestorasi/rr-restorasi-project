@@ -1,15 +1,19 @@
 "use client"
 
 import { useState, useTransition } from "react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { deleteReceiptAction } from "@/app/actions/receipts"
+import { Printer } from "lucide-react"
+import { ActionMenu, menuItem, menuItemDanger } from "@/components/admin/action-menu"
 import { IconTrash } from "@/components/admin/unit-table"
 import { Sheet } from "@/components/admin/sheet"
 import { SlideConfirm } from "@/components/admin/slide-confirm"
 
 type Info = { customerName: string; vehicleType: string; plateNumber: string | null }
 
-export function ReceiptDeleteButton({ id, info }: { id: string; info: Info }) {
+/** Menu titik tiga di daftar tanda terima: Cetak & Hapus (dengan konfirmasi). */
+export function ReceiptActions({ id, info }: { id: string; info: Info }) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
   const [open, setOpen] = useState(false)
@@ -27,15 +31,10 @@ export function ReceiptDeleteButton({ id, info }: { id: string; info: Info }) {
 
   return (
     <>
-      <button
-        disabled={isPending}
-        title="Hapus tanda terima"
-        aria-label="Hapus tanda terima"
-        onClick={() => setOpen(true)}
-        className="rounded-full p-1.5 text-[#717680] hover:bg-red-50 hover:text-red-500 disabled:opacity-50"
-      >
-        <IconTrash />
-      </button>
+      <ActionMenu label={`${info.vehicleType}, ${info.customerName}`}>
+        <Link href={`/admin/receipts/${id}`} target="_blank" className={menuItem}><Printer size={15} />Cetak</Link>
+        <button type="button" onClick={() => setOpen(true)} className={menuItemDanger}><IconTrash />Hapus</button>
+      </ActionMenu>
       {open && (
         <Sheet title="Hapus Tanda Terima Ini?" onClose={() => !isPending && setOpen(false)}>
               <p className="mt-1 text-sm text-[#535862]">Tanda terima akan dihapus secara permanen.</p>
