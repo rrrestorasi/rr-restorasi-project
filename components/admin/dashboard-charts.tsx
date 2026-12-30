@@ -2,7 +2,7 @@
 
 import { EmptyState } from "@/components/admin/empty-state"
 import { Car, Wallet } from "lucide-react"
-import { useEffect, useId, useRef, useState } from "react"
+import { useCallback, useEffect, useId, useRef, useState } from "react"
 import { rupiah } from "@/lib/utils/rupiah"
 import { CountUp } from "@/components/admin/motion"
 
@@ -62,12 +62,11 @@ function niceStep(max: number, target = 4) {
 }
 
 function useWidth<T extends HTMLElement>() {
-  const ref = useRef<T>(null)
   const [w, setW] = useState(0)
-  useEffect(() => {
-    if (!ref.current) return
+  // Callback ref: elemen grafik dipasang ulang tiap kali pindah Tabel ↔ Grafik, jadi pengukurnya ikut dipasang ulang.
+  const ref = useCallback((el: T) => {
     const ro = new ResizeObserver(([e]) => setW(e.contentRect.width))
-    ro.observe(ref.current)
+    ro.observe(el)
     return () => ro.disconnect()
   }, [])
   return [ref, w] as const
